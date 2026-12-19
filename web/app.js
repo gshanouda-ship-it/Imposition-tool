@@ -35,7 +35,9 @@ try {
   pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([u8], { type: 'text/javascript' }));
 } catch (e) { console.warn('pdf.js worker', e); }
 
-const PAPERS = [[12, 18], [11, 17], [9, 12], [8.5, 11], [8.5, 14], [13, 19]];
+// Paper sizes from smallest to largest, with the name of each standard size
+const PAPERS = [[8.5, 11], [9, 12], [8.5, 14], [11, 17], [12, 18], [13, 19]];
+const PAPER_NAME = { '8.5x11': 'US Letter', '8.5x14': 'US Legal', '11x17': 'Tabloid', '12x18': 'Tabloid Extra', '13x19': 'Super B' };
 const GENERIC = { rotateBack: true, artRot: '0', layout: 'step', sides: 'double', arrange: 'nupOrder', bookMode: 'trim', binding: 'none', pageSize: '', orient: 'auto' };
 const TEMPLATES = [
   ['Step & repeat, double-sided (any paper)', { ...GENERIC }],
@@ -78,7 +80,7 @@ const parseWH = s => { const m = String(s || '').toLowerCase().replace(/\s/g, ''
 
 function paintPaper() {
   const sel = $('paperSel');
-  if (!sel.options.length) sel.innerHTML = '<option value="" disabled hidden>Choose paper</option>' + PAPERS.map(p => `<option value="${p.join('x')}">${E.un(p[0])} x ${E.un(p[1])} ${E.us()}</option>`).join('') + '<option value="custom">Other size</option>';
+  if (!sel.options.length) sel.innerHTML = '<option value="" disabled hidden>Choose paper</option>' + PAPERS.map(p => `<option value="${p.join('x')}">${E.un(p[0])} x ${E.un(p[1])} ${E.us()}${PAPER_NAME[p.join('x')] ? ' ' + PAPER_NAME[p.join('x')] : ''}</option>`).join('') + '<option value="custom">Other size</option>';
   sel.value = !st.paper ? '' : st.customOn ? 'custom' : st.paper.join('x');
   $('customPaper').classList.toggle('hide', !st.customOn);
   $('secPaper').classList.toggle('need', !st.paper);
@@ -91,7 +93,9 @@ $('paperSel').addEventListener('change', e => {
 });
 // the layout list: shows only the layouts the current tab offers
 const LAYOUT_NAMES = [['step', 'Step & repeat'], ['nup', 'N-up'], ['cutstack', 'Cut & stack'], ['booklet', 'Booklet'], ['ncr', 'NCR forms'], ['tickets', 'Event tickets'], ['tent', 'Table tents'], ['place', 'Place cards'], ['mail', 'Mailings']];
-function layoutOptions(allow) { const sel = $('layoutSeg'), keep = sel.value; sel.innerHTML = '<option value="">Select layout type</option>' + LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); sel.value = keep; }
+// an icon in front of each layout name in the drop-down and the Next step box
+const LAYOUT_ICON = { step: '⊞', nup: '▦', cutstack: '▤', booklet: '📖', ncr: '🧾', tickets: '🎫', tent: '⛺', place: '🪧', mail: '✉' };
+function layoutOptions(allow) { const sel = $('layoutSeg'), keep = sel.value; sel.innerHTML = '<option value="">Select layout type</option>' + LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t]) => `<option value="${v}">${LAYOUT_ICON[v] || ''} ${t}</option>`).join(''); sel.value = keep; }
 ['pw', 'ph'].forEach(id => $(id).addEventListener('input', () => { if (st.customOn) { st.paper = [val('pw'), val('ph')]; paintPaper(); schedule(); } }));
 
 function segs() {
@@ -478,7 +482,7 @@ function askLayout() {
   const cols = ['#db2777', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#c2410c'];
   const box = document.createElement('div'); box.id = 'nextStep';
   box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Next step: choose a layout type</h2><p>Artwork is added. Pick how it should be laid out, and the preview and output will be made.</p><div class="nxt-opts">' +
-    LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t], i) => `<button type="button" data-v="${v}"${festive ? ` style="color:${cols[i % cols.length]}"` : ''}>${t}</button>`).join('') +
+    LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t], i) => `<button type="button" data-v="${v}"${festive ? ` style="color:${cols[i % cols.length]}"` : ''}>${LAYOUT_ICON[v] || ''} ${t}</button>`).join('') +
     '</div><div class="nxt-foot"><button type="button" id="nxtLater">Choose later</button></div></div>';
   document.body.appendChild(box);
   const close = () => { box.remove(); document.removeEventListener('keydown', esc); };
