@@ -1,0 +1,4 @@
+provider: github
+owner: gshanouda-ship-it
+repo: Imposition-tool
+updaterCacheDirName: imposition-tool-updater
