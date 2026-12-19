@@ -2322,7 +2322,7 @@ $('shareHtml').addEventListener('click', async () => {
   const data = JSON.stringify({ name, ratio: r.PW / r.PH, pages, spreads: rd.spreads }).replace(/</g, '\\u003c');
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} – booklet proof</title>
 <style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#2b2d31;color:#eee;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#1b1a1a;border-bottom:3px solid #ec008c}header b{font-size:17px}header span{color:#bbb;font-size:13px}.sp{flex:1}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#5b7f5e;border-bottom:3px solid #d98880}header b{font-size:17px}header span{color:#bbb;font-size:13px}.sp{flex:1}
 main{flex:1;display:grid;place-items:center;padding:20px;min-height:0}.book{position:relative;perspective:3000px;transition:transform .45s}.book.cover{transform:translateX(-25%)}.book.backc{transform:translateX(25%)}
 .half,.face{position:absolute;top:0;width:50%;height:100%;background:#fff center/100% 100% no-repeat;cursor:pointer}.half.l{left:0;box-shadow:-6px 10px 30px rgba(0,0,0,.4)}.half.r{left:50%;box-shadow:6px 10px 30px rgba(0,0,0,.4)}.none{visibility:hidden}
 .leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-style:preserve-3d;transform-origin:left center;z-index:3}.leaf.back{left:0;transform-origin:right center}.leaf .face{left:0;width:100%;backface-visibility:hidden}.leaf .bk{transform:rotateY(180deg)}
