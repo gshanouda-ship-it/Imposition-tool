@@ -188,8 +188,9 @@ const menu = Menu.buildFromTemplate([
   { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }] },
 ]);
 
-// Updates: the app checks GitHub for a newer version on launch. A newer version downloads in the background
-// and installs when the app closes. Help > Check for Updates… checks now and installs straight away.
+// Updates: the app checks GitHub for a newer version each time it opens. If one is found, it downloads,
+// the app restarts to install it, and the new version opens. Help > Check for Updates… does the same on demand,
+// and also tells you when you are already up to date.
 // Only runs in the installed app, not during development.
 let updater = null, manualCheck = false;
 function setupUpdates() {
@@ -197,14 +198,14 @@ function setupUpdates() {
   try {
     updater = require('electron-updater').autoUpdater;
     updater.autoDownload = true;
-    updater.autoInstallOnAppQuit = true;
+    updater.autoInstallOnAppQuit = true;   // a leftover download still installs when the app closes
     updater.setFeedURL({ provider: 'github', owner: 'gshanouda-ship-it', repo: 'Imposition-tool' });
     updater.on('update-not-available', () => {
       if (!manualCheck) return; manualCheck = false;
       dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.` });
     });
     updater.on('update-downloaded', info => {
-      if (!manualCheck) return;   // a background update installs when the app closes
+      // Found at launch or by Check for Updates: install now and restart
       manualCheck = false;
       const v = info && info.version ? ` ${info.version}` : '';
       dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Update ready', message: `Installing Imposition Tool${v}.`, detail: 'The app will restart to finish the update.', buttons: ['OK'] })
