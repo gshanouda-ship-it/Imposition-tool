@@ -1,25 +1,45 @@
 name: Release
+# Runs on each push to main. If electron/package.json has a version with no GitHub release yet,
+# it builds the installer and publishes the release (with latest.yml) automatically.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(node -p "require('./electron/package.json').version")
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VER" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "Release v$VER already exists; nothing to build."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"; echo "New version $VER: building."
+          fi
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: windows-latest
     defaults:
       run:
         shell: bash
+    env:
+      VER: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check the tag matches package.json
-        run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          VER=$(node -p "require('./electron/package.json').version")
-          if [ "$TAG" != "$VER" ]; then echo "Tag $TAG does not match electron/package.json version $VER"; exit 1; fi
       - name: Install NSIS
         run: choco install nsis -y --no-progress
       - name: Install web libraries
@@ -42,18 +62,18 @@ jobs:
         working-directory: electron
         run: |
           EXE=$(ls dist/win-unpacked/*.exe | grep -v -i uninstall | head -1)
-          node setres.mjs "$EXE" build/icon.ico "${GITHUB_REF_NAME#v}"
+          node setres.mjs "$EXE" build/icon.ico "$VER"
       - name: Build the installer
         working-directory: electron
         run: makensis installer.nsi
       - name: Write the update index
         working-directory: electron/dist
-        run: node ../make-latest.mjs "${GITHUB_REF_NAME#v}" "Imposition-Tool-Setup-$(echo ${GITHUB_REF_NAME#v} | tr . _).exe"
+        run: node ../make-latest.mjs "$VER" "Imposition-Tool-Setup-$(echo $VER | tr . _).exe"
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          name: Imposition Tool ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
+          name: Imposition Tool ${{ needs.check.outputs.version }}
+          tag_name: v${{ needs.check.outputs.version }}
           make_latest: true
           files: |
             electron/dist/Imposition-Tool-Setup-*.exe
