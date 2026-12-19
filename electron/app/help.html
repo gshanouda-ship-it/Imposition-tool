@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Imposition Tool</title>
+<style>
+  :root { --ink:#1b1d22; --mute:#6b7280; --line:#e5e7eb; --soft:#f5f6f8; --acc:#1f6fd6; --panel:#ffffff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: var(--panel); display: flex; flex-direction: column; font-size: 14px; }
+  header.top { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+  header.top img { width: 44px; height: 44px; flex: none; }
+  header.top h1 { font-size: 19px; margin: 0; font-weight: 650; }
+  header.top p { margin: 2px 0 0; color: var(--mute); font-size: 12.5px; }
+  .wrap { flex: 1; display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+  nav.list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--soft); }
+  .search { padding: 14px 14px 8px; }
+  .search input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font: inherit; background: #fff; outline: none; }
+  .search input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(31,111,214,.15); }
+  .items { overflow: auto; padding: 4px 8px 14px; }
+  .items button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 9px; background: none; font: inherit; color: var(--ink); cursor: pointer; }
+  .items button:hover { background: #e9ebf0; }
+  .items button[aria-current="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 3px 0 0 var(--acc); font-weight: 600; }
+  .items .ico { width: 26px; height: 26px; border-radius: 7px; background: #e8f0fc; color: var(--acc); display: grid; place-items: center; font-size: 13px; flex: none; font-weight: 700; }
+  .items .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); padding: 14px 10px 4px; }
+  .items .none { color: var(--mute); padding: 12px 10px; }
+  main.detail { overflow: auto; padding: 26px 34px 30px; min-height: 0; }
+  .crumb { color: var(--mute); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  h2 { font-size: 24px; margin: 6px 0 8px; font-weight: 650; }
+  .lead { font-size: 15px; line-height: 1.55; margin: 0 0 18px; max-width: 72ch; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 22px 0 8px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; line-height: 1.5; }
+  ol.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+  ul.tips { margin: 0; padding-left: 20px; line-height: 1.55; }
+  ul.tips li { margin: 4px 0; }
+  ul.plain { margin: 0; padding-left: 20px; line-height: 1.55; }
+  ul.plain li { margin: 4px 0; }
+  table.opts { border-collapse: collapse; width: 100%; max-width: 78ch; line-height: 1.45; }
+  table.opts td { border-top: 1px solid var(--line); padding: 7px 10px 7px 0; vertical-align: top; }
+  table.opts td:first-child { width: 36%; font-weight: 600; }
+  .keys { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; line-height: 1.5; max-width: 78ch; }
+  kbd { font: 12px Consolas, "Segoe UI", monospace; background: #f1f3f6; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  footer.bar { display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; }
+  footer.bar .sp { flex: 1; }
+  footer.bar button { padding: 8px 18px; border-radius: 9px; border: 0; background: var(--acc); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.grp.mod{margin-top:14px;font-size:13px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
+#items button.feat{padding-left:22px}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="app-icon.png" alt="">
+  <div>
+    <h1>Imposition Tool</h1>
+    <p id="ver">Version</p>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="list" aria-label="Help topics">
+    <div class="search"><input id="q" type="search" placeholder="Search help" aria-label="Search help"></div>
+    <div class="items" id="items"></div>
+  </nav>
+  <main class="detail" id="detail" aria-live="polite"></main>
+</div>
+<footer class="bar">
+  <span>Created by George Shanouda · © 2026 George Shanouda. All rights reserved.</span>
+  <span class="sp"></span>
+  <button id="close" type="button">Close</button>
+</footer>
+
+<script>
+const TOPICS = [
+  { group: 'Getting started', items: [
+    { id: 'home', ico: '⌂', title: 'The start screen', lead: 'When the tool opens, the start screen asks “What are you working on?”. Each card opens its own tab for that kind of job. Nothing is loaded until you choose a card.',
+      steps: [
+        'Click Layout for printing: step & repeat, N-up, cut & stack, booklets, NCR forms, event tickets, table tents and place cards.',
+        'Click Data Merge to print names, numbers or addresses from a CSV or Excel file onto your artwork.',
+        'Click Mailings for address labels on Avery sheets or envelopes in North American sizes.',
+        'Click Contour to add Roland VersaWorks cut lines to a picture or PDF.',
+        'Click Image Studio to resize, sharpen, recolour or remove the background from a picture or PDF page, then save it.',
+        'Click Document / PDF to edit a Word document or a PDF.'],
+      tips: ['Use the ＋ button at the end of the tab bar to open a new tab from this screen at any time.', 'Click Imposition Tool at the left of the tab bar to return to the start screen.'] },
+    { id: 'empty', ico: '▭', title: 'The empty job screen', lead: 'A new Layout, Data Merge or Mailings tab starts with the message “Lay out a print job”. Until you add artwork and choose a paper, the preview shows a prompt to finish each step.',
+      steps: [
+        'Click the message, or drop a PDF, JPG, PNG or Office file onto it, to add your artwork.',
+        'Choose the paper in the Paper section. The preview appears once a paper size is chosen.',
+        'Choose the layout under Layout, then check the preview and save.'],
+      tips: ['Word, Excel and PowerPoint files are converted to PDF automatically when you add them.'] },
+    { id: 'tabs', ico: '▤', title: 'Tabs, colours and the tab bar', lead: 'Each job is in its own tab, and you can have up to 12 open at once. Each module has a colour: Layout is black (K), Data Merge is yellow (Y), Mailings is magenta (M), Contour is cyan (C) and Image Studio is brown. The colour shows on the tab, its header and its highlights.',
+      steps: [
+        'Click a tab to switch to that job.',
+        'Use the ＋ at the end of the tab bar to open a new tab. Choose what the tab is for on the start screen.',
+        'Close a tab when you no longer need it. Unsaved changes are asked about first (see Closing).'],
+      tips: ['A new tab always starts with fresh settings. The cutter offset keeps the last value you used.', 'Each tab keeps its own artwork and settings while you work in another tab.'] },
+    { id: 'first', ico: '1', title: 'Your first job', lead: 'Most jobs follow the same four steps: add artwork, choose the paper, choose the layout and save.',
+      steps: [
+        'Add artwork in the Artwork section. Drop a file on it, or click it to choose files. Several files can be added; their pages are used in order.',
+        'Choose the paper in the Paper section, such as 12 × 18 or 11 × 17. The preview fills in as you choose.',
+        'Choose the layout under Layout, and the sides (single or double).',
+        'Check the preview, then click Save imposed PDF in the Export section.'],
+      tips: ['Click Details (or press I) to see the job details, including the cut positions and the cutter offset.'] },
+  ]},
+  { group: 'Preview', items: [
+    { id: 'preview', ico: '◉', title: 'Preview, zoom and sheets', lead: 'The preview shows every sheet as it will print, with the artwork, marks, cut lines and fold lines. You can zoom, move between sheets and change how sheets are shown.',
+      steps: [
+        'Use the zoom controls above the preview: zoom out (−), zoom in (+), fit width, fit page, and actual size (100%).',
+        'Use the Single and Scroll icons to show one sheet at a time, or all sheets in one column that you scroll through.',
+        'Use the ‹ and › arrows, or the sheet list, to move between sheets.'],
+      tips: ['The zoom list in Preferences sets the default zoom and page layout used when a file opens.', 'In a booklet, the page-turning view (B) shows the booklet as a reader sees it.'] },
+    { id: 'markers', ico: '◎', title: 'Preview markers', lead: 'Four buttons above the preview switch the markers on and off on the preview only. The printed sheet is not changed.',
+      steps: [
+        'Page # shows the page numbers on each piece (P).',
+        'Cuts shows the cut lines (C).',
+        'Folds shows the fold lines and FOLD numbers (F). It appears when a folding layout is chosen.',
+        'Binding shows the binding holes or glue strip (H). It appears when a binding is chosen.'] },
+    { id: 'details', ico: 'ⓘ', title: 'Job details', lead: 'The job details panel lists the numbers that matter for the job: the paper, the piece size, the number of pieces per sheet, the cut positions and the cutter offset.',
+      steps: ['Click Details, or press I, to show or hide the panel.', 'Read the cut positions before you cut, and check the cutter offset.'] },
+  ]},
+  { group: 'Layout tab', items: [
+    { id: 'layouts', ico: '▦', title: 'Layout types', lead: 'The Layout section chooses how pieces are placed on the sheet. The types are below.',
+      steps: [
+'Layout types starts blank. Choose a layout type in the Layout section first (it says Select layout type until you do). When you add artwork without choosing one, a Next step box asks you to pick a layout; Choose later closes it, and nothing is made until you choose.',         'Step & repeat fills the sheet with copies of one design.',
+        'N-up places different designs on one sheet. Arrange is set to Page order, equal copies by default, so every design gets the same number of copies. Choose One design per row or Fill in order under Arrange if you want another layout.',
+        'Cut & stack orders the pieces so the stacks come out in order after cutting.',
+        'Booklet makes a folded, stapled or bound booklet from a multi-page file.',
+        'NCR forms, event tickets, table tents and place cards have their own sections (see Products).'],
+      tips: ['Any paper size works, and the tool picks the best orientation automatically.', 'Every new job starts with trim marks at every cut, the info bar, cutter numbers, registration targets in the side margins and the safe area check all on. Fit on page is off, because it removes the marks and the info bar.'] },
+    { id: 'sides', ico: '⇄', title: 'Single- and double-sided', lead: 'Double-sided prints a front and a back. Front and back pairs can be different artwork, or the same artwork on both sides.',
+      steps: ['Under Layout, choose Single-sided or Double-sided.', 'In the Artwork section, choose Different (page 1 is the front, page 2 the back), Same (each page prints on both faces) or One face only (the other face stays blank).', 'Use Swap front / back if the pairs are the wrong way round.'] },
+    { id: 'fit', ico: '⇔', title: 'Fit edge to edge', lead: 'Pieces can touch each other and the sheet edges with no margins or gaps. For example, two 8.5 × 11 pieces fit on an 11 × 17 sheet.',
+      steps: ['Turn on Fit edge to edge in the Spacing section.', 'Check the preview. The cut positions are listed in Job details.'],
+      tips: ['Use this only when the cutter can cut exactly through the gap. Otherwise keep the normal spacing.', 'It starts unticked each time the tool opens, so turn it on for each job that needs it.'] },
+    { id: 'spacing', ico: '↔', title: 'Spacing and gaps', lead: 'The Spacing section sets the gap between pieces, the margins and the bleed.',
+      steps: ['Enter the gap between pieces, horizontally and vertically, in the Spacing section.', 'Enter the bleed. The default is 0.125 inch.', 'Check the preview; the gaps are measured to the cut lines.'] },
+    { id: 'folding', ico: '⌃', title: 'Folding', lead: 'Half, tri or C, Z, gate, double gate, parallel, double parallel, roll and French folds, with fold marks, FOLD numbers, folding machine settings and a 3D view of the folded piece.',
+      steps: [
+        'Under Layout, choose the fold in the Folding list.',
+        'Check the fold marks and FOLD numbers in the preview (turn on Folds to see them).',
+        'Open the 3D view to see the piece folded, and use the folding machine settings if your folder needs them.'],
+      tips: ['Fold marks print on the sheet, so keep them outside the trim.'] },
+    { id: 'binding', ico: '▯', title: 'Booklets, binding and covers', lead: 'Booklets can be saddle-stitched, perfect bound (with or without folded sheets), or coil bound. Perfect binding works out the spine width from the page count and paper thickness.',
+      steps: [
+        'Choose Booklet under Layout, then the binding: saddle stitch, perfect bound or coil.',
+        'For perfect binding, enter the page count and the paper thickness. The spine width updates.',
+        'Use a separate cover (back, spine, front). The spine is built from the covers, or you can add your own spine artwork.',
+        'Add spine text and check the spine fold marks in the preview.'],
+      tips: ['Extra booklet pages can be added in white or a matched colour, so the page count comes out even.', 'Coil and glue markers print where the binding goes.'] },
+    { id: 'pages', ico: '⧉', title: 'Pages to use and image size', lead: 'You can choose which pages of a file to use, and set the size of each picture.',
+      steps: ['Type a page list in Pages to use, such as 1-4,7. Leave it empty to use all pages.', 'Type an Image size, such as 3.5x2 in inches, or leave it on Auto to pick the closest standard size.'] },
+  ]},
+  { group: 'Artwork', items: [
+    { id: 'artwork', ico: '▧', title: 'Adding and checking artwork', lead: 'The tool accepts PDF, JPG and PNG, and other pictures (TIFF, BMP, GIF, WebP, SVG and text files). In the Windows app, Word, Excel, PowerPoint, Publisher, OpenDocument and other office files are also converted to PDF on your computer.',
+      steps: ['Drop artwork on the Artwork section, or click it to choose files.', 'Look at the artwork size shown under the file name, and the number of pages.', 'Check the safe-area and bleed warnings, which appear in the preview and in the Artwork section.'],
+      tips: ['A PNG with a transparent background keeps it blank in the saved PDF.'] },
+    { id: 'bleed', ico: '▣', title: 'Bleed', lead: 'The tool checks for 0.125 inch of bleed. When the artwork has less bleed, it can top it up or mirror the edges so the colour runs off the cut.',
+      steps: ['Set the bleed in Spacing (0.125 inch is the default).', 'If the artwork has no bleed, choose top up or mirror in the Artwork section.'] },
+    { id: 'orient', ico: '⟳', title: 'Orientation, size and swapping', lead: 'You can turn artwork, resize it, and swap the front and back of a pair.',
+      steps: [
+        'Choose Artwork orientation (0°, 90°, 180° or 270°) to turn the artwork.',
+        'Choose Artwork size: Original size, a percentage, or an exact size in inches or millimetres.',
+        'Use Swap front / back to change which page is the front of each pair.'] },
+    { id: 'edit', ico: '✎', title: 'Edit document', lead: 'Change the original PDF or picture itself: take one artwork out of a sheet of repeated pieces, split booklet spreads into pages, reorder and rotate pages, or add and remove pages.',
+      steps: [
+        'Click Edit document in the toolbar above the preview.',
+        'To extract an artwork, let the tool find the repeat, choose a grid, or draw the boundary by hand.',
+        'Drag pages into a new order, or use the page tools to rotate, duplicate, remove or insert pages. You can add pages from other PDFs or pictures.',
+        'Click Apply. The edited file is used in the job.'],
+      tips: ['Undo steps back through your changes. Restore original brings back the file as you first loaded it.', 'Marks can be added to the edited PDF, such as page numbers or a header.'] },
+    { id: 'prep', ico: '▥', title: 'Document prep', lead: 'Make a new document from the pages of a file: folded cards, side-by-side spreads or single pages.',
+      steps: [
+        'Click Document prep in the toolbar.',
+        'Choose the source file and the preset: folded card, spread or single pages.',
+        'Create the document. It is added to the job as a new file and used in place of the source when you choose it.'],
+      tips: ['The output size follows the crop you set on the source.'] },
+  ]},
+  { group: 'Products', items: [
+    { id: 'ncr', ico: '▤', title: 'NCR forms', lead: 'Carbonless forms in 2-part or 3-part sets, as full pages or half pages, with optional numbering and copy names.',
+      steps: [
+        'Choose NCR forms under Layout and set the number of parts (2 or 3).',
+        'Choose the size: full page (8.5 × 11 in) or half page (5.5 × 8.5 in), and the quantity.',
+        'Optionally turn on numbering: set the start and end numbers, a prefix, the digits, the font and colour. Drag the number anywhere on the form.',
+        'Choose the print order: collated or grouped, and cut & stack or side by side for half pages.'],
+      tips: ['Copy names print on each part of the set.'] },
+    { id: 'tickets', ico: '🎟', title: 'Event tickets', lead: 'N-up tickets laid out from the quantity you need, each with its own number, with perforations and stubs.',
+      steps: [
+        'Choose Event tickets under Layout and enter the quantity.',
+        'Turn on numbering. Choose cut & stack, so stacks come out in number order, or in order across the sheet. Drag the number anywhere on the ticket.',
+        'Turn on perforations to show them in the preview and to mark PERF numbers on the sheet.',
+        'Turn on the back side or the dotted guide line if you need them, then save.'],
+      tips: ['With perforations on, the number is printed on both the ticket and the stub.'] },
+    { id: 'tents', ico: '⛺', title: 'Table tents', lead: 'Each tent runs the full length of the sheet, with two faces meeting at the centre, three folds and a base at each end.',
+      steps: [
+        'Choose Table tents under Layout and set the face size, such as 4 × 6 or 5 × 7, on 12 × 18 or 13 × 19 paper.',
+        'Choose the same artwork on both faces, different artwork on each face, or one face only.',
+        'Check the FOLD marks in the preview, then save.'],
+      tips: ['Only lengthwise cuts are used: the full face width, or half the sheet for a single cut.', 'The front face is turned so both faces read upright.'] },
+    { id: 'cards', ico: '▭', title: 'Place cards', lead: '3.5 × 4 inch flat cards with a half-fold mark, for 3.5 × 2 inch folded place cards.',
+      steps: [
+        'Choose Place cards under Layout and set the quantity.',
+        'Choose different artwork on each face, the same on both, or one face only.',
+        'Use the half-fold mark to fold the cards, then save.'] },
+  ]},
+  { group: 'Marks and cutting', items: [
+    { id: 'marks', ico: '✚', title: 'Trim marks and the info bar', lead: 'Trim marks show where the sheet is cut. The inches info bar prints the sheet and piece sizes along the edge.',
+      steps: [
+        'Open Marks & finishing. Set the margin, length and width (pt) of the trim marks, and choose Registration or black.',
+        'Turn on the inches info bar to print the sizes on the sheet.',
+        'A trim mark is shortened when the sheet has no room for the full length.'] },
+    { id: 'cutter', ico: '✂', title: 'Cutter numbers and offset', lead: 'Cutter numbers print beside the cut marks, in cutting order. The last cut is the finished size.',
+      steps: [
+        'Turn on cutter numbers in Marks & finishing.',
+        'Choose Relative to content (offsets measured from the artwork’s cut edge) or measure from the outer end of the trim marks.',
+        'Choose the location for horizontal and vertical cuts, the alignment (Near, Center or Far), the horizontal and vertical offsets, the font size and colour.',
+        'Choose whether the numbers print on the Front side only or Both sides.'],
+      tips: ['Click Save imposed PDF and the “Before you save” box shows your cutter offset so you can check it.'] },
+    { id: 'finish', ico: '▨', title: 'Finishing extras', lead: 'Coil and glue markers, extra booklet pages and the bleed for the finished piece.',
+      steps: ['Turn on coil-hole or glue-strip markers if the job needs them.', 'Add extra booklet pages in white or a matched colour so the page count comes out right.', 'Check the preview, then save.'] },
+    { id: 'contour', ico: '◩', title: 'Contour (cut lines for Roland VersaWorks)', lead: 'Add CutContour (cut) and PerfCutContour (perforated, shown in gray) lines to your artwork for the Roland VersaWorks printer and cutter. The artwork and the cut lines are saved on separate layers, ready for Print & Cut.',
+      steps: [
+        'Open a Contour tab and load a picture or PDF. The box is red until you load it. No cut line is made until you choose a shape or click Add cut line.',
+        'Choose the cut line from the Cut line type drop-down: Sticker, Sticker + perf, Rectangle or Circle. It starts on Choose a cut line, so no cut line is made until you pick one. Click − Remove cut lines, next to Add cut line, to delete them all and go back to Choose a cut line. The button shows only when there is a cut line. + Add cut line appears after you choose a cut line type. You can also draw a free cut on the preview.',
+        'For tracing, choose the background to use: the see-through or white background is found automatically, or you can pick a coloured background to remove. Each item can get its own cut line, or one line can go around all of them.',
+        'Set the offset outside or inside the artwork, and smooth the curves, holes and joined parts if you need to.',
+        'Click any cut line on the preview to delete it, or edit its points. Undo my edits puts it back.',
+        'Set the bleed past the cut if needed, then click Save cut-ready PDF.'],
+      tips: ['Use Cut lines only to save the cut lines without the artwork.', 'Download as image and High-quality image save the artwork as a picture.'] },
+  ]},
+  { group: 'Data and mailings', items: [
+    { id: 'merge', ico: '⇆', title: 'Data Merge tab', lead: 'Place values from a CSV file on the artwork, such as names, numbers or addresses, one record for each piece.',
+      steps: [
+        'Turn on Data merge under Layout, then choose a CSV, Excel (.xlsx or .xls) or .ods file. Spreadsheets are converted to CSV in the tool.',
+        'Drag the text block into position on the artwork, and choose the font (the artwork’s own font or any font on your computer).',
+        'Choose the order: merge then lay out, lay out then merge, or merge only.',
+        'Check the preview and save.'],
+      tips: ['Choose the sheet in your spreadsheet and save it as CSV if the tool asks for one.'] },
+    { id: 'updates', ico: '⟳', title: 'Updates', lead: 'Imposition Tool checks for a new version each time it opens and downloads it in the background. The update installs the next time you close the app. To check now, choose Help > Check for Updates. Finish any job you are running first, because the app restarts to install the update.',
+      steps: ['Open the app as usual. No installer is needed for updates.', 'To check now, choose Help > Check for Updates. If a new version is found, it downloads and installs, and the app restarts.', 'If you are already up to date, a message says so.'] },
+    { id: 'mail', ico: '✉', title: 'Mailings tab: labels and envelopes', lead: 'Mail merge onto Avery-style label sheets, or onto North American envelopes with a return address and a logo. When you open Mailings, a pop-up asks you to choose Labels or Envelopes first; the choice is red until you make it. The background artwork is optional and stays black.',
+      steps: [
+        'Choose Labels or Envelopes in the Mailings tab.',
+        'For labels, choose the Avery template, such as 5160, or a custom template, and the label you start at. Turn on test outlines to check the alignment.',
+        'For envelopes, choose the envelope size. Add a return address as text, a logo or both, then choose where the delivery address comes from: the data file, typed by hand, or none.',
+        'Save the merged PDF.'],
+      tips: ['Drag the return address logo anywhere on the envelope.', 'Build the address block under Data merge.'] },
+  ]},
+  { group: 'Image Studio', items: [
+    { id: 'imgstudio', ico: '▨', title: 'Image Studio', lead: 'Image Studio prepares any picture or PDF page for print: resize it, sharpen or upscale it, change its colours, remove the background, build layered pages, and save it as PNG, JPEG, WebP or a print-ready PDF.',
+      steps: [
+        'Open an Image Studio tab from the start screen, then click Open picture or PDF… in the Picture section.',
+        'In Size, set the width and height in inches, keep the proportions if you need to, and choose the print resolution: 150, 300 or 600 dpi.',
+        'In Colour, adjust the tone and colour of the picture. Click Before to compare it with the original.',
+        'In Background, remove the background so the picture can be placed on another design.',
+        'In Export, choose the format and save the file. Saved files go to the folder the picture came from.'],
+      tips: ['Reset puts the picture back to its original state.'] },
+    { id: 'imglayers', ico: '◧', title: 'Image Studio layers', lead: 'The Layers section builds a page from several pictures and PDF pages. Each one is a layer you can move, scale, turn, hide, reorder and export.',
+      steps: [
+        'Click Layers in the Image Studio rail, then click Add picture or PDF to place a picture or the first page of a PDF. Choose New blank layer for an empty layer.',
+        'Click a layer on the page or in the list to select it. Drag it to move it, drag a corner or edge handle to scale it, and drag the round handle above it to turn it. Hold Shift while turning to snap to 15°.',
+        'Type exact values in X, Y, Width, Height and Rotation under Selected layer, or drag Opacity to make a layer see-through.',
+        'Use Move up and Move down to change the stacking order, Duplicate to copy a layer, and Delete to remove it. The eye icon in the list hides a layer without deleting it.',
+        'Set the Page size and the Export resolution, then choose PNG, JPEG or PDF and click Export composition.'],
+      tips: ['Ctrl+Z undoes and Ctrl+Y redoes. Arrow keys nudge the selected layer by 0.01 in, or 0.1 in with Shift.', 'Hold Space and drag, or drag with the middle mouse button, to move around the page. The mouse wheel zooms.', 'Exports include only visible layers, at the page size you set.'] },
+    { id: 'imgdraw', ico: '✎', title: 'Image Studio drawing tools', lead: 'The Layers section has one Tools button. Click it to open the tools list, pick a tool, and the list closes. The button shows the tool you are using. Drawn objects go on a Drawing layer that sits in the same stack as the pictures.',
+      steps: [
+        'Click Tools in the Layers section. A list opens with every tool: Select, Rectangle, Ellipse, Line, Pen (curves), Text, Brush, Eraser, Rectangle selection, Ellipse selection, Lasso and Crop. Click a tool to use it, or click the X or press Escape to close the list.',
+        'Highlighter: drag to colour over text or a picture with a yellow, see-through stroke. Signature: drag to write a thin dark-blue stroke. Sticky note: drag to size a yellow note with a Note text box; click the text to change the words. Table: drag to size a table with a 3 by 3 grid; add text on top of it. A sticky note or table moves as one when you drag any part of it.',
+        'Rectangle, Ellipse and Line: drag on the page to draw. Hold Shift to keep a square or circle. Pen: click to add points, drag to curve a point, then press Enter to finish or click the first point to close the shape. Text: click on the page and type.',
+        'Select a drawn object to move it or drag its handles to scale it. Use Fill, No fill, Stroke, No stroke and the stroke width under Selected object to change its colour. Text has its own font size under Text.',
+        'Use the Z-order buttons to move an object forward or back, Duplicate to copy it, and Delete to remove it.',
+        'Export as PNG, JPEG, PDF or SVG. PDF keeps the shapes and text as vector drawings.'],
+      tips: ['Press V, R, E, L, P or T to switch tools from the keyboard. Escape cancels a pen path in progress.', 'Pen paths cannot be edited point by point after they are finished. Move or scale the whole path instead.', 'Text uses Helvetica. Drawn objects do not turn; only picture layers turn.'] },
+    { id: 'imgdesign', ico: '✦', title: 'New design by size', lead: 'Create a design at the size you need. Open Image Studio, choose Layers, then enter a width and height under New design.',
+      steps: [
+        'Type the width and height, and choose Inches, Centimetres or Millimetres. Click Create design. The page takes that size and any previous objects are cleared.',
+        'Create design can be undone with Ctrl+Z, which brings back the previous design and its objects.',
+        'Use Add picture or PDF, New blank layer and New drawing layer to build the page, and the Tools button to add shapes and text.',
+        'Click Design screen to work on the page full-window. Its top bar has a Tools button with the same list of tools, then Undo, Redo, Fit page, Export and a Words box for the selected text. A Layers list on the left shows every object; click one to select it, or click its eye to hide it. Close design screen returns to Layers.',
+        'When you drag an object, a dashed magenta guide appears when its edges or centre line up with the page edges, the page centre, or another object. Hold Alt while dragging to turn the guides off.',
+        'Click a text object in the page or in the Layers list, then change its words in the text box. Use the handles to move or resize it, and the colour boxes to change its colour.',
+        'Text controls work on the selected text object. Choose a font (Sans, Serif, Mono or Display), click B for bold or I for italic, and click Left, Centre or Right to align the lines inside the text box. Lead sets the space between lines, from 0.8 to 3 times the text size.',
+        'Export the finished design as PNG, JPEG, PDF or SVG, with the resolution you choose. For a printer, set Bleed (PDF) to 0.125 in and tick Crop marks (PDF): the page grows by the bleed and the marks. Ctrl+Z undoes a step.'],
+      tips: ['A new design clears the page, so export or save your work first if you want to keep it. Undo brings it back.', 'The Words box in the design screen edits the selected text, and Enter starts a new line.', 'Bold and italic use the font you choose. The PDF keeps the font as a real font, so the text stays sharp at print size.'] },
+    { id: 'imgphoto', ico: '◑', title: 'Image Studio photo editing', lead: 'Brush, selections, masks, adjustments and blend modes work on the picture layers in the Layers section. Each change can be undone.',
+      steps: ['Resize freely: drag a corner of a picture to change its width and height separately. Hold Shift to keep its proportions.', 'Crop: choose the Crop tool (C) with a picture selected. Drag the edges or corners of the box, or drag inside it to move it. Press Enter or Apply crop to cut the picture to the box; Escape or Cancel leaves it as it was.', 'Lasso (F): drag around the part of the picture you want to work on, freehand. Then paint, erase or Cut out selection.', 'Cut out selection: makes the selected part of the picture transparent, so the page shows through. Undo brings it back.', 'Flip horizontal and Flip vertical turn the picture over, and a mask turns with it. Each one is an undo step.', 
+        'Select a picture layer, then click Brush (B) or Eraser (X) and drag on the picture. Set the size in points and the colour under Brush.',
+        'To keep the work inside an area, drag with Rectangle selection (M) or Ellipse selection (O) first. Brush, eraser and adjustments then change only the selected area. Use Select all, or press Ctrl+A, and Deselect, or press Ctrl+Shift+A, to change the selection.',
+        'Click Add mask to hide parts of a picture without erasing them. Tick Paint the mask, then Brush paints white to show the picture and Eraser paints black to hide it. Click Remove mask to remove it.',
+        'Under Adjust, choose Levels, Curves, Brightness and contrast, Hue, saturation and lightness, Blur, Greyscale or Invert. Move the sliders or the curve points to preview the change, then click Apply. Click Cancel to leave the picture as it was.',
+        'Choose a Blend mode under Selected layer, such as Multiply or Screen, to combine a layer with the layers below it.'],
+      tips: ['Undo and redo cover brush strokes, masks and adjustments, but the history keeps only the most recent steps to save memory.', 'The PDF export saves the whole page as one picture when a layer has a blend mode. PNG and JPEG keep the blend exactly.', 'Brush edges are sharp, with no soft feathering. Clone and healing tools are not included.', 'A dashed circle shows the brush size under the pointer. Press Escape to cancel an adjustment that has not been applied.'] },
+  ]},
+  { group: 'Document and PDF', items: [
+    { id: 'docs', ico: '≡', title: 'Document / PDF tab', lead: 'The Document / PDF tab edits Word-style documents and PDF files. It has its own purple colour (#7A3B80) on the tab and the header.',
+      steps: [
+        'Click Document / PDF on the start screen, or use the ＋ menu at the end of the tab bar.',
+        'Choose File > Open PDF or Word… to open a PDF or a Word file.',
+        'Save a PDF from the File menu. A Word document is saved as a .docx file.'],
+      tips: ['Each tab keeps its own document, so you can work on several files at once.'] },
+    { id: 'docword', ico: 'W', title: 'Editing a Word document', lead: 'A Word document opens on a paper page, with a ribbon of Word-style tools for formatting, spacing and links.',
+      steps: [
+        'Type on the page, and use the ribbon to format the text.',
+        'Use superscript and subscript, and set the line spacing, from the ribbon.',
+        'Add a link to selected text from the ribbon.',
+        'Use Find and replace to change every match. Capitals are ignored when matching.',
+        'Use Print in the ribbon to print the page.'] },
+    { id: 'docpdf', ico: '▤', title: 'Editing a PDF', lead: 'A PDF opens with a menu bar: File, Edit, View, Comment and Pages.',
+      steps: [
+        'Comment: choose Add text, Highlight, Rectangle, Whiteout or Draw, then click or drag on the page.',
+        'Edit: choose Add picture… to place a picture on the page. Undo and Delete selected item are in the Edit menu.',
+        'Pages: rotate the page left or right, mirror the page, insert a blank page after the current one, or delete the page.',
+        'Pages > Mirror pages… flips several pages at once: type page numbers such as 2, 4-6, or all. Choosing it again turns the pages back.',
+        'View: zoom in, zoom out, go to actual size, or fit the page width.',
+        'File > Save PDF saves a new PDF and leaves the original unchanged. Undo also covers page changes.'],
+      tips: ['Use First page and Last page in the Pages menu to jump through a long PDF.', 'Mirror flips the whole page, including the pictures and marks on it. Text you add keeps its reading direction.'] },
+  ]},
+  { group: 'Settings and printers', items: [
+    { id: 'modules', ico: '☑', title: 'Choosing modules', lead: 'Turn on only the tools you use. The start screen and the New tab menu show only the modules that are on.',
+      steps: [
+        'Choose File > Preferences… (Ctrl+,), then click Modules.',
+        'Tick the modules you want to use, and untick the ones you do not. Box Maker is in the list with the others.',
+        'Click Confirm to keep the change, or Cancel to undo it.'],
+      tips: ['At least one module has to stay on.'] },
+    { id: 'direct', ico: '⇪', title: 'Direct Print: Fiery and Fuji PrintStation', lead: 'Send the finished PDF straight to a printer’s hot folder. Send to Fiery goes to the Xerox Fiery Command WorkStation. Send to Fuji PrintStation goes to the Fujifilm PrintStation for a GX, GP or Revoria press.',
+      steps: [
+        'Choose File > Preferences… (Ctrl+,), then click Direct Print.',
+        'Under Xerox Fiery Command WorkStation or Fujifilm PrintStation, click Choose… and pick the hot folder that the printer’s server watches.',
+        'Tick Show the Send to Fiery button or Show the Send to Fuji PrintStation button, then click Confirm. Ticking a button needs its folder.',
+        'Make a sheet, then click the Send button in the Export section to copy the PDF into the folder.'],
+      tips: ['A send button is hidden until it is switched on, and stays disabled until a sheet is ready.', 'Clear removes a folder. A button that is switched on cannot be confirmed without its folder.'] },
+  ]},
+  { group: 'Presets', items: [
+    { id: 'presets', ico: '▦', title: 'Presets', lead: 'A preset saves the whole setup of a job under a name, so you can use it again. Presets are shared by every tab. The tool includes built-in presets for common 12 × 18, 11 × 17 and booklet jobs.',
+      steps: [
+        'Set up a job the way you want it, then click Save as preset in the header and give it a name.',
+        'Click the Presets icon (four squares) in the header to use, rename, update, duplicate or delete a preset. Built-in presets can be copied to My presets to change them, or hidden. Hover over the icon to see its name.',
+        'Use the search box to find a preset quickly.'],
+      tips: ['Each tab lists only the presets that suit it.', 'Use the name of an existing preset when saving to update it.'] },
+    { id: 'boxmaker', ico: '▣', title: 'Box Maker', lead: 'Box Maker is on the home screen. It designs die-cut boxes, trays, drink caddies and sleeves from the size you enter, shows them folded in 3D, and draws the flat die-line with cut and fold lines on your paper. It can be turned off in Preferences > Modules.',
+      steps: [
+        'Polygon folds into a closed prism, with a lid hinged on one wall. Hexagon Box with Lid shows its lid on top of the base in the 3D view, so the whole box fits the preview. Pick either to check the shape before you print.', 'Box Maker opens with nothing chosen. Pick a type from the Type list first; the preview, presets and export appear once a type is chosen.', 'Choose a Template under Type. The list has 17 templates: Open tray, Drink caddy, With Lid, Tuck Top, Slit-lock top box (own layout), 2-Panel layout, Tuck End, With Handle, Drawer, Polygon, No Glue (approximate), Snap Lock Bottom (approximate), Simple Envelope, Mini Shoe Box, Hexagon Box with Lid, Pillow Box (approximate) and Single Mug Caddy with Handle.',
+        'Optionally choose a Preset (for example 3-cup carrier or 11 oz mug box). A preset fills in the sizes; you can change any value after.',
+        'Units are inches by default. Change Units to cm or mm at any time; the values convert.',
+        'Change the options under Size and options. Drink caddies have cup holes, cup diameter and handle slots at the ends. Lid boxes have a lid height and a lid position (below or beside the box). The tuck-top box follows the reference screenshot: a lid with a tuck flap, dust flaps on the sides, a thumb notch and crash-lock bottom tabs. The slit-lock box has a lid flap with two slits and a front tab on the front wall; it is my own layout, not the template from the cutting-template site. Sleeves have panel size, windows per panel and slot tabs.',
+        'The 3D view folds every template, including trays and multi-piece boxes. Drag to turn it. Click a face, or drop an image onto it, to add artwork. Choose Flat die-line to see the template on the paper you select (Paper size; Orientation can be set to landscape or portrait). A warning appears if the flat does not fit.',
+        'Under Paper, set Boxes per sheet to Two, when they fit, to print two copies of the flat on one sheet. The two copies sit side by side or one above the other. If they do not fit with their crop marks, one copy is shown and a warning explains why.',
+        'Choose the Cut and Fold line styles (solid or dashed) and the cut line colour (magenta or black). Fold lines are always black.',
+        'Click Export die-line PDF. The PDF is the flat template with the artwork on each panel and crop marks at the corners.',
+      ],
+      tips: ['The presets are starting sizes. Check the cup, mug and box measurements against your own cups and products before you print.', 'Artwork is turned in the flat so it reads upright once folded. Use a high-resolution image for print.', 'The templates marked approximate are my own layouts based on the common box styles, not copies of any paid or licensed template. Test-print one before you cut a run.', 'Export the die-line as PDF, SVG, DXF (for cutter software) or PNG at 300 dpi, from the Export area.'] },
+    { id: 'converter', ico: '⇄', title: 'Converter', lead: 'The Converter icon (a ruler) in the header, just before the Presets icon, converts measurements. Type a number in either box and the other box updates.',
+      steps: [
+        'Click the Converter icon in the header. Hover over it to see its name.',
+        'Choose the unit to convert from and the unit to convert to. The default is inches to centimetres.',
+        'Type a number in either box. The formula line shows the multiplier, and More info opens a Google search for the same conversion.'],
+      tips: ['Length is available now: millimetres, centimetres, metres, kilometres, inches, feet, yards, miles, points and picas.', 'Press Escape or click outside the window to close it.'] },
+  ]},
+  { group: 'Preferences', items: [
+    { id: 'prefs', ico: '⚙', title: 'Where to set Preferences', lead: 'Preferences change how the tool looks and behaves. They are set in one place: the Preferences window.',
+      steps: [
+        'Open File > Preferences… in the menu bar, or press Ctrl+, (Ctrl and the comma key).',
+        'Choose a section on the left. Its options appear on the right, one section at a time.',
+        'Change the options you want, then click Confirm to keep them. Click Cancel to close the window without saving.'],
+      tips: ['Your choice in the Appearance and Section rail sections shows on the screen straight away, so you can preview it.'] },
+    { id: 'prefs-layout', ico: '▥', title: 'Preferences: Layout', lead: 'The Layout section chooses how the tool arranges its screen.',
+      steps: [], tips: [],
+      table: [
+        ['Canvas first', 'The preview is large, and the tools are cards on the right. This is the default.'],
+        ['Module sidebar', 'The modules are listed down the left, and the tools are tabs across the top of the panel.'],
+        ['Guided steps', 'One group of tools is shown at a time, with Back and Next buttons.']] },
+    { id: 'prefs-look', ico: '◐', title: 'Preferences: Appearance', lead: 'The Appearance section chooses the colour style of the tool.',
+      steps: [], tips: [],
+      table: [
+        ['Classic', 'The current look. This is the default.'],
+        ['Soft light', 'Light, rounded and airy.'],
+        ['Dark studio', 'Dark, so the artwork stands out.'],
+        ['Compact flat', 'Flat and dense.']] },
+    { id: 'prefs-tabs', ico: '▤', title: 'Preferences: Module tabs', lead: 'The Module tabs section chooses how the tabs for the modules look.',
+      steps: [], tips: [],
+      table: [
+        ['A · Pill with icon', 'Tabs in pills with their icon and name. This is the default.'],
+        ['B · Underline with icon', 'Icon and name, with an underline for the open module.'],
+        ['C · Icon tiles', 'Square tiles with the icon above the name.'],
+        ['D · Sidebar list', 'Modules listed down the side. Uses the Module sidebar layout.']] },
+    { id: 'prefs-rail', ico: '▮', title: 'Preferences: Section rail', lead: 'The section rail is the column of sections beside the preview (All, Artwork, Layout, Paper, Spacing, Marks & finishing, Export). This section chooses how each section is labelled.',
+      steps: [], tips: ['No icon removes the icons from the rail, and the rail shows only the names. The options then move to the right edge of the window.'],
+      table: [
+        ['Icon + label', 'Each section has its icon and its name. This is the default.'],
+        ['Icon only', 'Icons alone, with the names shown when you hover over them.'],
+        ['No icon', 'Names only. The icons are removed from the section rail.']] },
+    { id: 'prefs-docs', ico: '▤', title: 'Preferences: Documents and view', lead: 'These settings apply when a file opens.',
+      steps: [], tips: [],
+      table: [
+        ['Default page display', 'Single page, or Continuous scrolling (the sheets scroll and never snap between pages).'],
+        ['Default zoom', 'Fit page, Fit width, or Actual size.'],
+        ['Always use my default zoom and page layout', 'Applies the defaults above every time a file opens.'],
+        ['Measurements', 'Inches, millimetres or centimetres. Every length in the tool, its dialogs and its info bars uses this unit. Values are stored in inches, so changing the unit loses nothing.']] },
+    { id: 'prefs-trim', ico: '✚', title: 'Preferences: Trim marks', lead: 'These settings set how the trim marks are drawn on the sheet.',
+      steps: [], tips: ['A trim mark is shortened when the sheet has no room for the full length.'],
+      table: [
+        ['Margin (in)', 'The distance from the piece edge to the start of the mark.'],
+        ['Length (in)', 'The length of each mark.'],
+        ['Width (pt)', 'The line weight of each mark.'],
+        ['Colour', 'Registration or Black.']] },
+    { id: 'prefs-cutter', ico: '✂', title: 'Preferences: Cutter numbers', lead: 'These settings control the cutter numbers printed beside the cut marks. Horizontal cuts and vertical cuts each have their own location, position and offsets.',
+      steps: [], tips: ['Numbers that would fall off the sheet are moved back onto it.'],
+      table: [
+        ['Relative to content', 'On: offsets are measured from the artwork’s cut edge. Off: measured from the outer end of the trim marks (or the artwork if there are no marks).'],
+        ['Horizontal cuts: Location', 'Left or Right of the artwork, beside the horizontal cut marks.'],
+        ['Horizontal cuts: Position', 'Above the cutting line, Centred on the cutting line, or Below the cutting line.'],
+        ['Horizontal cuts: Turn the numbers', 'Automatically (the default): the numbers run across beside the cut marks, and turn to run up the page only when they would not fit across. Always across or Always turned force one way.'],
+        ['Horizontal cuts: Horizontal offset', 'Moves the numbers outward, away from the artwork. Positive moves them further out.'],
+        ['Horizontal cuts: Vertical offset', 'Moves the numbers along the cut line. Positive moves them up.'],
+        ['Vertical cuts: Location', 'Above the trim marks at the top, or below them at the bottom of the sheet.'],
+        ['Vertical cuts: Position', 'Left of the cutting line, Centred on the cutting line, or Right of the cutting line.'],
+        ['Vertical cuts: Horizontal offset', 'Moves the numbers along the cut line. Positive moves them right.'],
+        ['Vertical cuts: Vertical offset', 'Moves the numbers outward, away from the artwork. Positive moves them further out.'],
+        ['Font size (pt) and colour', 'The size of the numbers, from 5 to 14 pt, and Black or Registration. Horizontal and vertical cut numbers use the same size. Only if two vertical cut lines are closer together than the numbers are tall are the vertical numbers made slightly smaller, so they do not overlap.'],
+        ['Print on', 'Front side only, or Both sides.']] },
+    { id: 'prefs-window', ico: '▢', title: 'Preferences: Window, Display and Closing', lead: 'These settings control the window, the animations and what happens when you close the tool.',
+      steps: [], tips: [],
+      table: [
+        ['Open in full screen mode', 'The tool opens full screen.'],
+        ['Center window on screen', 'Centers the window when it is not maximized.'],
+        ['Resize window to initial page', 'Opens the window at its first size, centered.'],
+        ['Animation effects', 'On or Off. Turn off to remove the motion in the tool.'],
+        ['Colour style', 'Festive gives each drop-down option its own text colour and colours the tool icons. Standard shows plain menus. Red marks the choices you must make first (layout, paper size, the artwork box and the data file); other drop-downs show black until you pick one.'],
+        ['Ask before closing when there are unsaved changes', 'When on, the tool asks before a tab with unsaved changes is closed.']] },
+  ]},
+  { group: 'Saving and printing', items: [
+    { id: 'save', ico: '⬇', title: 'Saving your work', lead: 'Each module saves its own output: the imposed PDF, the cut-ready PDF, a print-ready design or an image.',
+      steps: [
+        'Layout, Data Merge and Mailings: click Save imposed PDF in the Export section.',
+        'Contour: click Save cut-ready PDF to save the artwork and cut lines on separate layers, or Save print-ready design to save only the artwork with its bleed.',
+        'Use Cut lines only to save the cut lines without the artwork, and Download as image or High-quality image to save a picture of the sheet.',
+        'Send to Fiery and Send to Fuji PrintStation copy the imposed PDF into a printer’s hot folder. Both are described in Direct Print.',
+        'Before the PDF is saved, the “Before you save” box shows your cutter offset. Click Save PDF to continue or Cancel to go back.'] },
+    { id: 'print', ico: '⎙', title: 'Printing', lead: 'Print sends the current sheet to a printer. The print settings are saved as your defaults.',
+      steps: [
+        'Click Print in the toolbar, or press Ctrl+P, or choose File > Print….',
+        'Choose the printer, the number of copies, collation, the pages, the scale, the orientation, the margins, colour or black and white, and the quality (300 dpi by default).',
+        'Click Save as my defaults to keep the settings for next time, or Reset defaults to return to the originals. Both buttons are in the Advanced part of the dialog.'] },
+    { id: 'share', ico: '↗', title: 'Sharing a booklet with a client', lead: 'Share a booklet as a page-turning flipbook, or as a spreads PDF for a proof.',
+      steps: ['In a booklet job, click Share booklet.', 'Choose Flipbook (one HTML file the client opens in any web browser and turns the pages) or Spreads PDF (covers and two-page spreads, easy to email).', 'Send the file to your client.'] },
+  ]},
+  { group: 'Keyboard and menus', items: [
+    { id: 'menus', ico: '☰', title: 'Menus', lead: 'The menu bar at the top of the window holds File, View and Help.',
+      steps: [], tips: [],
+      table: [
+        ['File > New window', 'Opens another window of the tool (Ctrl+N).'],
+        ['File > Print…', 'Prints the current sheet (Ctrl+P).'],
+        ['File > Preferences…', 'Opens the Preferences window (Ctrl+,).'],
+        ['File > Exit', 'Closes the tool.'],
+        ['View', 'Reload, zoom in, zoom out, reset zoom, and full screen.'],
+        ['Help > About', 'Shows this help window, with the version and the list of features.']] },
+    { id: 'keys', ico: '⌨', title: 'Keyboard shortcuts', lead: 'Shortcuts work in the preview when no text box has the focus.',
+      steps: [], tips: [],
+      keys: [
+        ['Ctrl+P', 'Print'],
+        ['Ctrl+N', 'New window'],
+        ['Ctrl+,', 'Preferences'],
+        ['+ and −', 'Zoom in and zoom out'],
+        ['0', 'Fit the page'],
+        ['1', 'Actual size'],
+        ['S', 'Switch between Single and Scroll'],
+        ['B', 'Booklet page-turning view'],
+        ['P', 'Show or hide the page numbers'],
+        ['C', 'Show or hide the cut lines'],
+        ['F', 'Show or hide the fold lines'],
+        ['H', 'Show or hide the binding holes'],
+        ['I', 'Show or hide the job details'],
+        ['← and →', 'Previous and next sheet'],
+        ['Page Up and Page Down', 'Previous and next sheet'],
+        ['Esc', 'Close a dialog or window']] },
+  ]},
+  { group: 'The seven modules', items: [
+    { id: 'mod-overview', ico: '☷', title: 'The seven modules', lead: 'Each module is a tool for one kind of print job. The start screen and the New tab menu show the modules that are turned on in Preferences > Modules. The module names below match the cards on the start screen.',
+      steps: [
+        'Layout: places artwork on a sheet for printing (step & repeat, N-up, cut & stack, booklets, folding, cutter numbers, trim marks and the info bar). Open it from the Layout card to print business cards, flyers, cards and booklets on a press sheet.',
+        'Data Merge: fills a template with a row of a CSV file for each piece, so every card or ticket gets its own name, number or text. Use it for name badges, numbered tickets and personalised cards.',
+        'Mailings: mail merge onto label sheets (Avery-style) or envelopes, from a CSV address list.',
+        'Contour: makes the cut lines for a Roland VersaWorks printer (CutContour and PerfCutContour), by tracing a picture or PDF, or drawing a rectangle or circle.',
+        'Image Studio: prepares any picture or PDF page for print. It resizes, sharpens and upscales it, changes its colours, removes a background, and builds pages from layers of pictures and drawn shapes. It exports PNG, JPEG, WebP or a print-ready PDF.',
+        'Document / PDF: edits Word-style documents and PDF files. Word and text files open on a paper page with a ribbon; PDFs get text, highlights, boxes, whiteout and ink, page rotation and page deletion, then save back as PDF.',
+        'Box Maker: designs die-cut boxes, trays, drink caddies, sleeves, envelopes and mug caddies from the size you enter. It shows the box folded in 3D, takes artwork on each face, and exports the flat die-line as PDF, SVG, DXF or PNG, with cut and fold lines, and can put two boxes on one sheet.'],
+      tips: ['Turn a module off in Preferences > Modules if you do not use it. The modules stay in the program; they only leave the start screen and menu.', 'The additional tools (Converter, Presets, Direct Print, Preferences) are in the header and the menus, and are described under Settings and printers and Preferences.'] },
+    { id: 'mod-extra', ico: '＋', title: 'Additional tools', lead: 'These tools work with any module.',
+      steps: [
+        'Converter (ruler icon in the header): converts measurements between inches, centimetres and millimetres. Type in either box and the other box updates.',
+        'Presets (in the header): saves the setup of a job under a name, so you can use it again.',
+        'Direct Print: sends the finished PDF to a Fiery or Fuji PrintStation folder, when those are set up in Preferences.',
+        'Preferences (File > Preferences, Ctrl+,): chooses the appearance, the module tabs, the section rail, trim marks, cutter numbers, documents and the window, and the modules that are on.',
+        'Help and About (Help menu): this guide, and the version and copyright of the program.'],
+      tips: [] },
+  ]},
+  { group: 'Closing and about', items: [
+    { id: 'closing', ico: '✕', title: 'Closing and unsaved changes', lead: 'Closing a tab or the window can ask you to confirm when there are changes you have not saved.',
+      steps: ['Choose Ask before closing when there are unsaved changes in Preferences > Closing to turn the question on or off.', 'Save your PDF first if you want to keep the result.'] },
+    { id: 'about', ico: 'ⓘ', title: 'About Imposition Tool', lead: 'Imposition Tool is a print imposition program: step & repeat, N-up, cut & stack and booklets, with cut lines for Roland VersaWorks, mail merge, Image Studio, Box Maker, Document / PDF editing and Direct Print to Fiery and Fuji PrintStation. It has seven modules; see The seven modules for what each one does.',
+      steps: [], tips: [],
+      table: [
+        ['Version', 'shown at the top of this window'],
+        ['Created by', 'George Shanouda'],
+        ['Copyright', '© 2026 George Shanouda. All rights reserved.']] },
+  ]},
+];
+
+const all = TOPICS.flatMap(g => g.items.map(it => ({ ...it, group: g.group })));
+const items = document.getElementById('items');
+const detail = document.getElementById('detail');
+const q = document.getElementById('q');
+let current = 'home';
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function matches(it, term) {
+  if (!term) return true;
+  const extra = [(it.steps || []).join(' '), (it.tips || []).join(' '), (it.table || []).map(r => r.join(' ')).join(' '), (it.keys || []).map(r => r.join(' ')).join(' ')].join(' ');
+  return (it.title + ' ' + it.lead + ' ' + extra).toLowerCase().includes(term);
+}
+
+// the list is sectioned by module: each module heading, its features below, then every other feature
+const HELP_SECTIONS = [
+  { name: 'Layout', ids: ['layouts', 'sides', 'fit', 'spacing', 'folding', 'binding', 'pages', 'artwork', 'bleed', 'orient', 'edit', 'prep', 'ncr', 'tickets', 'tents', 'cards', 'marks', 'cutter', 'finish'] },
+  { name: 'Data Merge', ids: ['merge'] },
+  { name: 'Mailings', ids: ['mail'] },
+  { name: 'Contour', ids: ['contour'] },
+  { name: 'Image Studio', ids: ['imgstudio', 'imglayers', 'imgdraw', 'imgdesign', 'imgphoto'] },
+  { name: 'Document / PDF', ids: ['docs', 'docword', 'docpdf'] },
+  { name: 'Box Maker', ids: ['boxmaker'] },
+];
+function renderList() {
+  const term = q.value.trim().toLowerCase();
+  items.innerHTML = '';
+  let any = false;
+  const btn = it => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = it.id; b.className = 'feat';
+    b.setAttribute('aria-current', it.id === current ? 'true' : 'false');
+    b.innerHTML = `<span class="ico" aria-hidden="true">${esc(it.ico)}</span><span>${esc(it.title)}</span>`;
+    b.addEventListener('click', () => select(it.id));
+    items.appendChild(b);
+  };
+  const used = new Set();
+  for (const sec of HELP_SECTIONS) {
+    const hits = sec.ids.map(id => all.find(it => it.id === id)).filter(it => it && matches(it, term));
+    sec.ids.forEach(id => used.add(id));
+    if (!hits.length) continue;
+    any = true;
+    const h = document.createElement('div'); h.className = 'grp mod'; h.textContent = sec.name; items.appendChild(h);
+    hits.forEach(btn);
+  }
+  // every other feature, in its original group order
+  const others = [];
+  for (const g of TOPICS) {
+    const hits = g.items.filter(it => !used.has(it.id) && matches(it, term));
+    if (hits.length) others.push([g.group, hits]);
+  }
+  if (others.length) {
+    any = true;
+    const h = document.createElement('div'); h.className = 'grp mod'; h.textContent = 'All other features'; items.appendChild(h);
+    for (const [name, hits] of others) {
+      const sub = document.createElement('div'); sub.className = 'grp'; sub.textContent = name; items.appendChild(sub);
+      hits.forEach(btn);
+    }
+  }
+  if (!any) { const n = document.createElement('div'); n.className = 'none'; n.textContent = 'No help topics match your search.'; items.appendChild(n); }
+}
+
+function select(id) {
+  current = id;
+  const it = all.find(x => x.id === id) || all[0];
+  const steps = (it.steps || []).length ? `<h3>How to use it</h3><ol class="steps">${it.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
+  const table = it.table ? `<h3>Options</h3><table class="opts">${it.table.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>` : '';
+  const keys = it.keys ? `<h3>Keys</h3><div class="keys">${it.keys.map(([k, v]) => `<kbd>${esc(k)}</kbd><span>${esc(v)}</span>`).join('')}</div>` : '';
+  const tips = (it.tips || []).length ? `<h3>Tips</h3><ul class="tips">${it.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+  detail.innerHTML = `
+    <div class="crumb">${esc(it.group)}</div>
+    <h2>${esc(it.title)}</h2>
+    <p class="lead">${esc(it.lead)}</p>
+    ${steps}${table}${keys}${tips}`;
+  detail.scrollTop = 0;
+  renderList();
+}
+
+const params = new URLSearchParams(location.search);
+document.getElementById('ver').textContent = 'Version ' + (params.get('v') || '');
+document.getElementById('close').addEventListener('click', () => window.close());
+q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); const cur = all.find(x => x.id === current); if (t && cur && !(cur.title + ' ' + cur.lead).toLowerCase().includes(t)) { const first = all.find(it => it.title.toLowerCase().includes(t)) || all.find(it => matches(it, t)); if (first) return select(first.id); } renderList(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
+select('home');
+</script>
+</body>
+</html>

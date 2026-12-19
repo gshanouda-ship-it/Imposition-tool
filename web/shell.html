@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1a1a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imposition Tool</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);
+ --mute:light-dark(#62646a,#a3a5aa);--line:light-dark(#dedcd6,#303237);--mag:#94637a;--magd:#7a4d63;--soft:light-dark(#f6f5f2,#24262a)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#bar{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 0;background:#1b1a1a;color:#fff;min-height:44px;flex:0 0 auto}
+#bar .brand{display:flex;align-items:center;gap:8px;padding:0 10px 8px 2px;font-weight:700;font-size:14px;white-space:nowrap}
+#bar .brand{border:0;background:transparent;color:#fff;font-family:inherit;cursor:pointer;border-radius:8px 8px 0 0;padding-top:6px;margin-bottom:0}
+#bar .brand:hover,#bar .brand:focus-visible{background:#34322f;outline:none}#bar .brand[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}
+#bar .brand .lgmark{height:26px;width:auto;color:#fff}
+#tabs{display:flex;gap:4px;align-items:flex-end;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.tab .nm{overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 14px;border-radius:10px 10px 0 0;background:#34322f;color:#ddd;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab:hover{background:#45423e;color:#fff}.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] .ico{color:inherit}
+/* the four kinds wear the logo's process colours: Layout K, Data Merge Y, Mailings M, Contour C */
+[data-k=layout]{--kc:#2c3036;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#2c3036,#e6e6e6)}
+[data-k=merge]{--kc:#c8ad70;--kink:#1f1f1f;--kicon:#c8ad70;--ktxt:light-dark(#7a6130,#c8ad70)}
+[data-k=mail]{--kc:#94637a;--kink:#fff;--kicon:#c48aa6;--ktxt:light-dark(#94637a,#d8a3bc)}
+[data-k=contour]{--kc:#4f7d8c;--kink:#fff;--kicon:#7fb5c4;--ktxt:light-dark(#3d6b78,#8fc4d2)}
+.tab{box-shadow:inset 0 3px 0 var(--kc)}.tab .ico{color:var(--kicon)}
+[data-k=layout].tab{box-shadow:inset 0 3px 0 #8a8a8a}
+.tab[aria-selected=true]{background:var(--kc);color:var(--kink);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+[data-k=layout].tab[aria-selected=true]{box-shadow:inset 0 0 0 1px #5a5a5a}
+.tab[aria-selected=true] .x:hover{background:rgba(0,0,0,.15)}
+#menu .mk .mi{color:var(--ktxt);font-weight:700}
+.tab .x{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:16px;line-height:1;opacity:.7}
+.tab .x:hover{background:rgba(127,127,127,.25);opacity:1}
+#add{height:32px;width:34px;margin-bottom:3px;border-radius:8px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer}#add:hover{background:#34322f}
+#add[hidden],#home[hidden]{display:none}
+#frames{flex:1;position:relative;min-height:0}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#frames iframe.off{visibility:hidden;pointer-events:none}
+#home{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:24px}
+#home h1{margin:0;font-size:28px;font-stretch:90%;text-align:center}#home p.sub{margin:-12px 0 0;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(200px,260px));gap:18px}
+[data-k=image]{--kc:#3f8f8a;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#23706b,#8fd3ca)}
+.tab[data-k=image]{box-shadow:inset 0 3px 0 var(--kc)}
+[data-k=docs]{--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#7A3B80,#dcc2e2)}
+.tab[data-k=docs]{box-shadow:inset 0 3px 0 var(--kc)}
+.card .scis{width:38px;height:38px;fill:none;stroke:var(--kc);stroke-width:1.8;stroke-linecap:round}
+@media (max-width:1180px){.cards{grid-template-columns:repeat(2,minmax(220px,300px))}}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:22px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.card .big{color:var(--kc)}[data-k=layout] .big{color:var(--ink)}.card{box-shadow:inset 0 5px 0 var(--kc)}
+.card:hover,.card:focus-visible{border-color:var(--kc);transform:translateY(-2px);outline:none}
+.card .big{font-size:34px}.card b{font-size:19px}.card span{color:var(--mute);font-size:13.5px;line-height:1.45}
+.card .open{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--ktxt)}
+#menu{position:absolute;top:44px;z-index:9;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:6px;min-width:240px}
+#menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer}
+#menu button:hover,#menu button:focus-visible{background:var(--soft);outline:none}#menu .mh{font-size:12px;font-weight:700;color:var(--mute);padding:6px 12px 4px;text-transform:uppercase;letter-spacing:.04em}#menu .mi{width:20px;text-align:center}#menu[hidden]{display:none}
+@media (max-width:760px){.cards{grid-template-columns:1fr}}
+.closeask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:100;padding:16px}
+.closecard{background:var(--bg,#fff);color:#222;border-radius:14px;padding:22px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35);font:14px/1.5 system-ui,sans-serif}.closecard h2{margin:0 0 8px;font-size:17px}.closecard p{margin:0 0 16px}.closeact{display:flex;gap:8px;justify-content:flex-end}.closeact button{padding:8px 14px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#222;font:inherit;cursor:pointer}.closeact .go{background:#222;color:#fff;border-color:transparent}
+
+/* ---- Look themes (File > Appearance) ---- */
+body[data-look=soft]{color-scheme:light;--head:#ffffff;--bg:#f6f7f9;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5}
+body[data-look=studio]{color-scheme:dark;--head:#1b1f27;--bg:#14171d;--panel:#1f242d;--ink:#eef1f6;--mute:#8d97a8;--line:#303745;--soft:#2b3240}
+body[data-look=flat]{color-scheme:light;--head:#f8f9fa;--bg:#ffffff;--panel:#ffffff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--soft:#f3f4f6}
+body[data-look=soft] #bar,body[data-look=studio] #bar,body[data-look=flat] #bar{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
+body[data-look=soft] #bar .brand,body[data-look=studio] #bar .brand,body[data-look=flat] #bar .brand{color:var(--ink)}
+body[data-look=soft] #bar .fbtn,body[data-look=studio] #bar .fbtn,body[data-look=flat] #bar .fbtn{color:var(--ink)}
+body[data-look] .tab{background:var(--soft);color:var(--mute)}
+body[data-look] .tab:hover{color:var(--ink)}
+body[data-look] .tab[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px 0 var(--kc)}
+body[data-look=soft] .tab,body[data-look=flat] .tab{border-radius:8px 8px 0 0}
+body[data-look=flat] .tab{border-radius:4px 4px 0 0}
+
+/* ---- Layout choice (Settings) ---- */
+body[data-layout=sidebar]{flex-direction:row}
+body[data-layout=sidebar] #bar{flex-direction:column;align-items:stretch;width:212px;height:100vh;min-height:0;padding:10px 8px;gap:6px}
+body[data-layout=sidebar] #tabs{flex-direction:column;align-items:stretch;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0}
+body[data-layout=sidebar] .tab{width:100%;height:38px;border-radius:8px}
+body[data-layout=sidebar] .tab[aria-selected=true]{box-shadow:inset 3px 0 0 var(--kc)}
+body[data-layout=sidebar] #frames{flex:1;min-width:0}
+/* settings window */
+.setm{position:fixed;inset:0;background:rgba(10,12,16,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.setm[hidden]{display:none}
+.setcard{width:min(780px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#fff;color:#1d2330;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.setcard>header,.setcard>footer{flex:none}
+.setcard header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e4e7ec}
+.setcard header h2{margin:0;font-size:17px;font-weight:650}
+.setx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#667085;padding:4px 8px;border-radius:6px}
+.setbody{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;gap:0;overflow:hidden;min-height:0;flex:1 1 auto}
+.setnav{display:flex;flex-direction:column;gap:2px;padding:12px 10px;border-right:1px solid #e4e7ec;background:#fafbfc;overflow-y:auto;min-height:0}
+.setnav button{text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font:inherit;font-size:13.5px;color:#1d2330;cursor:pointer}
+.setnav button:hover{background:#eef1f5}
+.setnav button[aria-current=true]{background:#dfe9ed;font-weight:650}
+.setnav .setnote{margin-top:auto;padding:10px 8px 0}
+.setbody>section{display:none;padding:16px 22px;overflow-y:auto;min-height:0;margin:0}
+.setbody>section.cur{display:block}
+.setbody h3{margin:0 0 8px;font-size:15px;color:#1d2330;font-weight:650}
+.setgrid{display:grid;gap:10px}
+.card[hidden]{display:none!important}
+.modgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px}
+.modgrid .pfchk{margin:0}
+.modnote{color:#b3261e;min-height:1.2em;margin:6px 0 0;font-size:13px}
+.fierybox{display:flex;gap:8px;align-items:center}
+.fierybox input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.setgrid.three{grid-template-columns:repeat(3,1fr)}
+.setgrid.four{grid-template-columns:repeat(4,1fr)}
+.setgrid.two{grid-template-columns:repeat(2,1fr)}
+.opt-b{border:1.5px solid #e4e7ec;border-radius:10px;background:#fff;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+.opt-b:hover{border-color:#c3cad5}
+.opt-b[aria-checked=true]{border-color:#4f7d8c;box-shadow:0 0 0 3px rgba(79,125,140,.18)}
+.opt-b b{font-size:13px;font-weight:650}
+.opt-b small{font-size:11.5px;color:#667085;line-height:1.35}
+.opt-b svg{width:100%;height:auto;border-radius:6px;background:#f0f2f5;display:block}
+.sw{display:flex;height:44px;border-radius:6px;overflow:hidden;border:1px solid #e4e7ec}
+.sw i{flex:1}
+.setnote{margin:0;color:#667085;font-size:12.5px;line-height:1.45}
+.pfopt{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:4px 0;font-size:13.5px}
+.pfopt>b{font-weight:500;min-width:130px}
+.pfopt label,.pfchk{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;cursor:pointer}
+.pfopt input,.pfchk input{accent-color:#4f7d8c;margin:0;width:16px;height:16px;flex:none}
+.pfchk{margin:4px 0}
+.pfnum{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;margin:6px 0}.pfnum input,.pfnum select{width:130px;padding:4px 6px;border:1px solid #cfd6df;border-radius:6px;font:inherit}
+.pfchk small,.pfhint{display:block;color:#667085;font-size:12px;line-height:1.4;margin:0 0 6px 23px}
+.pfhint{margin:2px 0 8px}
+.pfnum select{width:250px;max-width:100%}
+.pfopt2{margin:0 0 10px}.pfopt2 .pfnum{margin:4px 0 1px}
+.pfopt2 small{display:block;color:#667085;font-size:12px;line-height:1.4;margin:0 0 2px}
+.pfsub{font-weight:600;font-size:13px;color:#344054;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid #e4e7ec}
+body.noanim *,body.noanim *::before,body.noanim *::after{transition:none!important;animation:none!important}
+.setcard footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid #e4e7ec;background:#fafbfc}
+.setcard footer button{padding:8px 16px;border-radius:8px;border:1px solid #d0d5dd;background:#fff;font:inherit;cursor:pointer;color:#1d2330}
+.setcard footer button.pri{background:#4f7d8c;border-color:#4f7d8c;color:#fff;font-weight:600}
+/* 7.0.3 module tab styles chosen in Settings: B underline with icon, C icon tiles (A is the default pill, D is the sidebar list) */
+body[data-tabs=b] .tab{background:transparent!important;border-radius:0!important;box-shadow:none!important;height:44px;padding:0 4px;border-bottom:2px solid transparent;color:var(--mute)}
+body[data-tabs=b] .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+body[data-tabs=c] .tab{flex-direction:column;justify-content:center;gap:2px;width:78px;height:54px;padding:4px;border-radius:10px!important;box-shadow:none!important;font-size:11px;text-align:center;line-height:1.1}
+body[data-tabs=c] .tab .nm{max-width:74px;font-size:11px;font-weight:600}
+body[data-tabs=c] .tab[aria-selected=true]{outline:1.5px solid var(--acc);outline-offset:-1.5px}
+/* PdfCraft look: white chrome, file tabs with a blue underline, grey canvas */
+body[data-look=pdf]{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
+body[data-look=pdf] #bar{background:#ffffff;color:#1a1a1a;border-bottom:1px solid #d3d3d3;padding:4px 8px 0;min-height:40px}
+body[data-look=pdf] #bar .brand{color:#1a1a1a}
+body[data-look=pdf] .tab{background:transparent;color:#555;border-radius:0;height:34px;font-size:13px;font-weight:500}
+body[data-look=pdf] .tab[aria-selected=true]{background:#ffffff;color:#1a1a1a;box-shadow:inset 0 -2px 0 #1b63e0}
+body[data-look=pdf] .cmd input{background:#fff;color:#1a1a1a;border-color:#cfcfcf}
+body[data-look=pdf] .cmd input:focus{outline:2px solid #1b63e0;outline-offset:-1px}
+body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
+.cmd{margin-left:auto;position:relative;align-self:center;order:99;display:flex}
+.cmd input{width:260px;height:28px;border:1px solid #4a4744;border-radius:4px;background:#2b2927;color:#fff;padding:0 10px;font:inherit;font-size:12px}
+.cmd input::placeholder{color:#aaa}
+.cmdlist{position:absolute;top:32px;right:0;width:320px;max-height:60vh;overflow:auto;background:#fff;color:#1a1a1a;border:1px solid #d3d3d3;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;padding:4px}
+.cmdlist[hidden]{display:none}
+.cmdlist button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:7px 9px;border-radius:4px;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer}
+.cmdlist button:hover,.cmdlist button.on{background:#e3edfb}
+.cmdlist kbd{font:inherit;font-size:11px;color:#666}
+.cmdlist .none{padding:8px 10px;color:#666;font-size:12px}
+</style></head><body>
+<div id="bar"><button class="brand" id="homeB" type="button" title="Home: choose what to open in a new tab" aria-label="Imposition Tool home"><svg class="lgmark" viewBox="-16 -16 164 172" role="img" aria-label="Imposition Tool logo"><path d="M-12 -2H-4M-2 -12V-4M-12 128H-4M-2 138V130" stroke="currentColor" stroke-width="4" fill="none"/><path d="M0 0H70V126H0Z" fill="currentColor"/><rect x="8" y="8" width="54" height="52" rx="3" fill="#00aeef"/><rect x="8" y="66" width="54" height="52" rx="3" fill="#ffd400"/><path d="M70 0L132 14V140L70 126Z" fill="currentColor" opacity=".75"/><path d="M77 9L125 20V70L77 59Z" fill="#ec008c"/><path d="M77 67L125 78V128L77 117Z" fill="#6b6b6b"/><ellipse cx="101" cy="93" rx="17" ry="18" fill="none" stroke="#ec008c" stroke-width="4" stroke-dasharray="7 4"/><path d="M70 -12V138" stroke="#00aeef" stroke-width="3.5" stroke-dasharray="7 4" fill="none"/></svg>Imposition Tool</button><nav id="tabs" role="tablist" aria-label="Open jobs"></nav><button id="add" title="New tab" aria-label="New tab">＋</button></div>
+<div id="frames">
+  <main id="home">
+    <h1>What are you working on?</h1><p class="sub">Each choice opens in its own tab. Open as many as you need with ＋ in the tab bar.</p>
+    <div class="cards">
+      <button class="card" data-k="layout"><span class="big">▦</span><b>Layout</b><span>Step &amp; repeat, N-up, cut &amp; stack, booklets, NCR forms, event tickets, table tents and place cards.</span><span class="open">New Layout tab →</span></button>
+      <button class="card" data-k="merge"><span class="big">⊞</span><b>Data Merge</b><span>Names, numbers or addresses from a CSV or Excel file merged onto your artwork, laid out with step &amp; repeat, N-up or cut &amp; stack.</span><span class="open">New Data Merge tab →</span></button>
+      <button class="card" data-k="mail"><span class="big">✉</span><b>Mailings</b><span>Address labels on Avery sheets and envelopes in North American sizes, from an address list or typed by hand.</span><span class="open">New Mailings tab →</span></button>
+      <button class="card" data-k="contour"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><b>Contour</b><span>Cut lines for Roland VersaWorks: trace the outline of a picture or PDF, or a rectangle or circle, as CutContour or PerfCutContour.</span><span class="open">New Contour tab →</span></button>
+      <button class="card" data-k="image"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg><b>Image Studio</b><span>Resize, sharpen and upscale any picture or PDF page for print, change its colours, remove the background, and download as PNG, JPEG, WebP or a print-ready PDF.</span><span class="open">New Image Studio tab →</span></button>
+      <button class="card" data-k="docs"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></svg><b>Document / PDF</b><span>Write and format Word documents with a Word-style ribbon, open and save Word, text and web page files, or open a PDF to add text, highlights, boxes, whiteout and ink, rotate or delete pages, and save it.</span><span class="open">New Document / PDF tab →</span></button>
+      <button class="card" data-k="box"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><b>Box Maker</b><span>Design a die-cut box or tray: enter the size, choose cup holes or grip slots, drop artwork on each face, see it in 3D, and export the flat die-line PDF with cut and fold lines on your paper size.</span></button>
+    </div>
+  </main>
+</div>
+<div id="menu" hidden></div>
+<script>
+const IMG_ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg>';
+const KINDS = { layout: { name: 'Layout', ico: '▦' }, merge: { name: 'Data Merge', ico: '⊞' }, mail: { name: 'Mailings', ico: '✉' }, contour: { name: 'Contour', ico: '✂' }, image: { name: 'Image Studio', ico: IMG_ICO }, box: { name: 'Box Maker', ico: '▣' }, docs: { name: 'Document / PDF', ico: '≡' } };
+const ORDER = ['layout', 'merge', 'mail', 'contour', 'image', 'docs', 'box'], MAX = 12;
+// Modules chosen in Settings > Modules. Nothing stored means all are on.
+const MODK = 'p3i.modules', OFFK = 'p3i.modulesOff';
+// Stores the modules turned OFF; anything not listed is on, so new modules (Box Maker) show up.
+// Older installs saved the list of ON modules under MODK: those are converted once, using only the modules that existed then.
+function modsOffRead() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(OFFK) || 'null'); } catch (e) {}
+  if (Array.isArray(v)) return v;
+  try { const old = JSON.parse(localStorage.getItem(MODK) || 'null'); if (Array.isArray(old)) return ['layout', 'merge', 'mail', 'contour', 'image', 'docs'].filter(k => !old.includes(k)); } catch (e) {}
+  return [];
+}
+function modsOn() {
+  const off = modsOffRead();
+  const on = ORDER.filter(k => !off.includes(k));
+  return on.length ? on : [...ORDER];
+}
+// shows only the enabled modules on the home screen
+function applyHome() { const on = modsOn(); document.querySelectorAll('.card[data-k]').forEach(c => { c.hidden = !on.includes(c.dataset.k); }); }
+window.p3iApplyMods = applyHome;
+// Image Studio has one fixed brown theme
+const IMG_BROWN = '#3f8f8a';
+function styleFor() { return '--kc:#3f8f8a;--kink:#fff;--kicon:#fff;--ktxt:#23706b'; }
+function styleDocs() { return '--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:#7A3B80'; }
+function styleBox() { return '--kc:#D2C895;--kink:#1b1a1a;--kicon:#1b1a1a;--ktxt:#6b6135'; }
+const styleKind = k => k === 'docs' ? styleDocs() : k === 'box' ? styleBox() : styleFor();
+function sendColour(f) { try { f.contentWindow.postMessage({ p3iColour: IMG_BROWN }, '*'); } catch (e) {} }
+const tabs = [];   // { id, kind, n, frame }
+let cur = null, seq = 0;
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const label = t => t.file ? `${t.file} - ${KINDS[t.kind].name}` : KINDS[t.kind].name + (t.n > 1 ? ' ' + t.n : '');
+function paint() {
+  $('tabs').innerHTML = tabs.map(t => `<div class="tab" role="tab" tabindex="0" aria-selected="${t.id === cur}" data-id="${t.id}" data-k="${t.kind}"${t.kind === 'image' || t.kind === 'docs' || t.kind === 'box' ? ` style="${styleKind(t.kind)}"` : ''} title="${esc(label(t))}"><span class="ico">${KINDS[t.kind].ico}</span><span class="nm">${esc(label(t))}</span><span class="x" role="button" title="Close ${esc(label(t))}" aria-label="Close ${esc(label(t))}" data-close="${t.id}">×</span></div>`).join('');
+  for (const t of tabs) t.frame.classList.toggle('off', t.id !== cur);
+  $('home').hidden = !!cur; if (cur) $('homeB').removeAttribute('aria-current'); else $('homeB').setAttribute('aria-current', 'page');
+  const c = tabs.find(t => t.id === cur); document.title = c ? `${label(c)} · Imposition Tool` : 'Imposition Tool';
+  const a = $('tabs').querySelector('[aria-selected=true]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function openTab(kind) {
+  $('menu').hidden = true;
+  if (!modsOn().includes(kind)) return;
+  if (tabs.length >= MAX) { alert(`Up to ${MAX} tabs can be open at once. Close one you no longer need first.`); return; }
+  const used = tabs.filter(t => t.kind === kind).map(t => t.n); let n = 1; while (used.includes(n)) n++;   // Layout, Layout 2, Layout 3…
+  const id = 't' + (++seq), f = document.createElement('iframe');
+  f.src = 'app.html?mode=' + kind + (n > 1 ? '&n=' + n : ''); f.title = KINDS[kind].name; f.allow = 'local-fonts; clipboard-write; fullscreen';
+  f.addEventListener('load', () => sendColour(f));
+  $('frames').appendChild(f); tabs.push({ id, kind, n, frame: f }); select(id);
+}
+function select(id) { cur = id; paint(); const t = tabs.find(x => x.id === id); try { t.frame.contentWindow.focus(); } catch (e) {} }
+function closeTab(id) {
+  const i = tabs.findIndex(t => t.id === id); if (i < 0) return;
+  if (!confirm(`Close the ${label(tabs[i])} tab? Anything you have not saved in it is lost.`)) return;
+  tabs[i].frame.remove(); tabs.splice(i, 1);
+  if (cur === id) cur = tabs.length ? tabs[Math.min(i, tabs.length - 1)].id : null; paint();
+}
+function showMenu() { const m = $('menu');
+  m.innerHTML = '<div class="mh">New tab</div>' + modsOn().map(k => `<button data-k="${k}" class="mk"><span class="mi">${KINDS[k].ico}</span>${KINDS[k].name}</button>`).join('');
+  const r = $('add').getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - 260)) + 'px'; m.hidden = false; m.querySelector('button').focus(); }
+document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openTab(c.dataset.k)));
+applyHome();
+$('tabs').addEventListener('click', e => { const x = e.target.closest('[data-close]'); if (x) { e.stopPropagation(); closeTab(x.dataset.close); return; } const t = e.target.closest('.tab'); if (t) select(t.dataset.id); });
+$('tabs').addEventListener('auxclick', e => { const t = e.target.closest('.tab'); if (t && e.button === 1) closeTab(t.dataset.id); });   // middle-click closes
+$('tabs').addEventListener('keydown', e => { const t = e.target.closest('.tab'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(t.dataset.id); } });
+$('homeB').addEventListener('click', () => { $('menu').hidden = true; cur = null; paint(); });   // back to the start menu; open tabs stay open
+$('add').addEventListener('click', e => { e.stopPropagation(); if ($('menu').hidden) showMenu(); else $('menu').hidden = true; });
+$('menu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openTab(b.dataset.k); });
+document.addEventListener('click', e => { if (!e.target.closest('#menu')) $('menu').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('menu').hidden = true; });
+// a tab renames itself after its artwork ("card - Layout"), and back when the artwork is removed
+// unsaved changes: each tab reports them; the window asks before it closes
+const dirtyTabs = new Set();
+addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d.p3iDirty !== 'boolean') return;
+  const t = tabs.find(x => x.frame.contentWindow === e.source); if (!t) return;
+  if (d.p3iDirty) dirtyTabs.add(t); else dirtyTabs.delete(t);
+});
+function askBeforeClose() {
+  const names = [...dirtyTabs].filter(t => tabs.includes(t)).map(t => KINDS[t.kind].name + (t.n > 1 ? ' ' + t.n : ''));
+  if (!names.length || (window.p3iPrefs && window.p3iPrefs().ask === false)) { window.p3iDesktop.closeNow(); return; }
+  document.querySelectorAll('.closeask').forEach(x => x.remove());
+  const m = document.createElement('div');
+  m.className = 'modal closeask'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = '<div class="closecard"><h2>Save changes before closing?</h2>'
+    + '<p>These tabs have changes that are not saved yet: <b>' + names.map(n => n.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))).join(', ') + '</b>.</p>'
+    + '<div class="closeact"><button type="button" id="caCancel">Cancel</button><button type="button" id="caNo">Don’t save</button><button type="button" class="go" id="caSave">Save</button></div></div>';
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector('#caCancel').onclick = close;
+  m.querySelector('#caNo').onclick = () => { close(); window.p3iDesktop.closeNow(); };
+  m.querySelector('#caSave').onclick = () => {
+    close();
+    [...dirtyTabs].forEach(t => { try { t.frame.contentWindow.postMessage({ p3iSave: true }, '*'); } catch (x) {} });
+  };
+  m.querySelector('#caSave').focus();
+}
+if (window.p3iDesktop && typeof window.p3iDesktop.onCloseRequest === 'function') window.p3iDesktop.onCloseRequest(askBeforeClose);
+addEventListener('message', e => { const d = e.data; if (!d || typeof d.p3iTab !== 'string') return;
+  const t = tabs.find(x => x.frame.contentWindow === e.source); if (!t) return; t.file = d.p3iTab.slice(0, 120); paint(); });
+document.querySelectorAll('.card[data-k=image]').forEach(c => c.setAttribute('style', styleFor()));
+document.querySelectorAll('.card[data-k=docs]').forEach(c => c.setAttribute('style', styleDocs()));
+document.querySelectorAll('.card[data-k=box]').forEach(c => c.setAttribute('style', styleBox()));
+paint();
+</script><div class="setm" id="setM" hidden role="presentation">
+<div class="setcard" role="dialog" aria-modal="true" aria-labelledby="setT">
+<header><h2 id="setT">Settings</h2><button class="setx" id="setX" type="button" aria-label="Close">×</button></header>
+<div class="setbody">
+<section><h3>Layout</h3>
+<div class="setgrid three" id="layOpts">
+<button class="opt-b" type="button" role="radio" data-layout="canvas" aria-checked="false"><svg viewBox="0 0 160 100"><rect x="4" y="6" width="100" height="90" rx="3" fill="#dfe4ea"/><rect x="108" y="6" width="48" height="90" rx="3" fill="#fff" stroke="#cfd6df"/><rect x="113" y="12" width="38" height="18" rx="2" fill="#e4e8ee"/><rect x="113" y="34" width="38" height="18" rx="2" fill="#e4e8ee"/><rect x="113" y="56" width="38" height="18" rx="2" fill="#e4e8ee"/></svg><b>Canvas first</b><small>Preview large, tools as cards on the right. Current layout.</small></button>
+<button class="opt-b" type="button" role="radio" data-layout="sidebar" aria-checked="false"><svg viewBox="0 0 160 100"><rect x="0" y="0" width="30" height="100" fill="#fff" stroke="#cfd6df"/><rect x="6" y="10" width="18" height="5" rx="2" fill="#4f7d8c"/><rect x="6" y="20" width="18" height="5" rx="2" fill="#c3cad5"/><rect x="6" y="30" width="18" height="5" rx="2" fill="#c3cad5"/><rect x="36" y="4" width="120" height="10" rx="3" fill="#fff" stroke="#cfd6df"/><rect x="36" y="20" width="70" height="76" rx="3" fill="#dfe4ea"/><rect x="112" y="20" width="44" height="76" rx="3" fill="#fff" stroke="#cfd6df"/></svg><b>Module sidebar</b><small>Modules on the left, tools as tabs across the top of the panel.</small></button>
+<button class="opt-b" type="button" role="radio" data-layout="steps" aria-checked="false"><svg viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#fff" stroke="#cfd6df"/><circle cx="14" cy="6" r="3" fill="#4f7d8c"/><circle cx="40" cy="6" r="3" fill="#c3cad5"/><circle cx="66" cy="6" r="3" fill="#c3cad5"/><rect x="4" y="18" width="100" height="78" rx="3" fill="#dfe4ea"/><rect x="108" y="18" width="48" height="78" rx="3" fill="#fff" stroke="#cfd6df"/><rect x="113" y="24" width="38" height="30" rx="2" fill="#e4e8ee"/><rect x="113" y="80" width="38" height="10" rx="2" fill="#4f7d8c"/></svg><b>Guided steps</b><small>One group of tools at a time, with Back and Next.</small></button>
+</div></section>
+<section><h3>Appearance</h3>
+<div class="setgrid four" id="lookOpts">
+
+<button class="opt-b" type="button" role="radio" data-look="classic" aria-checked="false"><div class="sw"><i style="background:#2c3036"></i><i style="background:#d8dbe0"></i><i style="background:#94637a"></i></div><b>Classic</b><small>The current look</small></button>
+<button class="opt-b" type="button" role="radio" data-look="soft" aria-checked="false"><div class="sw"><i style="background:#f6f7f9"></i><i style="background:#ffffff"></i><i style="background:#4f7d8c"></i></div><b>Soft light</b><small>Light, rounded, airy</small></button>
+<button class="opt-b" type="button" role="radio" data-look="studio" aria-checked="false"><div class="sw"><i style="background:#14171d"></i><i style="background:#262c37"></i><i style="background:#c8ad70"></i></div><b>Dark studio</b><small>Dark, artwork stands out</small></button>
+<button class="opt-b" type="button" role="radio" data-look="flat" aria-checked="false"><div class="sw"><i style="background:#ffffff"></i><i style="background:#f3f4f6"></i><i style="background:#94637a"></i></div><b>Compact flat</b><small>Flat and dense</small></button>
+</div></section>
+<section><h3>Module tabs</h3>
+<div class="setgrid four" id="tabOpts">
+<button class="opt-b" type="button" role="radio" data-tabs="a" aria-checked="false"><div class="sw"><i style="background:#ffffff;border:1px solid #cfd6df"></i><i style="background:#4f7d8c"></i><i style="background:#ffffff;border:1px solid #cfd6df"></i></div><b>A · Pill with icon</b><small>Tabs in pills with their icon and name</small></button>
+<button class="opt-b" type="button" role="radio" data-tabs="b" aria-checked="false"><div class="sw"><i style="background:transparent;border-bottom:2px solid #cfd6df"></i><i style="background:transparent;border-bottom:2px solid #4f7d8c"></i><i style="background:transparent;border-bottom:2px solid #cfd6df"></i></div><b>B · Underline with icon</b><small>Icon and name, underline for the open module</small></button>
+<button class="opt-b" type="button" role="radio" data-tabs="c" aria-checked="false"><div class="sw"><i style="background:#ffffff;border:1px solid #cfd6df"></i><i style="background:#eef1f5;border:1px solid #4f7d8c"></i><i style="background:#ffffff;border:1px solid #cfd6df"></i></div><b>C · Icon tiles</b><small>Square tiles, icon above the name</small></button>
+<button class="opt-b" type="button" role="radio" data-tabs="d" aria-checked="false"><div class="sw"><i style="background:#f6f7f9"></i><i style="background:#eef1f5"></i><i style="background:#ffffff"></i></div><b>D · Sidebar list</b><small>Modules listed down the side. Uses the Module sidebar layout.</small></button>
+</div></section>
+<section><h3>Section rail</h3>
+<div class="setgrid three" id="railOpts">
+<button class="opt-b" type="button" role="radio" data-rail="text" aria-checked="false"><div class="sw"><i style="background:#ffffff;border:1px solid #cfd6df"></i><i style="background:#4f7d8c"></i><i style="background:#cfd6df"></i></div><b>Icon + label</b><small>Each section has its icon and name</small></button>
+<button class="opt-b" type="button" role="radio" data-rail="icons" aria-checked="false"><div class="sw"><i style="background:#ffffff;border:1px solid #cfd6df"></i><i style="background:#4f7d8c"></i><i style="background:#ffffff;border:1px solid #cfd6df"></i></div><b>Icon only</b><small>Icons alone, names on hover</small></button>
+<button class="opt-b" type="button" role="radio" data-rail="none" aria-checked="false"><div class="sw"><i style="background:#ffffff;border:1px solid #cfd6df"></i><i style="background:#cfd6df"></i><i style="background:#ffffff;border:1px solid #cfd6df"></i></div><b>No icon</b><small>Names only, the icons are removed from the section rail</small></button>
+</div></section>
+<section><h3>Documents and view</h3>
+<div class="pfopt"><b>Default page display</b>
+<label><input type="radio" name="pfLayoutR" value="single"> Single page</label>
+<label><input type="radio" name="pfLayoutR" value="scroll"> Continuous scrolling</label></div>
+<div class="pfopt"><b>Default zoom</b>
+<label><input type="radio" name="pfZoomR" value="fit"> Fit page</label>
+<label><input type="radio" name="pfZoomR" value="w"> Fit width</label>
+<label><input type="radio" name="pfZoomR" value="1"> Actual size</label></div>
+<p class="pfhint">Used when a file opens. Continuous scrolling never snaps between pages.</p>
+<div class="pfopt"><b>Measurements</b>
+<label><input type="radio" name="pfUnitR" value="in"> Inches</label>
+<label><input type="radio" name="pfUnitR" value="mm"> Millimetres</label>
+<label><input type="radio" name="pfUnitR" value="cm"> Centimetres</label></div>
+<p class="pfhint">Every length in the tool, its dialogs and its info bars uses this unit. Values are stored in inches, so switching loses nothing.</p>
+<label class="pfchk"><input type="checkbox" id="pfAlways"> Always use my default zoom and page layout</label></section>
+<section><h3>Trim marks</h3>
+<label class="pfnum">Margin (in) <input type="number" id="pmMargin" min="0" max="1" step="0.005"></label>
+<label class="pfnum">Length (in) <input type="number" id="pmLength" min="0.05" max="1" step="0.01"></label>
+<label class="pfnum">Width (pt) <input type="number" id="pmWidth" min="0.1" max="4" step="0.05"></label>
+<label class="pfnum">Colour <select id="pmColor"><option value="reg">Registration</option><option value="black">Black</option></select></label>
+<p class="pfhint">Used for the trim marks printed on the sheet. A mark is shortened when the sheet has no room for the full length.</p></section>
+<section><h3>Cutter numbers</h3>
+<p class="pfhint">The numbers printed beside the cut marks, in cutting order. Set the horizontal cuts and the vertical cuts separately.</p>
+<label class="pfchk"><input type="checkbox" id="pcRel"> Relative to content<small>On: offsets are measured from the artwork's cut edge. Off: measured from the outer end of the trim marks (or the artwork if there are no marks).</small></label>
+<p class="pfsub">Horizontal cuts</p>
+<div class="pfopt2"><label class="pfnum">Location <select id="pcSide"><option value="left">Left of the artwork</option><option value="right">Right of the artwork</option></select></label><small>Where the numbers sit beside the horizontal cut marks: Left or Right of the artwork.</small></div>
+<div class="pfopt2"><label class="pfnum">Position <select id="pcPosH"><option value="above">Above the cutting line</option><option value="center">Centred on the cutting line</option><option value="below">Below the cutting line</option></select></label><small>Whether each number sits above, centred on, or below its horizontal cut line.</small></div>
+<div class="pfopt2"><label class="pfnum">Turn the numbers <select id="pcOrientH"><option value="auto">Automatically, when they do not fit</option><option value="horizontal">Always across (horizontal)</option><option value="vertical">Always turned (vertical)</option></select></label><small>Automatic prints the numbers across the margin, and turns them to read up the page only when there is no room. Turned numbers show in the preview too.</small></div>
+<div class="pfopt2"><label class="pfnum">Horizontal offset (in) <input type="number" id="pcHOff" min="-1" max="1" step="0.005"></label><small>Moves the numbers outward, away from the artwork. Positive moves them further out.</small></div>
+<div class="pfopt2"><label class="pfnum">Vertical offset (in) <input type="number" id="pcVOff" min="-1" max="1" step="0.005"></label><small>Moves the numbers along the cut line. Positive moves them up.</small></div>
+<p class="pfsub">Vertical cuts</p>
+<div class="pfopt2"><label class="pfnum">Location <select id="pcTop"><option value="top">Above the trim marks (top)</option><option value="bottom">Below the trim marks (bottom)</option></select></label><small>Where the numbers sit on the sheet: above the trim marks at the top, or below them at the bottom.</small></div>
+<div class="pfopt2"><label class="pfnum">Position <select id="pcPosV"><option value="left">Left of the cutting line</option><option value="center">Centred on the cutting line</option><option value="right">Right of the cutting line</option></select></label><small>Whether each number sits left of, centred on, or right of its vertical cut line.</small></div>
+<div class="pfopt2"><label class="pfnum">Horizontal offset (in) <input type="number" id="pcVHOff" min="-1" max="1" step="0.005"></label><small>Moves the numbers along the cut line. Positive moves them right.</small></div>
+<div class="pfopt2"><label class="pfnum">Vertical offset (in) <input type="number" id="pcVVOff" min="-1" max="1" step="0.005"></label><small>Moves the numbers outward, away from the artwork. Positive moves them further out.</small></div>
+<p class="pfsub">Text</p>
+<div class="pfopt2"><label class="pfnum">Font size (pt) <input type="number" id="pcSize" min="5" max="14" step="0.5"></label><small>The size of the cutter numbers, from 5 to 14 pt.</small></div>
+<div class="pfopt2"><label class="pfnum">Colour <select id="pcColor"><option value="black">Black</option><option value="reg">Registration</option></select></label><small>Black for normal printing, or Registration so the numbers print on every plate.</small></div>
+<div class="pfopt2"><label class="pfnum">Print on <select id="pcPrint"><option value="front">Front side only</option><option value="both">Both sides</option></select></label><small>Print the numbers on the front only, or on both sides of the sheet.</small></div>
+<p class="pfhint">Numbers that would fall off the sheet are left out and noted in the sheet's notes.</p></section>
+<section><h3>Modules</h3>
+<p class="pfhint">Choose the modules you use. Only the chosen modules show on the home screen and in the New tab menu. At least one module stays on.</p>
+<div class="modgrid" id="modOpts">
+<label class="pfchk"><input type="checkbox" data-mod="layout"> Layout</label>
+<label class="pfchk"><input type="checkbox" data-mod="merge"> Data Merge</label>
+<label class="pfchk"><input type="checkbox" data-mod="mail"> Mailings</label>
+<label class="pfchk"><input type="checkbox" data-mod="contour"> Contour</label>
+<label class="pfchk"><input type="checkbox" data-mod="image"> Image Studio</label>
+<label class="pfchk"><input type="checkbox" data-mod="docs"> Document / PDF</label>
+<label class="pfchk"><input type="checkbox" data-mod="box"> Box Maker</label>
+</div>
+<p class="modnote" id="modNote" role="status"></p></section>
+<section><h3>Direct Print</h3>
+<p class="pfhint">Send the finished imposed sheet straight to a printer's hot folder. Each printer has its own folder and its own button in the Export section; turning a button on needs its folder.</p>
+<p><b>Xerox Fiery Command WorkStation</b></p>
+<p class="pfhint">Send to Fiery copies the sheet into the folder the Fiery server watches.</p>
+<label class="chk"><input type="checkbox" id="fieryOn"><span><b>Show the Send to Fiery button</b></span></label>
+<div class="fierybox"><input type="text" id="fieryPath" readonly placeholder="No folder set" aria-label="Fiery hot folder"><button type="button" id="fieryPick">Choose…</button><button type="button" id="fieryClear">Clear</button></div>
+<p class="modnote" id="fieryNote" role="status"></p>
+<p><b>Fujifilm PrintStation</b></p>
+<p class="pfhint">Send to Fuji PrintStation copies the sheet into the hot folder of a Fujifilm press (GX, GP or Revoria) that PrintStation watches.</p>
+<label class="chk"><input type="checkbox" id="fujiOn"><span><b>Show the Send to Fuji PrintStation button</b></span></label>
+<div class="fierybox"><input type="text" id="fujiPath" readonly placeholder="No folder set" aria-label="Fuji PrintStation hot folder"><button type="button" id="fujiPick">Choose…</button><button type="button" id="fujiClear">Clear</button></div>
+<p class="modnote" id="fujiNote" role="status"></p></section>
+<section><h3>Window</h3>
+<label class="pfchk"><input type="checkbox" id="pfFull"> Open in full screen mode</label>
+<label class="pfchk"><input type="checkbox" id="pfCenter"> Center window on screen<small>Applies when the window is not maximized.</small></label>
+<label class="pfchk"><input type="checkbox" id="pfResize"> Resize window to initial page<small>Opens the window at its first size, centered.</small></label>
+</section>
+<section><h3>Display</h3>
+<div class="pfopt"><b>Animation effects</b>
+<label><input type="radio" name="pfAnimR" value="on"> On</label>
+<label><input type="radio" name="pfAnimR" value="off"> Off</label></div>
+<div class="pfopt"><b>Colour style</b>
+<label><input type="radio" name="pfColourR" value="festive"> Festive (colourful drop-downs and tool icons)</label>
+<label><input type="radio" name="pfColourR" value="standard"> Standard</label></div></section>
+<section><h3>Closing</h3>
+<label class="pfchk"><input type="checkbox" id="pfAsk"> Ask before closing when there are unsaved changes</label></section>
+<p class="setnote">Your choice shows on this screen straight away, so you can preview it. Confirm to keep it, or Cancel to return to the previous setting.</p>
+</div>
+<footer><button id="setCancel" type="button">Cancel</button><button id="setOk" class="pri" type="button">Confirm</button></footer>
+</div></div>
+<script>
+(function(){
+  const LK='p3i.look', YK='p3i.layout', TK='p3i.tabs', RK='p3i.railLab';
+  const LOOKS=['classic','soft','studio','flat'], LAYS=['canvas','sidebar','steps'], TABS=['a','b','c','d'];
+  const $=id=>document.getElementById(id), body=document.body;
+  function read(k,list,d){ let v=null; try{ v=localStorage.getItem(k); }catch(e){} return list.includes(v)?v:d; }
+  function applyLook(v){ if(v==='classic') body.removeAttribute('data-look'); else body.dataset.look=v; }
+  function applyLayout(v){ if(v==='canvas') body.removeAttribute('data-layout'); else body.dataset.layout=v; }
+  function applyRail(v){ body.dataset.rail=(v==='icons'||v==='none')?v:'text'; }
+  function applyTabs(v,layout){ body.dataset.tabs=(v==='d'&&layout!=='sidebar')?'a':(v||'a'); }
+  function previewFrames(look,layout){
+    document.querySelectorAll('#frames iframe').forEach(f=>{ try{ f.contentWindow.postMessage({p3iPreview:{look:look,layout:layout,rail:railPend}},'*'); }catch(e){} });
+  }
+  function applyBoth(look,layout,tabs){ applyLook(look); applyLayout(layout); applyTabs(tabs,layout); applyRail(railPend); previewFrames(look,layout); }
+  let saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}, pend={look:saved.look,layout:saved.layout,tabs:saved.tabs};
+  let railPend=read(RK,['text','icons','none'],'text');
+  const MODS=['layout','merge','mail','contour','image','docs','box'];
+  const curMods=()=>{ const off=modsOffRead(); const on=MODS.filter(k=>!off.includes(k)); return on.length?on:MODS.slice(); };
+  let modPend=curMods();
+  const FK='p3i.fieryDir', FOK='p3i.fieryOn';
+  const fieryOnRead=()=>{ try{ return localStorage.getItem(FOK)==='true'; }catch(e){ return false; } };
+  let fieryOnPend=fieryOnRead();
+  const fieryRead=()=>{ try{ return localStorage.getItem(FK)||''; }catch(e){ return ''; } };
+  let fieryPend=fieryRead();
+  const FUK='p3i.fujiDir', FUOK='p3i.fujiOn';
+  const fujiRead=()=>{ try{ return localStorage.getItem(FUK)||''; }catch(e){ return ''; } };
+  const fujiOnRead=()=>{ try{ return localStorage.getItem(FUOK)==='true'; }catch(e){ return false; } };
+  let fujiPend=fujiRead(), fujiOnPend=fujiOnRead();
+  function renderFuji(){ $('fujiPath').value=fujiPend; $('fujiOn').checked=fujiOnPend; }
+  $('fujiOn').addEventListener('change',e=>{ fujiOnPend=e.target.checked; $('fujiNote').textContent=fujiOnPend&&!fujiPend?'Choose a Fuji PrintStation folder before turning this on.':''; });
+  $('fujiPick').addEventListener('click',async()=>{
+    const d=window.p3iDesktop;
+    if(!d||!d.pickDir){ $('fujiNote').textContent='Choosing a folder works in the desktop app.'; return; }
+    const dir=await d.pickDir();
+    if(dir){ fujiPend=dir; $('fujiNote').textContent=''; renderFuji(); }
+  });
+  $('fujiClear').addEventListener('click',()=>{ fujiPend=''; $('fujiNote').textContent=fujiOnPend?'Choose a Fuji PrintStation folder before turning this on.':''; renderFuji(); });
+  function renderFiery(){ $('fieryPath').value=fieryPend; $('fieryOn').checked=fieryOnPend; }
+  $('fieryOn').addEventListener('change',e=>{ fieryOnPend=e.target.checked; $('fieryNote').textContent=fieryOnPend&&!fieryPend?'Choose a Fiery folder before turning this on.':''; });
+  function renderMods(){ document.querySelectorAll('#modOpts [data-mod]').forEach(c=>{ c.checked=modPend.includes(c.dataset.mod); }); }
+  $('fieryPick').addEventListener('click',async()=>{
+    const d=window.p3iDesktop;
+    if(!d||!d.pickDir){ $('fieryNote').textContent='Choosing a folder works in the desktop app.'; return; }
+    const dir=await d.pickDir();
+    if(dir){ fieryPend=dir; $('fieryNote').textContent=''; renderFiery(); }
+  });
+  $('fieryClear').addEventListener('click',()=>{ fieryPend=''; if(fieryOnPend) $('fieryNote').textContent='Choose a Fiery folder before turning this on.'; else $('fieryNote').textContent=''; renderFiery(); });
+  $('modOpts').addEventListener('change',e=>{ const c=e.target.closest('[data-mod]'); if(!c) return;
+    if(c.checked){ modPend=MODS.filter(k=>modPend.includes(k)||k===c.dataset.mod); $('modNote').textContent=''; }
+    else if(modPend.length<=1){ c.checked=true; $('modNote').textContent='Keep at least one module on.'; }
+    else { modPend=modPend.filter(k=>k!==c.dataset.mod); $('modNote').textContent=''; }
+    renderMods(); });
+  applyBoth(saved.look,saved.layout,saved.tabs);
+  function render(){
+    document.querySelectorAll('#railOpts [data-rail]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.rail===railPend)));
+    document.querySelectorAll('#layOpts [data-layout]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.layout===pend.layout)));
+    document.querySelectorAll('#lookOpts [data-look]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.look===pend.look)));
+    document.querySelectorAll('#tabOpts [data-tabs]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tabs===pend.tabs)));
+  }
+  function open(){ saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); $('fieryNote').textContent=''; renderFiery(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; renderFuji(); render(); $('setM').hidden=false; $('setOk').focus(); }
+  function cancel(){ modPend=curMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; $('fieryNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
+  function confirm(){ if(fieryOnPend&&!fieryPend){ $('fieryNote').textContent='Choose a Fiery folder before turning this on.'; return; }
+    if(fujiOnPend&&!fujiPend){ $('fujiNote').textContent='Choose a Fuji PrintStation folder before turning this on.'; return; }
+    try{ if(fujiPend) localStorage.setItem(FUK,fujiPend); else localStorage.removeItem(FUK); if(fujiOnPend) localStorage.setItem(FUOK,'true'); else localStorage.removeItem(FUOK); localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); if(fieryPend) localStorage.setItem(FK,fieryPend); else localStorage.removeItem(FK); if(fieryOnPend) localStorage.setItem(FOK,'true'); else localStorage.removeItem(FOK); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs}; $('setM').hidden=true; }
+  // called by File > Settings in the desktop app
+  window.p3iOpenSettings=open;
+  $('layOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-layout]'); if(!b) return; pend.layout=b.dataset.layout; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
+  $('lookOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-look]'); if(!b) return; pend.look=b.dataset.look; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
+  $('tabOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-tabs]'); if(!b) return; pend.tabs=b.dataset.tabs; if(pend.tabs==='d') pend.layout='sidebar'; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
+  $('railOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-rail]'); if(!b) return; railPend=b.dataset.rail; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
+  // sectioned Settings: the sections are listed on the left and the chosen one shows on the right
+  (function(){
+    const bd=document.querySelector('#setM .setbody'), secs=[...bd.querySelectorAll(':scope > section')];
+    const nav=document.createElement('nav'); nav.className='setnav'; nav.setAttribute('aria-label','Settings sections');
+    secs.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s.querySelector('h3').textContent; b.dataset.i=i; nav.appendChild(b); });
+    const note=bd.querySelector(':scope > .setnote'); if(note) nav.appendChild(note);
+    bd.insertBefore(nav,bd.firstChild);
+    function show(i){ secs.forEach((s,j)=>{ s.classList.toggle('cur',j===i); if(j===i) s.scrollTop=0; }); nav.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i))); }
+    nav.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(+b.dataset.i); });
+    show(0);
+  })();
+  $('setOk').onclick=confirm; $('setCancel').onclick=cancel; $('setX').onclick=cancel;
+  $('setM').addEventListener('click',e=>{ if(e.target.id==='setM') cancel(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('setM').hidden) cancel(); });
+  window.addEventListener('storage',e=>{ if(e.key===RK){ railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); } if(e.key===LK||e.key===YK||e.key===TK){ saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; applyBoth(saved.look,saved.layout,saved.tabs); } });
+})();
+</script><script>
+// Preferences: the Settings window also keeps the preferences (saved here, applied to the tools, sent to the PC)
+(function(){
+  const PF='p3i.prefs', D={zoom:'fit',layout:'single',always:false,fullscreen:false,center:false,resize:false,hideMenu:false,anim:true,ask:true,colour:'festive'};
+  const $=id=>document.getElementById(id);
+  const read=()=>{ try{ return Object.assign({},D,JSON.parse(localStorage.getItem(PF)||'{}')); }catch(e){ return Object.assign({},D); } };
+  const rad=n=>{ const e=document.querySelector('input[name="'+n+'"]:checked'); return e?e.value:''; };
+  const setRad=(n,v)=>{ const e=document.querySelector('input[name="'+n+'"][value="'+v+'"]'); if(e) e.checked=true; };
+  const MK={margin:0.125,length:0.25,width:0.25,color:'reg'};
+  const CK={hOff:0,vOff:0,size:8,color:'black',relative:true,side:'left',top:'top',printOn:'front'};
+  function fill(p){ const m=Object.assign({},MK,p.marks||{}); $('pmMargin').value=m.margin; $('pmLength').value=m.length; $('pmWidth').value=m.width; $('pmColor').value=m.color; const c=Object.assign({},CK,p.cutter||{}); $('pcRel').checked=c.relative!==false; $('pcSide').value=c.side; $('pcTop').value=c.top; $('pcOrientH').value=c.orientH||'auto'; $('pcPosH').value=c.posH||({near:'below',far:'above',center:'center'})[c.align]||'below'; $('pcPosV').value=c.posV||({near:'right',far:'left',center:'center'})[c.align]||'right'; $('pcHOff').value=c.hOff; $('pcVOff').value=c.vOff; $('pcVHOff').value=c.vhOff!==undefined?c.vhOff:c.hOff; $('pcVVOff').value=c.vvOff!==undefined?c.vvOff:c.vOff; $('pcSize').value=c.size; $('pcColor').value=c.color; $('pcPrint').value=c.printOn; setRad('pfUnitR',p.units||'in'); setRad('pfZoomR',p.zoom); setRad('pfLayoutR',p.layout); $('pfAlways').checked=p.always; $('pfFull').checked=p.fullscreen; $('pfCenter').checked=p.center; $('pfResize').checked=p.resize; setRad('pfAnimR',p.anim?'on':'off'); $('pfAsk').checked=p.ask;
+    document.querySelectorAll('input[name=pfColourR]').forEach(r=>{ r.checked=r.value===(p.colour==='standard'?'standard':'festive'); }); }
+  function num(id,d,lo,hi){ const x=parseFloat($(id).value); return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):d; }
+  function collect(){ return {marks:{margin:num('pmMargin',MK.margin,0,1),length:num('pmLength',MK.length,0.05,1),width:num('pmWidth',MK.width,0.1,4),color:$('pmColor').value==='black'?'black':'reg'}, cutter:{relative:$('pcRel').checked,side:$('pcSide').value==='right'?'right':'left',top:$('pcTop').value==='bottom'?'bottom':'top',orientH:['auto','horizontal','vertical'].includes($('pcOrientH').value)?$('pcOrientH').value:'auto', posH:['above','center','below'].includes($('pcPosH').value)?$('pcPosH').value:'below', posV:['left','center','right'].includes($('pcPosV').value)?$('pcPosV').value:'right',hOff:num('pcHOff',CK.hOff,-1,1),vOff:num('pcVOff',CK.vOff,-1,1),vhOff:num('pcVHOff',CK.hOff,-1,1),vvOff:num('pcVVOff',CK.vOff,-1,1),size:num('pcSize',CK.size,5,14),color:$('pcColor').value==='reg'?'reg':'black',printOn:$('pcPrint').value==='both'?'both':'front'}, units:rad('pfUnitR')||'in', zoom:rad('pfZoomR')||'fit', layout:rad('pfLayoutR')||'single', always:$('pfAlways').checked, fullscreen:$('pfFull').checked, center:$('pfCenter').checked, resize:$('pfResize').checked, anim:rad('pfAnimR')!=='off', ask:$('pfAsk').checked, colour:rad('pfColourR')==='standard'?'standard':'festive'}; }
+  const FEST=['#db2777','#15803d','#b45309','#1d4ed8','#7c3aed','#0f766e','#c2410c'];
+  function shellColour(){ const on=document.body.classList.contains('festive'); document.querySelectorAll('select').forEach(s=>[...s.options].forEach((o,i)=>{ o.style.backgroundColor=''; o.style.color=on?FEST[i%7]:''; })); }
+  document.addEventListener('pointerdown',e=>{ const s=e.target.closest&&e.target.closest('select'); if(s&&document.body.classList.contains('festive')) [...s.options].forEach((o,i)=>{ o.style.backgroundColor=''; o.style.color=FEST[i%7]; }); },true);
+  function applyShell(p){ document.body.classList.toggle('noanim', !p.anim); document.body.classList.toggle('festive', p.colour!=='standard'); shellColour(); }
+  applyShell(read());
+  const openOld=window.p3iOpenSettings;
+  window.p3iOpenSettings=function(){ fill(read()); openOld(); };
+  window.p3iPrefs=read;
+  $('setOk').addEventListener('click',()=>{
+    const p=collect(); try{ localStorage.setItem(PF,JSON.stringify(p)); }catch(e){}
+    applyShell(p);
+    document.querySelectorAll('#frames iframe').forEach(f=>{ try{ f.contentWindow.postMessage({p3iPrefs:p},'*'); }catch(e){} });
+    if(window.p3iDesktop && window.p3iDesktop.setPrefs) window.p3iDesktop.setPrefs(p).catch(()=>{});
+  });
+  applyShell(read());
+})();
+(function(){
+  if(!document.getElementById('cmdQ')) return;   // the Find tools and commands box is removed
+  // Find tools and commands (Ctrl+K): runs the job's own buttons in the open tab
+  const $=id=>document.getElementById(id);
+  const CMDS=[['Print…','printBtn','Ctrl+P'],['Zoom in','zIn','+'],['Zoom out','zOut','−'],['Fit page','zFit','0'],['Actual size','z100','1'],
+    ['Next sheet','next','→'],['Previous sheet','prev','←'],['Show or hide details','infoT','I'],['Page numbers','pgT','P'],['Cut lines','cutT','C'],
+    ['Presets','tplB',''],['Save as preset','savePreset',''],['Contour (cut lines)','cutB',''],
+    ['Save imposed PDF','saveOut',''],['Save print-ready design','saveDesign',''],['Preferences…',null,'Ctrl+,']];
+  const q=$('cmdQ'), L=$('cmdL'); let sel=0, shown=[];
+  function active(){ return document.querySelector('#frames iframe:not(.off)'); }
+  function run(c){
+    L.hidden=true; q.value=''; q.blur();
+    if(!c) return;
+    if(c[1]===null){ window.p3iOpenSettings && window.p3iOpenSettings(); return; }
+    const f=active(); if(f){ try{ f.contentWindow.postMessage({p3iCmd:c[1]},'*'); }catch(e){} }
+  }
+  function paint(){
+    const t=q.value.trim().toLowerCase();
+    shown=CMDS.filter(c=>!t||c[0].toLowerCase().includes(t));
+    if(sel>=shown.length) sel=0;
+    L.innerHTML=shown.length? shown.map((c,i)=>'<button type="button" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+c[0]+'</span><kbd>'+c[2]+'</kbd></button>').join('') : '<div class="none">No matching tool or command</div>';
+  }
+  q.addEventListener('input',()=>{ sel=0; paint(); L.hidden=false; });
+  q.addEventListener('focus',()=>{ paint(); L.hidden=false; });
+  q.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){ sel=Math.min(sel+1,shown.length-1); paint(); e.preventDefault(); }
+    else if(e.key==='ArrowUp'){ sel=Math.max(sel-1,0); paint(); e.preventDefault(); }
+    else if(e.key==='Enter'){ if(shown[sel]) run(shown[sel]); }
+    else if(e.key==='Escape'){ L.hidden=true; q.blur(); }
+  });
+  L.addEventListener('mousedown',e=>{ const b=e.target.closest('button[data-i]'); if(b){ e.preventDefault(); run(shown[+b.dataset.i]); } });
+  document.addEventListener('mousedown',e=>{ if(!e.target.closest('#cmdW')) L.hidden=true; });
+  document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); q.focus(); q.select(); } });
+})();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
+</body></html>

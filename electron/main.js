@@ -1,0 +1,231 @@
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
+// 7.0.8: draw without the graphics card (avoids white screens when the GPU driver resets)
+app.disableHardwareAcceleration();
+// keep the saved templates and settings from earlier versions (their data folder kept its old name)
+{ const p = require('path'), f = require('fs'), was = p.join(app.getPath('appData'), 'Print Three Imposition Tool'); try { if (f.existsSync(was)) app.setPath('userData', was); } catch (e) {} }
+const path = require('path');
+const fs = require('fs');
+
+// the folder the artwork was opened from, per window: Save dialogs start there
+const saveDirs = new Map();
+// documents the page cannot read itself are converted with Office / LibreOffice / Ghostscript on this PC
+const { convert, toCSV } = require('./convert');
+ipcMain.handle('p3i-convert', async (e, filePath) => {
+  const script = path.join(process.resourcesPath || __dirname, 'convert.ps1');
+  const s = fs.existsSync(script) ? script : path.join(__dirname, 'convert.ps1');
+  try { return await convert(filePath, s); } catch (x) { return { ok: false, error: x.message }; }
+});
+ipcMain.handle('p3i-tocsv', async (e, filePath) => {
+  const script = path.join(process.resourcesPath || __dirname, 'convert.ps1');
+  const s = fs.existsSync(script) ? script : path.join(__dirname, 'convert.ps1');
+  try { return await toCSV(filePath, s); } catch (x) { return { ok: false, error: x.message }; }
+});
+// Printing: the page sends the sheet as HTML (one image per page, sized to the paper);
+// a hidden window with that HTML is printed to the chosen printer (or the Windows print dialog)
+ipcMain.handle('p3i-printers', async (e) => {
+  try { const l = await e.sender.getPrintersAsync(); return l.map(p => ({ name: p.name, display: p.displayName || p.name, isDefault: !!p.isDefault })); } catch (x) { return []; }
+});
+// Printer properties (/p) and printing preferences (/e): the driver's own Windows dialogs
+ipcMain.handle('p3i-printer-props', (e, name, kind) => new Promise(resolve => {
+  if (process.platform !== 'win32') return resolve({ ok: false, error: 'Printer properties open on Windows only.' });
+  const cp = require('child_process');
+  const args = ['printui.dll,PrintUIEntry', kind === 'defaults' ? '/e' : '/p'];
+  if (name && typeof name === 'string') args.push('/n', name);
+  try {
+    const child = cp.spawn('rundll32.exe', args, { detached: true, stdio: 'ignore', windowsHide: false });
+    child.on('error', x => resolve({ ok: false, error: x.message }));
+    child.unref();
+    resolve({ ok: true });
+  } catch (x) { resolve({ ok: false, error: x.message }); }
+}));
+// Electron ignores the printer name when the Windows print dialog is shown, and the dialog opens on the
+// system default printer. So for the dialog only, the chosen printer is made the default while the dialog
+// is open, and the previous default is put back when the job is sent or cancelled.
+const cp = require('child_process');
+function psRun(cmd, env) {
+  return new Promise(res => cp.execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd],
+    { windowsHide: true, env: { ...process.env, ...env } }, (err, out) => res(err ? null : String(out || '').trim())));
+}
+const setDefaultPrinter = name => psRun('(New-Object -ComObject WScript.Network).SetDefaultPrinter($env:P3I_PRN)', { P3I_PRN: name });
+ipcMain.handle('p3i-print', (e, job) => new Promise(resolve => {
+  if (!job || typeof job.html !== 'string') return resolve({ ok: false, error: 'nothing to print' });
+  const file = path.join(app.getPath('temp'), `p3i-print-${Date.now()}.html`);
+  let w = null, restore = null;
+  const done = r => {
+    try { if (w && !w.isDestroyed()) w.destroy(); } catch (x) {}
+    fs.unlink(file, () => {});
+    if (restore) restore().then(() => resolve(r)); else resolve(r);
+  };
+  try {
+    fs.writeFileSync(file, job.html, 'utf8');
+    w = new BrowserWindow({ show: false, width: 1200, height: 900, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, javascript: false } });
+    w.loadFile(file).then(async () => {
+      if (!job.silent && job.deviceName && process.platform === 'win32') {
+        const list = await e.sender.getPrintersAsync();
+        const cur = list.find(p => p.isDefault);
+        if (!cur || cur.name !== job.deviceName) {
+          if (await setDefaultPrinter(job.deviceName) !== null && cur) restore = () => setDefaultPrinter(cur.name);
+        }
+      }
+      w.webContents.print({
+        silent: !!job.silent, deviceName: job.deviceName || undefined,
+        copies: Math.max(1, Math.min(999, +job.copies || 1)), collate: !!job.collate, color: job.color !== false,
+        printBackground: true, margins: { marginType: 'none' },
+        // the sheet's own size (inches to microns); the page's CSS size only when none is given
+        ...(job.pageW > 0 && job.pageH > 0
+          ? { pageSize: { width: Math.round(job.pageW * 25400), height: Math.round(job.pageH * 25400) } }
+          : { preferCSSPageSize: true }),
+      }, (ok, reason) => done(ok ? { ok: true } : { ok: false, error: reason || 'failed' }));
+    }).catch(x => done({ ok: false, error: x.message }));
+  } catch (x) { done({ ok: false, error: x.message }); }
+}));
+// Fiery hot folder: choose the folder, and copy a finished file into it
+ipcMain.handle('p3i-pick-dir', async (e) => {
+  const w = BrowserWindow.fromWebContents(e.sender) || undefined;
+  const r = await dialog.showOpenDialog(w, { title: 'Choose the Fiery hot folder', properties: ['openDirectory'] });
+  return r.canceled || !r.filePaths || !r.filePaths[0] ? '' : r.filePaths[0];
+});
+ipcMain.handle('p3i-write-to-dir', (e, dir, name, bytes) => {
+  try {
+    let isDir = false; try { isDir = typeof dir === 'string' && path.isAbsolute(dir) && fs.statSync(dir).isDirectory(); } catch (x) {}
+    if (!isDir)
+      return { ok: false, missing: true, error: 'The Fiery hot folder cannot be found. Choose it again with Fiery folder.' };
+    const base = path.basename(String(name || 'job.pdf')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') || 'job.pdf';
+    const full = path.join(dir, base);
+    fs.writeFileSync(full, Buffer.from(bytes));
+    return { ok: true, path: full };
+  } catch (x) {
+    const denied = x && (x.code === 'EPERM' || x.code === 'EACCES');
+    return { ok: false, error: denied ? 'Windows would not let the app write to the Fiery hot folder. Check the folder permissions.' : 'Could not send the file to the Fiery hot folder: ' + (x && x.message ? x.message : x) };
+  }
+});
+ipcMain.on('p3i-save-dir', (e, dir) => { try { if (typeof dir === 'string' && path.isAbsolute(dir) && fs.statSync(dir).isDirectory()) saveDirs.set(e.sender.id, dir); } catch (x) {} });
+
+if (!app.requestSingleInstanceLock()) app.quit();
+let win;
+// Preferences from the app's Preferences window (saved on this PC)
+const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
+function readPrefs() { try { return JSON.parse(fs.readFileSync(prefsFile(), 'utf8')) || {}; } catch (e) { return {}; } }
+ipcMain.handle('p3i-set-prefs', (e, p) => {
+  try { fs.writeFileSync(prefsFile(), JSON.stringify(p || {})); } catch (x) {}
+  if (win && !win.isDestroyed()) { win.setFullScreen(!!(p && p.fullscreen)); win.setMenuBarVisibility(true); }
+  return { ok: true };
+});
+
+// closing asks the page first (unsaved changes); allowClose is set once the user has chosen
+let allowClose = false;
+ipcMain.on('p3i-close-now', () => { allowClose = true; if (win && !win.isDestroyed()) win.close(); });
+
+function openSettings() {
+  const w = BrowserWindow.getFocusedWindow() || win;
+  if (w) w.webContents.executeJavaScript('window.p3iOpenSettings && window.p3iOpenSettings()').catch(() => {});
+}
+function create() {
+  win = new BrowserWindow({
+    width: 1440, height: 940, minWidth: 900, minHeight: 600,
+    title: 'Imposition Tool',
+    icon: path.join(__dirname, 'app', 'icon.png'),
+    backgroundColor: '#f4f3ef',
+    show: false,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') },
+  });
+  win.once('ready-to-show', () => {
+    const p = readPrefs();
+    if (p.resize) { win.setSize(1440, 940); win.center(); }
+    else if (p.center) { win.unmaximize(); win.center(); }
+    else win.maximize();
+    win.show();
+    win.setMenuBarVisibility(true);   // the menu bar (File, View, Help) always stays visible
+    if (p.fullscreen) win.setFullScreen(true);
+  });
+  win.on('close', e => { if (allowClose) return; e.preventDefault(); win.webContents.send('p3i-close-request'); });
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // 7.0.8: if the page process dies, reload the window so it doesn't stay white
+  win.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit' && win && !win.isDestroyed()) setTimeout(() => { if (win && !win.isDestroyed()) win.loadFile(path.join(__dirname, 'app', 'index.html')); }, 300); });
+
+  // keep the app on its own page; open real web links in the browser
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+
+  // let the tool list and embed the fonts installed on this computer (Data merge fields)
+  const ses = win.webContents.session;
+  ses.setPermissionRequestHandler((wc, permission, cb) => cb(['local-fonts', 'clipboard-sanitized-write'].includes(permission)));
+  ses.setPermissionCheckHandler((wc, permission) => ['local-fonts', 'clipboard-sanitized-write'].includes(permission));
+
+  // "Save imposed PDF" opens a normal Windows Save As dialog
+  // the dialog opens in the folder the artwork came from (or Documents)
+  win.webContents.session.on('will-download', (e, item, wc) => {
+    let dir = (wc && saveDirs.get(wc.id)) || app.getPath('documents');
+    try { if (!fs.statSync(dir).isDirectory()) dir = app.getPath('documents'); } catch (x) { dir = app.getPath('documents'); }
+    item.setSaveDialogOptions({
+      title: /\.html?$/i.test(item.getFilename()) ? 'Save HTML' : 'Save PDF',
+      defaultPath: path.join(dir, item.getFilename()),
+      filters: (() => { const ext = (path.extname(item.getFilename()) || '.pdf').slice(1).toLowerCase(); return [{ name: ext === 'html' ? 'Web page (HTML)' : ext.toUpperCase(), extensions: [ext] }]; })(),
+    });
+  });
+}
+
+// File > Print: press the Print button of the open job (the job is inside the page's frame)
+function printFromMenu() {
+  const w = BrowserWindow.getFocusedWindow() || win;
+  if (!w) return;
+  w.webContents.mainFrame.framesInSubtree.forEach(f => {
+    if (/app\.html/.test(f.url)) f.executeJavaScript("(()=>{const b=document.getElementById('printBtn'); if (b && !b.disabled) b.click();})()").catch(() => {});
+  });
+}
+// About: a two-pane help window (features on the left, how to use them on the right)
+let helpWin = null;
+function openHelp() {
+  if (helpWin && !helpWin.isDestroyed()) { helpWin.focus(); return; }
+  helpWin = new BrowserWindow({ width: 1080, height: 720, minWidth: 780, minHeight: 500, title: 'About Imposition Tool', autoHideMenuBar: true, icon: path.join(__dirname, 'app', 'app-icon.png'),
+    parent: win && !win.isDestroyed() ? win : undefined, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  helpWin.loadFile(path.join(__dirname, 'app', 'help.html'), { query: { v: app.getVersion() } });
+  helpWin.on('closed', () => { helpWin = null; });
+}
+const menu = Menu.buildFromTemplate([
+  { label: 'File', submenu: [{ label: 'New window', accelerator: 'Ctrl+N', click: create }, { label: 'Print…', accelerator: 'Ctrl+P', click: printFromMenu }, { type: 'separator' }, { label: 'Preferences…', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
+  { label: 'View', submenu: [{ role: 'reload' }, { type: 'separator' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
+  { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }] },
+]);
+
+// Updates: the app checks GitHub for a newer version on launch. A newer version downloads in the background
+// and installs when the app closes. Help > Check for Updates… checks now and installs straight away.
+// Only runs in the installed app, not during development.
+let updater = null, manualCheck = false;
+function setupUpdates() {
+  if (!app.isPackaged) return;
+  try {
+    updater = require('electron-updater').autoUpdater;
+    updater.autoDownload = true;
+    updater.autoInstallOnAppQuit = true;
+    updater.setFeedURL({ provider: 'github', owner: 'gshanouda-ship-it', repo: 'Imposition-tool' });
+    updater.on('update-not-available', () => {
+      if (!manualCheck) return; manualCheck = false;
+      dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.` });
+    });
+    updater.on('update-downloaded', info => {
+      if (!manualCheck) return;   // a background update installs when the app closes
+      manualCheck = false;
+      const v = info && info.version ? ` ${info.version}` : '';
+      dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Update ready', message: `Installing Imposition Tool${v}.`, detail: 'The app will restart to finish the update.', buttons: ['OK'] })
+        .then(() => updater.quitAndInstall());
+    });
+    updater.on('error', err => {
+      if (!manualCheck) return; manualCheck = false;
+      showUpdateError(err);
+    });
+    updater.checkForUpdates().catch(() => {});
+  } catch (e) { updater = null; }
+}
+function showUpdateError(err) {
+  const why = String((err && err.message) || err || '').split('\n')[0].slice(0, 300);
+  dialog.showErrorBox('Imposition Tool', 'Could not check for updates. Check your internet connection and try again.' + (why ? `\n\nReason: ${why}` : ''));
+}
+function checkForUpdatesNow() {
+  if (!updater) { dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'Updates work in the installed app only.' }); return; }
+  manualCheck = true;
+  updater.checkForUpdates().catch(err => { manualCheck = false; showUpdateError(err); });
+}
+app.whenReady().then(() => { Menu.setApplicationMenu(menu); create(); setupUpdates(); });
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('window-all-closed', () => app.quit());

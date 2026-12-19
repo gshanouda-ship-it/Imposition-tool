@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.bak
+*.before*.js
+*.before_*.js
+electron/app/app.html
+electron/app/index.html
+web/*.html.bak

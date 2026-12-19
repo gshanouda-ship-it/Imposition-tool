@@ -1,0 +1,60 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the tag matches package.json
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VER=$(node -p "require('./electron/package.json').version")
+          if [ "$TAG" != "$VER" ]; then echo "Tag $TAG does not match electron/package.json version $VER"; exit 1; fi
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Install web libraries
+        working-directory: web
+        run: npm ci
+      - name: Build the web app
+        working-directory: web
+        run: python build.py
+      - name: Install Electron dependencies
+        working-directory: electron
+        run: npm ci
+      - name: Copy the web app into the shell
+        run: |
+          cp web/app.html electron/app/app.html
+          cp web/index.html electron/app/index.html
+      - name: Package the app
+        working-directory: electron
+        run: npx electron-builder --win dir --x64
+      - name: Set the version on the program file
+        working-directory: electron
+        run: |
+          EXE=$(ls dist/win-unpacked/*.exe | grep -v -i uninstall | head -1)
+          node setres.mjs "$EXE" build/icon.ico "${GITHUB_REF_NAME#v}"
+      - name: Build the installer
+        working-directory: electron
+        run: makensis installer.nsi
+      - name: Write the update index
+        working-directory: electron/dist
+        run: node ../make-latest.mjs "${GITHUB_REF_NAME#v}" "Imposition-Tool-Setup-$(echo ${GITHUB_REF_NAME#v} | tr . _).exe"
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Imposition Tool ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          make_latest: true
+          files: |
+            electron/dist/Imposition-Tool-Setup-*.exe
+            electron/dist/latest.yml

@@ -1,0 +1,65 @@
+{
+  "name": "print-three-imposition-tool",
+  "version": "7.15.54",
+  "description": "Print imposition: step & repeat, n-up, cut & stack, booklets, EBA 550 cutter numbers",
+  "main": "main.js",
+  "author": "George Shanouda",
+  "license": "ISC",
+  "productName": "Imposition Tool",
+  "build": {
+    "appId": "com.printthree.imposition",
+    "productName": "Imposition Tool",
+    "files": [
+      "main.js",
+      "preload.js",
+      "convert.js",
+      "convert.ps1",
+      "app/**"
+    ],
+    "extraResources": [
+      {
+        "from": "convert.ps1",
+        "to": "convert.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Imposition Tool"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "gshanouda-ship-it",
+      "repo": "Imposition-tool",
+      "releaseType": "release"
+    }
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
