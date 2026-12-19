@@ -262,12 +262,14 @@ function foldMachine(TW, TH) {
 const BIND_OPTS = {
   booklet: [['saddle', 'Saddle stitch (folded, stapled)'], ['perfect', 'Perfect bound (folded sheets)'], ['perfectFlat', 'Perfect bound (no folded sheet)'], ['coil', 'Coil binding']],
   other: [['none', 'None'], ['perfectFlat', 'Perfect bound (no folded sheet)'], ['coil', 'Coil binding']] };
+// an icon in front of each binding option
+const BIND_ICON = { none: '∅', saddle: '📎', perfect: '📕', perfectFlat: '📘', coil: '🌀' };
 let bindFor = null;
 function fillBinding() {
   const key = st.layout === 'booklet' ? 'booklet' : 'other', sel = $('binding');
   if (bindFor === key && sel.options.length) return;
   const cur = sel.value || sel.dataset.want; bindFor = key;
-  sel.innerHTML = BIND_OPTS[key].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  sel.innerHTML = BIND_OPTS[key].map(([v, t]) => `<option value="${v}">${BIND_ICON[v] || ''} ${t}</option>`).join('');
   sel.value = BIND_OPTS[key].some(([v]) => v === cur) ? cur : BIND_OPTS[key][0][0];
 }
 const isLeaves = () => st.layout === 'booklet' && ['perfectFlat', 'coil'].includes(val('binding'));
