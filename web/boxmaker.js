@@ -870,9 +870,10 @@ async function bxExport() {
   await saveFile(bxBaseName() + '.' + out.ext, out.bytes, out.mime);
 }
 
+const BX_ICON = {tray:'🧺',caddy:'🥤',lidbox:'📦',tuck:'📇',slitlock:'🔒',sleeve:'🗂',tuckend:'🎁',handle:'👜',drawer:'🗄',polygon:'⬡',noglue:'🧩',snaplock:'🔐',envelope:'✉',shoebox:'👟',hexbox:'⬢',pillow:'🛏',mugcaddy:'☕'};
 function bxTypeOptions() {
   const keys = Object.keys(BX_TYPES);
-  $('bxType').innerHTML = '<option value="">Choose a type</option>' + keys.map(k => `<option value="${k}">${bxEsc(BX_TYPES[k].name)}</option>`).join('');
+  $('bxType').innerHTML = '<option value="">Choose a type</option>' + keys.map(k => `<option value="${k}">${bxEsc(BX_TYPES[k].name)} ${BX_ICON[k] || ''}</option>`).join('');
   $('bxType').value = BX.type;
 }
 

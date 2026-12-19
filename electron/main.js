@@ -204,11 +204,19 @@ function setupUpdates() {
       if (!manualCheck) return; manualCheck = false;
       dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.` });
     });
-    updater.on('update-downloaded', info => {
-      // Found at launch or by Check for Updates: install now and restart
-      manualCheck = false;
+    updater.on('update-downloaded', async info => {
       const v = info && info.version ? ` ${info.version}` : '';
-      dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Update ready', message: `Installing Imposition Tool${v}.`, detail: 'The app will restart to finish the update.', buttons: ['OK'] })
+      manualCheck = false;
+      const w = BrowserWindow.getFocusedWindow() || win;
+      let dirty = false;
+      try { dirty = !!(w && !w.isDestroyed() && await w.webContents.executeJavaScript('!!(window.p3iHasUnsaved && window.p3iHasUnsaved())')); } catch (e) {}
+      if (dirty) {
+        // unsaved work: warn first; Restart closes the app, which asks the user to save each tab
+        const r = await dialog.showMessageBox(w || null, { type: 'warning', title: 'Update ready', message: `Imposition Tool${v} is ready to install.`, detail: 'You have unsaved work in open tabs. Save it first. Choose Restart to install now: the app will ask about unsaved work before it closes. Choose Later to install the next time you quit.', buttons: ['Restart to install', 'Later'], defaultId: 1, cancelId: 1 });
+        if (r.response === 0) updater.quitAndInstall();
+        return;
+      }
+      dialog.showMessageBox(w || null, { type: 'info', title: 'Update ready', message: `Installing Imposition Tool${v}.`, detail: 'The app will restart to finish the update.', buttons: ['OK'] })
         .then(() => updater.quitAndInstall());
     });
     updater.on('error', err => {
