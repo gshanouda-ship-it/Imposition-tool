@@ -564,6 +564,26 @@ body:not([data-mode=box]) #boxRoot{display:none!important}
 #boxRoot .bx-custom{margin-top:6px}
 #boxRoot .bx-chk{grid-column:span 2;display:flex;align-items:center;gap:8px;min-height:30px}
 #boxRoot .bx-chk input{width:16px;height:16px}
+/* Box Maker follows the look and theme like the other modules (7.17.1) */
+#boxRoot{color:var(--ink);background:var(--bg)}
+#boxRoot .bx-seg{background:var(--soft)}
+#boxRoot .bx-seg button{color:var(--ink)}
+#boxRoot .bx-seg button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+#boxRoot .bx-btn{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#boxRoot .bx-btn:hover{background:var(--soft)}
+#boxRoot .bx-pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#boxRoot .bx-pri:hover{opacity:.88}
+#boxRoot .bx-flat{background:var(--soft)}
+#boxRoot .bx-side{background:var(--panel);border-left-color:var(--line);color:var(--ink)}
+#boxRoot .bx-sec h3{color:var(--ink)}
+#boxRoot .bx-sec{border-bottom-color:var(--line)}
+#boxRoot .bx-f span,#boxRoot .bx-note,#boxRoot .bx-hint{color:var(--mute)}
+#boxRoot .bx-f input,#boxRoot .bx-f select,#boxRoot .bx-side select{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#boxRoot .bx-face{border-color:var(--line)}
+#boxRoot .bx-thumb{background:var(--soft);border-color:var(--line)}
+#boxRoot .bx-fl small{color:var(--mute)}
+#boxRoot .bxp-lab{background:var(--panel);color:var(--ink)}
+#boxRoot .bx-hint{color:var(--mute)}
 
 /* ---- Document / PDF module: colour #7A3B80 (a 50/50 blend of red and blue) ---- */
 body[data-mode=docs]{--dc:#7A3B80;--dcd:#5E2B64;--dcl:#F4ECF6;display:flex;flex-direction:column;height:100vh;overflow:hidden}
@@ -2009,6 +2029,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Box Maker in the look and theme (7.17.1):</b> the Box Maker side panel, buttons and fields follow the look you choose, such as Dark studio, and the Theme setting.</li>
         <li><b>Theme (7.16.12):</b> Settings > Appearance has Theme: Match Windows, Light or Dark. Match Windows follows the dark or light setting in Windows. The choice applies to every tab.</li>
         <li><b>Export on the section rail (7.16.11):</b> when you scroll the options to the end, the Export button on the section rail lights up in the module colour. Save imposed PDF no longer flashes.</li>
         <li><b>Toolbar in the module colour (7.16.10):</b> every button in the preview toolbar (page arrows, page view, zoom, fit, rules, cut and info) uses the colour of the module you are in.</li>
