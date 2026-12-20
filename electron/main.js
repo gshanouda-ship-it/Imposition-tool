@@ -139,6 +139,7 @@ function create() {
     if (p.fullscreen) win.setFullScreen(true);
   });
   win.on('close', e => { if (allowClose) return; e.preventDefault(); win.webContents.send('p3i-close-request'); });
+  win.on('closed', () => { if (installWhenClosed && updater) { installWhenClosed = false; updater.quitAndInstall(); } });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // 7.0.8: if the page process dies, reload the window so it doesn't stay white
   win.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit' && win && !win.isDestroyed()) setTimeout(() => { if (win && !win.isDestroyed()) win.loadFile(path.join(__dirname, 'app', 'index.html')); }, 300); });
@@ -193,6 +194,8 @@ const menu = Menu.buildFromTemplate([
 // and also tells you when you are already up to date.
 // Only runs in the installed app, not during development.
 let updater = null, manualCheck = false;
+// set when the user chooses Install: the update starts only after the window has closed, so unsaved work is handled first
+let installWhenClosed = false;
 // Release notes for every version after the installed one, up to and including the new one.
 function releaseNotesBetween(fromVer, toVer) {
   const num = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -236,9 +239,13 @@ function setupUpdates() {
       const parts = [];
       if (dirty) parts.push('You have unsaved work in open tabs. Install and restart only after you have saved it: the app will ask about unsaved work before it closes.');
       parts.push(notes ? 'What is new:\n\n' + notes : 'What is new: no notes were published for this version.');
-      parts.push('Choose Later to keep working. The update stays ready, and this message appears again the next time you open the app.');
+      parts.push('Install and restart closes the app first, so you can save. The update installs after the app has closed. Choose Later to keep working. The update stays ready, and this message appears again the next time you open the app.');
       const r = await dialog.showMessageBox(w || null, { type: dirty ? 'warning' : 'info', title: 'Update ready', message: `Imposition Tool ${ver || ''} is ready to install.`.replace('  ', ' '), detail: parts.join('\n\n'), buttons: ['Install and restart', 'Later'], defaultId: 0, cancelId: 1, noLink: true });
-      if (r.response === 0) updater.quitAndInstall();
+      if (r.response === 0) {
+        // close the window first (this asks about unsaved work); the update installs once it has closed
+        installWhenClosed = true;
+        if (win && !win.isDestroyed()) win.close(); else if (updater) { installWhenClosed = false; updater.quitAndInstall(); }
+      }
     });
     updater.on('error', err => {
       if (!manualCheck) return; manualCheck = false;
