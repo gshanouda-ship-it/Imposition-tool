@@ -478,13 +478,15 @@ async function toPdf(f, bytes) {
 // Next step: when artwork is added in a layout module and no layout type is chosen, ask for one
 const LAYOUT_ASK_MODES = ['all', 'layout', 'merge'];
 function layoutAllowed() { return MODE === 'merge' ? ['step', 'nup', 'cutstack'] : MODE === 'layout' ? ['step', 'nup', 'cutstack', 'booklet', 'ncr', 'tickets', 'tent', 'place'] : null; }
+// a festive colour for pop-up text: the light colour in Light, a lighter tint of it in Dark (set by the theme, not the look)
+const popFest = c => `light-dark(${c},color-mix(in srgb,${c} 45%,#fff))`;
 function askLayout() {
   if (st.layout || !LAYOUT_ASK_MODES.includes(MODE) || !st.files.length || document.getElementById('nextStep')) return;
   const allow = layoutAllowed(), festive = document.documentElement.classList.contains('festive');
   const cols = ['#a21caf', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#0e7490'];   // no reds: red is only for required input
   const box = document.createElement('div'); box.id = 'nextStep';
   box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Next step: choose a layout type</h2><p>Artwork is added. Pick how it should be laid out, and the preview and output will be made.</p><div class="nxt-opts">' +
-    LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t], i) => `<button type="button" data-v="${v}"${festive ? ` style="color:${cols[i % cols.length]}"` : ''}>${LAYOUT_ICON[v] || ''} ${t}</button>`).join('') +
+    LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t], i) => `<button type="button" data-v="${v}"${festive ? ` style="color:${popFest(cols[i % cols.length])}"` : ''}>${LAYOUT_ICON[v] || ''} ${t}</button>`).join('') +
     '</div><div class="nxt-foot"><button type="button" id="nxtLater">Choose later</button></div></div>';
   document.body.appendChild(box);
   const close = () => { box.remove(); document.removeEventListener('keydown', esc); };
@@ -628,7 +630,7 @@ function askMailType() {
   const festive = document.documentElement.classList.contains('festive');
   const box = document.createElement('div'); box.id = 'nextStep';
   box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Labels or envelopes?</h2><p>Choose what you are printing. The label sheet or envelope size is set under Paper, and the address list under Data merge.</p><div class="nxt-opts">' +
-    `<button type="button" data-v="labels"${festive ? ' style="color:#15803d"' : ''}>🏷 Labels</button><button type="button" data-v="env"${festive ? ' style="color:#1d4ed8"' : ''}>✉ Envelopes</button>` +
+    `<button type="button" data-v="labels"${festive ? ` style="color:${popFest('#15803d')}"` : ''}>🏷 Labels</button><button type="button" data-v="env"${festive ? ` style="color:${popFest('#1d4ed8')}"` : ''}>✉ Envelopes</button>` +
     '</div><div class="nxt-foot"><button type="button" id="nxtLater">Choose later</button></div></div>';
   document.body.appendChild(box);
   const close = () => { box.remove(); document.removeEventListener('keydown', esc); };
