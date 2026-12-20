@@ -3805,4 +3805,16 @@ $('prepUse').addEventListener('click', async () => {
   await replaceFile(PREP.src, PREP.out); prepClose(); toast('The job now uses the new document');
 });
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', reqCue) : reqCue();
+
+// Export cue: Save imposed PDF lights up in the module colour once the options are read to the end and the sheet is ready
+(() => {
+  const ticket = document.querySelector('aside.ticket'), out = $('saveOut');
+  if (!ticket || !out) return;
+  const paint = () => { const end = ticket.scrollTop + ticket.clientHeight >= ticket.scrollHeight - 8; out.classList.toggle('cue', end && !out.disabled); };
+  ticket.addEventListener('scroll', paint, { passive: true });
+  window.addEventListener('resize', paint);
+  new MutationObserver(paint).observe(out, { attributes: true, attributeFilter: ['disabled'] });
+  new MutationObserver(paint).observe(ticket, { childList: true, subtree: true });
+  paint();
+})();
 }

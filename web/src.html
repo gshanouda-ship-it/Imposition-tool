@@ -33,6 +33,9 @@ header select{width:auto;max-width:300px}
 .btn.pri{background:var(--mag);border-color:var(--mag);color:var(--onmag)}.btn.pri:hover{background:var(--magd)}
 .btn:disabled,.ib:disabled{opacity:.4;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.ib:focus-visible,.view:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+#saveOut.cue:not(:disabled){box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--mag);animation:exportCue 1.8s ease-in-out infinite}
+@keyframes exportCue{50%{box-shadow:0 0 0 3px var(--panel),0 0 0 9px var(--mag)}}
+@media (prefers-reduced-motion:reduce){#saveOut.cue{animation:none!important}}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);height:calc(100vh - 64px)}
 .ticket{border-left:1px solid var(--line);background:var(--panel);overflow:auto;height:100%}
 .sec{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -2005,6 +2008,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Export cue (7.16.8):</b> when you scroll the options to the end and the sheet is ready, Save imposed PDF lights up in the module colour.</li>
         <li><b>Module colour on toolbar buttons (7.16.7):</b> the selected buttons in the preview toolbar (rules, cut and zoom) use the colour of the module you are in, the same as the other selected buttons.</li>
         <li><b>Home button hover (7.16.6):</b> hovering the Imposition Tool button in the top bar inverts its colours, so it stays readable and clearly shows it is selected.</li>
         <li><b>Layout colour in every look (7.16.5):</b> the Layout module shows its sage colour in all looks, and its top tab is sage like Data Merge and Mailings are in theirs.</li>
