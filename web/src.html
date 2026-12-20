@@ -568,6 +568,8 @@ body:not([data-mode=box]) #boxRoot{display:none!important}
 #boxRoot .bx-custom{margin-top:6px}
 #boxRoot .bx-chk{grid-column:span 2;display:flex;align-items:center;gap:8px;min-height:30px}
 #boxRoot .bx-chk input{width:16px;height:16px}
+/* pop-up titles are drag handles (7.18.4) */
+.setcard header,.closecard h2,.nxt h2,.mcard h2,.remcard h2,.orghead,.extcard header,.tplcard header,.pdlg h2{cursor:move;user-select:none}
 /* Box Maker follows the look and theme like the other modules (7.17.1) */
 #boxRoot{color:var(--ink);background:var(--bg)}
 #boxRoot .bx-seg{background:var(--soft)}
@@ -696,7 +698,7 @@ body[data-mode=image] header{flex:none}
 body[data-mode=image] #imgRoot{display:flex;flex-direction:column;flex:1;min-height:0}
 #imgRoot{display:none}
 #imgRoot [hidden]{display:none!important}
-#imgRoot .ig-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px 84px;flex:1;min-height:0}
+#imgRoot .ig-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--tkw,300px)) 84px;flex:1;min-height:0}
 #imgRoot .ig-stage{grid-column:1;grid-row:1}#imgRoot .ig-panel{grid-column:2;grid-row:1}#imgRoot .ig-rail{grid-column:3;grid-row:1}
 #imgRoot .ig-rail{display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:#3d2a1f;border-left:1px solid #2a1c13;overflow:auto}
 #imgRoot .ig-rb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:10px 2px;border:0;border-radius:8px;background:transparent;color:#d8c4ae;font:inherit;font-size:10px;font-weight:600;cursor:pointer}
@@ -2068,6 +2070,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Shared tools width and movable pop-ups (7.18.4):</b> the tools panel width is kept for every module, so changing it in one applies to all of them, Image Studio included. Settings and the other pop-up windows can be moved by dragging their title.</li>
         <li><b>Layout colour (7.18.3):</b> the Layout module uses a bluer teal green (F4) in the header, the section rail, the toolbar icons and the selected buttons, in both Light and Dark.</li>
         <li><b>Close-tab question follows the theme (7.18.2):</b> closing a tab, and starting a new Document with unsaved work, now ask in the app's own dialog, which follows Match Windows, Light or Dark.</li>
         <li><b>Pop-ups follow the theme (7.18.1):</b> the next-step layout pop-up and the Labels or Envelopes pop-up use the Light or Dark colours, and their coloured choices stay readable in dark.</li>

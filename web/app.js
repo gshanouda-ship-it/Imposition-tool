@@ -8,7 +8,7 @@ const MODE = (() => { const m = new URLSearchParams(location.search).get('mode')
 const cutMode = () => document.body.classList.contains('cutmode');   // the Contour screen is showing
 // a preview that is redrawn before the last one finished is cancelled on purpose: not an error
 addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'RenderingCancelledException') e.preventDefault(); });
-const SHARED_KEYS = ['p3i.presets', 'p3i.sysfonts', 'p3i.fs1', 'p3i.tplHidden'];
+const SHARED_KEYS = ['p3i.presets', 'p3i.sysfonts', 'p3i.fs1', 'p3i.tplHidden', 'p3i.tkw'];
 // the Windows app's file bridge: in a tab it lives on the start page around it
 const deskApi = () => { try { return window.p3iDesktop || (window.parent !== window && window.parent.p3iDesktop) || null; } catch (e) { return null; } };
 // a tab is named after its artwork: "card - Layout"; the start page around it shows the same name

@@ -134,6 +134,7 @@ body.noanim *,body.noanim *::before,body.noanim *::after{transition:none!importa
 .setm{color-scheme:var(--schm);--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#6b7280,#a3a5aa);--line:light-dark(#e4e7ec,#34373d);--soft:light-dark(#f5f6f8,#24262b);--card:var(--panel)}
 /* Pop-up windows follow the Windows / Light / Dark setting, not the module look (7.17.9) */
 [role=dialog],.mcard,.remcard,.orgcard,.extcard,.tplcard,.pdlg,.cutrem,.closecard,.nxt{color-scheme:var(--schm);--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#6b7280,#a3a5aa);--line:light-dark(#e4e7ec,#34373d);--soft:light-dark(#f5f6f8,#24262b)}
+.setcard header,.closecard h2{cursor:move;user-select:none}
 .setcard footer button.pri{background:#4f7d8c;border-color:#4f7d8c;color:var(--panel);font-weight:600}
 /* 7.0.3 module tab styles chosen in Settings: B underline with icon, C icon tiles (A is the default pill, D is the sidebar list) */
 body[data-tabs=b] .tab{background:transparent!important;border-radius:0!important;box-shadow:none!important;height:44px;padding:0 4px;border-bottom:2px solid transparent;color:var(--mute)}
@@ -291,6 +292,25 @@ function askBeforeClose() {
   };
   m.querySelector('#caSave').focus();
 }
+// Pop-up windows can be moved by their title: drag the heading or header of the card
+function p3iDragPop() {
+  const CARDS = '.setcard,.closecard';
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button,input,select,textarea,a,label')) return;
+    const card = e.target.closest(CARDS); if (!card) return;
+    const h = e.target.closest('h1,h2,h3,header,.orghead'); if (!h || !card.contains(h)) return;
+    const r = card.getBoundingClientRect(), ox = parseFloat(card.dataset.dx) || 0, oy = parseFloat(card.dataset.dy) || 0, x0 = e.clientX, y0 = e.clientY;
+    const move = ev => {
+      const dx = Math.max(-r.left, Math.min(innerWidth - r.right, ev.clientX - x0));
+      const dy = Math.max(-r.top, Math.min(innerHeight - r.bottom, ev.clientY - y0));
+      card.dataset.dx = ox + dx; card.dataset.dy = oy + dy;
+      card.style.transform = `translate(${ox + dx}px,${oy + dy}px)`;
+    };
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+  });
+}
+p3iDragPop();
 if (window.p3iDesktop && typeof window.p3iDesktop.onCloseRequest === 'function') window.p3iDesktop.onCloseRequest(askBeforeClose);
 addEventListener('message', e => { const d = e.data; if (!d || typeof d.p3iTab !== 'string') return;
   const t = tabs.find(x => x.frame.contentWindow === e.source); if (!t) return; t.file = d.p3iTab.slice(0, 120); paint(); });

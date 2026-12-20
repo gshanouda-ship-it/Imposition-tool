@@ -476,6 +476,33 @@ function dirtyInit() {
     if (b) b.click();
   });
 }
+// the tools width is one setting for every module: a change in any open tab applies to all of them
+function tkSync() {
+  const apply = v => { if (v) document.documentElement.style.setProperty('--tkw', v + 'px'); else document.documentElement.style.removeProperty('--tkw'); };
+  apply(store.get('p3i.tkw'));
+  window.addEventListener('storage', e => { if (e.key === 'p3i.tkw') { let v = null; try { v = JSON.parse(e.newValue); } catch (x) {} apply(v); } });
+}
+tkSync();
 if (MODE !== 'image') { exportInit(); modRailInit(); tkInit(); }
 store.set('p3i.cutRemind', null);   // 7.5.20: no cutter-offset reminder after saving; clear any old one
 dirtyInit();
+
+// Pop-up windows can be moved by their title: drag the heading or header of the card
+function p3iDragPop() {
+  const CARDS = '.setcard,.closecard,.nxt,.mcard,.remcard,.orgcard,.extcard,.tplcard,.pdlg';
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button,input,select,textarea,a,label')) return;
+    const card = e.target.closest(CARDS); if (!card) return;
+    const h = e.target.closest('h1,h2,h3,header,.orghead'); if (!h || !card.contains(h)) return;
+    const r = card.getBoundingClientRect(), ox = parseFloat(card.dataset.dx) || 0, oy = parseFloat(card.dataset.dy) || 0, x0 = e.clientX, y0 = e.clientY;
+    const move = ev => {
+      const dx = Math.max(-r.left, Math.min(innerWidth - r.right, ev.clientX - x0));
+      const dy = Math.max(-r.top, Math.min(innerHeight - r.bottom, ev.clientY - y0));
+      card.dataset.dx = ox + dx; card.dataset.dy = oy + dy;
+      card.style.transform = `translate(${ox + dx}px,${oy + dy}px)`;
+    };
+    const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+  });
+}
+p3iDragPop();
