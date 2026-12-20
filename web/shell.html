@@ -2,31 +2,31 @@
 <html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1a1a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imposition Tool</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);
- --mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--mag:light-dark(#5b7f5e,#86a789);--magd:#3f5b43;--soft:light-dark(#f3efe6,#243024)}
-::selection{background:#d98880;color:#2f3a2f}
-#bar ::selection{background:#d98880;color:#2f3a2f}
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);
+ --mute:light-dark(#62646a,#a3a5aa);--line:light-dark(#dedcd6,#303237);--mag:#94637a;--magd:#7a4d63;--soft:light-dark(#f6f5f2,#24262a)}
+::selection{background:#c9d6e8;color:#1b1a1a}
+#bar ::selection{background:#c9d6e8;color:#1b1a1a}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
-#bar{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 0;background:#5b7f5e;border-bottom:3px solid #d98880;color:#fff;min-height:44px;flex:0 0 auto}
+#bar{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 0;background:#1b1a1a;color:#fff;min-height:44px;flex:0 0 auto}
 #bar .brand{display:flex;align-items:center;gap:8px;padding:0 10px 8px 2px;font-weight:700;font-size:14px;white-space:nowrap}
 #bar .brand{border:0;background:transparent;color:#fff;font-family:inherit;cursor:pointer;border-radius:8px 8px 0 0;padding-top:6px;margin-bottom:0}
-#bar .brand:hover,#bar .brand:focus-visible{background:#4b6d4e;outline:none}#bar .brand[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}
+#bar .brand:hover,#bar .brand:focus-visible{background:#34322f;outline:none}#bar .brand[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}
 #bar .brand .lgmark{height:26px;width:auto;color:#fff}
 #tabs{display:flex;gap:4px;align-items:flex-end;min-width:0;overflow-x:auto;scrollbar-width:thin}
 .tab .nm{overflow:hidden;text-overflow:ellipsis;max-width:240px}
-.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 14px;border-radius:10px 10px 0 0;background:#78967b;color:#fff;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.tab:hover{background:#8aa88d;color:#fff}.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 14px;border-radius:10px 10px 0 0;background:#34322f;color:#ddd;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab:hover{background:#45423e;color:#fff}.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab[aria-selected=true] .ico{color:inherit}
 /* the four kinds wear the logo's process colours: Layout K, Data Merge Y, Mailings M, Contour C */
-[data-k=layout]{--kc:#5b7f5e;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#3f5b43,#c9dcc8)}
+[data-k=layout]{--kc:#2c3036;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#2c3036,#e6e6e6)}
 [data-k=merge]{--kc:#c8ad70;--kink:#1f1f1f;--kicon:#c8ad70;--ktxt:light-dark(#7a6130,#c8ad70)}
 [data-k=mail]{--kc:#94637a;--kink:#fff;--kicon:#c48aa6;--ktxt:light-dark(#94637a,#d8a3bc)}
 [data-k=contour]{--kc:#4f7d8c;--kink:#fff;--kicon:#7fb5c4;--ktxt:light-dark(#3d6b78,#8fc4d2)}
 .tab{box-shadow:inset 0 3px 0 var(--kc)}.tab .ico{color:var(--kicon)}
-[data-k=layout].tab{box-shadow:inset 0 3px 0 #d98880}
+[data-k=layout].tab{box-shadow:inset 0 3px 0 #8a8a8a}
 .tab[aria-selected=true]{background:var(--kc);color:var(--kink);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
-[data-k=layout].tab[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 #d98880}
+[data-k=layout].tab[aria-selected=true]{box-shadow:inset 0 0 0 1px #5a5a5a}
 .tab[aria-selected=true] .x:hover{background:rgba(0,0,0,.15)}
 #menu .mk .mi{color:var(--ktxt);font-weight:700}
 .tab .x{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:16px;line-height:1;opacity:.7}
