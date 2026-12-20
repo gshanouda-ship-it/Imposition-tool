@@ -33,9 +33,8 @@ header select{width:auto;max-width:300px}
 .btn.pri{background:var(--mag);border-color:var(--mag);color:var(--onmag)}.btn.pri:hover{background:var(--magd)}
 .btn:disabled,.ib:disabled{opacity:.4;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.ib:focus-visible,.view:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-#saveOut.cue:not(:disabled){box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--mag);animation:exportCue 1.8s ease-in-out infinite}
-@keyframes exportCue{50%{box-shadow:0 0 0 3px var(--panel),0 0 0 9px var(--mag)}}
-@media (prefers-reduced-motion:reduce){#saveOut.cue{animation:none!important}}
+/* the section rail Export button lights up in the module colour when the options are scrolled to the end */
+.mrail .mrb.cue{background:var(--mag)!important;color:var(--onmag)!important;opacity:1}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);height:calc(100vh - 64px)}
 .ticket{border-left:1px solid var(--line);background:var(--panel);overflow:auto;height:100%}
 .sec{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -2010,6 +2009,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Export on the section rail (7.16.11):</b> when you scroll the options to the end, the Export button on the section rail lights up in the module colour. Save imposed PDF no longer flashes.</li>
         <li><b>Toolbar in the module colour (7.16.10):</b> every button in the preview toolbar (page arrows, page view, zoom, fit, rules, cut and info) uses the colour of the module you are in.</li>
         <li><b>Red only for required input (7.16.9):</b> the drop options no longer use red. Red shows only where you must choose something before the app can continue.</li>
         <li><b>Export cue (7.16.8):</b> when you scroll the options to the end and the sheet is ready, Save imposed PDF lights up in the module colour.</li>

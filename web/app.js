@@ -3806,14 +3806,14 @@ $('prepUse').addEventListener('click', async () => {
 });
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', reqCue) : reqCue();
 
-// Export cue: Save imposed PDF lights up in the module colour once the options are read to the end and the sheet is ready
+// Export cue: the Export button on the section rail lights up in the module colour when the options are scrolled to the end
 (() => {
-  const ticket = document.querySelector('aside.ticket'), out = $('saveOut');
-  if (!ticket || !out) return;
-  const paint = () => { const end = ticket.scrollTop + ticket.clientHeight >= ticket.scrollHeight - 8; out.classList.toggle('cue', end && !out.disabled); };
+  const ticket = document.querySelector('aside.ticket');
+  const exp = () => [...document.querySelectorAll('main>.mrail .mrb')].find(b => b.textContent.trim() === 'Export');
+  if (!ticket) return;
+  const paint = () => { const b = exp(); if (!b) return; const end = ticket.scrollTop + ticket.clientHeight >= ticket.scrollHeight - 8; b.classList.toggle('cue', end); };
   ticket.addEventListener('scroll', paint, { passive: true });
   window.addEventListener('resize', paint);
-  new MutationObserver(paint).observe(out, { attributes: true, attributeFilter: ['disabled'] });
   new MutationObserver(paint).observe(ticket, { childList: true, subtree: true });
   paint();
 })();
