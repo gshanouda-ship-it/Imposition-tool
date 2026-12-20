@@ -723,7 +723,7 @@ function dcInit() {
   dcNewWord(); dcView('word');
   dcq('dcTabWord').addEventListener('click', () => dcView('word'));
   dcq('dcTabPdf').addEventListener('click', () => { dcView('pdf'); });
-  dcq('dcNew').addEventListener('click', () => { if (DC.view === 'word' && page.innerText.trim() && !confirm('Start a new document? Anything not saved is lost.')) return; dcView('word'); dcNewWord(); });
+  dcq('dcNew').addEventListener('click', () => { const go = () => { dcView('word'); dcNewWord(); }; if (DC.view === 'word' && page.innerText.trim()) { const ask = (window.parent && window.parent.p3iConfirm) ? window.parent.p3iConfirm('Start a new document? Anything not saved is lost.', 'OK', 'Cancel') : Promise.resolve(confirm('Start a new document? Anything not saved is lost.')); ask.then(ok => { if (ok) go(); }); } else go(); });
   dcq('dcOpen').addEventListener('click', () => dcq('dcIn').click());
   dcq('dcIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; dcOpenFile(f); });
   dcq('dcSave').addEventListener('click', dcSave);

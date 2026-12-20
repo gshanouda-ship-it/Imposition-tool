@@ -229,11 +229,27 @@ function openTab(kind) {
   $('frames').appendChild(f); tabs.push({ id, kind, n, frame: f }); select(id);
 }
 function select(id) { cur = id; paint(); const t = tabs.find(x => x.id === id); try { t.frame.contentWindow.focus(); } catch (e) {} }
+// Pop-up questions use the app's own dialog, so they follow the Windows / Light / Dark setting
+function themedConfirm(message, okText, cancelText) {
+  return new Promise(res => {
+    const m = document.createElement('div'); m.className = 'modal themeconfirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:200;padding:16px';
+    m.innerHTML = '<div class="closecard"><h2>Imposition Tool</h2><p></p><div class="closeact"><button type="button" data-r="0">' + (cancelText || 'Cancel') + '</button><button type="button" class="go" data-r="1">' + (okText || 'OK') + '</button></div></div>';
+    m.querySelector('p').textContent = message;
+    const done = v => { m.remove(); document.removeEventListener('keydown', k); res(v); };
+    const k = e => { if (e.key === 'Escape') done(false); };
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b) done(b.dataset.r === '1'); });
+    document.addEventListener('keydown', k); document.body.appendChild(m); m.querySelector('button.go').focus();
+  });
+}
+window.p3iConfirm = themedConfirm;
 function closeTab(id) {
-  const i = tabs.findIndex(t => t.id === id); if (i < 0) return;
-  if (!confirm(`Close the ${label(tabs[i])} tab? Anything you have not saved in it is lost.`)) return;
-  tabs[i].frame.remove(); tabs.splice(i, 1);
-  if (cur === id) cur = tabs.length ? tabs[Math.min(i, tabs.length - 1)].id : null; paint();
+  const t0 = tabs.find(t => t.id === id); if (!t0) return;
+  themedConfirm(`Close the ${label(t0)} tab? Anything you have not saved in it is lost.`, 'OK', 'Cancel').then(ok => {
+    if (!ok) return;
+    const i = tabs.findIndex(t => t.id === id); if (i < 0) return;
+    tabs[i].frame.remove(); tabs.splice(i, 1);
+    if (cur === id) cur = tabs.length ? tabs[Math.min(i, tabs.length - 1)].id : null; paint();
+  });
 }
 function showMenu() { const m = $('menu');
   m.innerHTML = '<div class="mh">New tab</div>' + modsOn().map(k => `<button data-k="${k}" class="mk"><span class="mi">${KINDS[k].ico}</span>${KINDS[k].name}</button>`).join('');
