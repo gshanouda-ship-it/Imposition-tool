@@ -893,7 +893,7 @@ body[data-look=soft] .sec,body[data-look=studio] .sec{border-radius:14px;box-sha
 body[data-look=soft] .f select,body[data-look=studio] .f select{border-radius:9px;min-height:36px}
 body:not([data-layout=steps]) .stepnav,body:not([data-layout=steps]) .ticket[data-focus]>.stepnav.stepnav{display:none!important}
 .prgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:6px 0 4px}.prgrid .chk{grid-column:span 2}.printcard{width:min(600px,100%)!important}.prrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.prrow select{flex:1 1 220px;min-width:0}.prefs{margin-right:auto;display:flex;gap:6px;flex-wrap:wrap}
-.pdlg{display:grid;grid-template-columns:minmax(0,1fr) 290px;width:min(840px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:#fff;color:#202124;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:13px}
+.pdlg{display:grid;grid-template-columns:minmax(0,1fr) 290px;width:min(840px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--panel);color:var(--ink);border-radius:8px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:13px}
 .pdform{display:flex;flex-direction:column;min-height:0}
 .pdform h2{margin:0;padding:16px 20px 6px;font-size:20px;font-weight:500}
 .pdbody{overflow:auto;padding:4px 20px 8px;flex:1 1 auto;min-height:0}
@@ -901,7 +901,7 @@ body:not([data-layout=steps]) .stepnav,body:not([data-layout=steps]) .ticket[dat
 .pdlab{width:76px;flex:none}
 .pdprn{display:flex;gap:8px;flex:1;min-width:0}
 .pdprn select{flex:1;min-width:0}
-.pdlg select,.pdlg input[type=text],.pdlg input[type=number]{border:1px solid #b5bac1;border-radius:4px;padding:5px 8px;font:inherit;background:#fff;color:#202124;min-height:30px}
+.pdlg select,.pdlg input[type=text],.pdlg input[type=number]{border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit;background:var(--panel);color:var(--ink);min-height:30px}
 .pdlg input,.pdlg select{width:auto;max-width:100%}
 .pdprn select{width:auto;flex:1;min-width:0}
 .pdnum{width:64px!important}
@@ -1046,13 +1046,13 @@ html.festive #imgRoot [data-t=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#
 #drop.req-empty b,#csvDrop.req-empty b,#cDrop.req-empty b{color:#dc2626}
 #mailType.req-empty b{color:#dc2626}
 #nextStep{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
-#nextStep .nxt{background:#fff;color:#1b1a1a;border-radius:14px;padding:22px 24px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#nextStep h2{margin:0 0 6px;font-size:20px}#nextStep p{margin:0 0 14px;color:#4b5563;font-size:14px;line-height:1.45}
+#nextStep .nxt{background:var(--panel);color:var(--ink);border-radius:14px;padding:22px 24px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#nextStep h2{margin:0 0 6px;font-size:20px;color:var(--ink)}#nextStep p{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.45}
 #nextStep .nxt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#nextStep .nxt-opts button{min-height:44px;border:1px solid #d6d2c4;border-radius:9px;background:#f8f7f3;font:inherit;font-weight:600;cursor:pointer;color:#1b1a1a}
-#nextStep .nxt-opts button:hover,#nextStep .nxt-opts button:focus-visible{background:#eef6f5;border-color:#0f766e;outline:none}
+#nextStep .nxt-opts button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+#nextStep .nxt-opts button:hover,#nextStep .nxt-opts button:focus-visible{background:var(--panel);border-color:#0f766e;outline:none}
 #nextStep .nxt-foot{margin-top:12px;text-align:right}
-#nextStep .nxt-foot button{border:0;background:none;color:#4b5563;font:inherit;cursor:pointer;min-height:36px;text-decoration:underline}
+#nextStep .nxt-foot button{border:0;background:none;color:var(--mute);font:inherit;cursor:pointer;min-height:36px;text-decoration:underline}
 #imgRoot .comp-tpop button[data-tool]:hover,#imgRoot .comp-tpop button[data-tool]:focus-visible{background:#f1efe8;outline:none}
 #imgRoot .comp-tpop button[data-tool][aria-pressed=true]{background:#e2f0ee;font-weight:600}
 #imgRoot .comp-list li.sub{padding-left:30px;font-weight:400;font-size:12px;color:var(--mute)}
@@ -1107,6 +1107,27 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
 #imgRoot .comp-full-bar select,#imgRoot .comp-full-bar textarea,#imgRoot .comp-full-bar input{border-color:#8fc4bd;color:#12302d}
 #imgRoot .comp-full-side{background:#eef7f5;color:#12302d}
 #imgRoot .comp-full-side h4{color:#23706b}
+/* ---- Image Studio follows the Windows / Light / Dark setting for its canvas, layers, panels and section rail (7.17.10) ---- */
+#imgRoot{color-scheme:var(--schm);--bg:light-dark(#eef7f5,#14171d);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#5f6b69,#a3a5aa);--line:light-dark(#cfe3df,#34373d);--soft:light-dark(#e3f2ef,#24262b);color:var(--ink)}
+#imgRoot .ig-stage{background:var(--bg)}
+#imgRoot .ig-panel{background:var(--panel);color:var(--ink)}
+#imgRoot .ig-rail{background:var(--soft);border-left-color:var(--line)}
+#imgRoot .ig-rb{color:var(--ink)}
+#imgRoot .ig-rb:hover{background:var(--panel);color:var(--ink)}
+#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:var(--mag);color:#fff;box-shadow:inset -3px 0 0 light-dark(#8fd3ca,#f0cf9a)}
+#imgRoot .ig-empty{color:var(--mute);border-color:var(--line);background:var(--panel)}
+#imgRoot .comp-list{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#imgRoot .comp-full-side h4,#imgRoot .ig-p h2{color:var(--ink)}
+#imgRoot label,#imgRoot .f span{color:var(--ink)}
+#imgRoot input:not([type=range]):not([type=checkbox]):not([type=color]),#imgRoot select,#imgRoot textarea{background:var(--panel);color:var(--ink);border-color:var(--line)}
+#imgRoot .btn:not(.pri){background:var(--soft);color:var(--ink);border-color:var(--line)}
+#imgRoot .ig-info{background:var(--soft);color:var(--ink);border-top-color:var(--line)}
+#imgRoot #compFull,#imgRoot .comp-full-side,#imgRoot .comp-full-bar{background:var(--bg);color:var(--ink)}
+#imgRoot .comp-full-bar button{background:var(--panel);color:var(--ink);border-color:var(--line)}
+/* the section rail obeys Icon + label / Icon only / No icon */
+body[data-rail=icons] #imgRoot .ig-rb span{display:none}
+body[data-rail=none] #imgRoot .ig-rail{display:none}
+body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
 </style>
 </head>
 <body>
@@ -2047,6 +2068,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Image Studio follows the theme (7.17.10):</b> its canvas, layers, panels and section rail use the Light or Dark setting, and the rail honours Icon + label, Icon only and No icon. Pop-up text is readable in dark.</li>
         <li><b>Pop-up windows follow the theme (7.17.9):</b> every pop-up (confirmations, Settings, templates, organiser and others) uses the Match Windows, Light or Dark setting, not the module look.</li>
         <li><b>Image Studio tools follow the theme (7.17.8):</b> the tool list opens in the Light or Dark colours you chose, and its icons are lightened in dark so they stay easy to see.</li>
         <li><b>Mailings start empty (7.17.7):</b> every new job asks for Labels or Envelopes, and nothing is selected until you choose.</li>
