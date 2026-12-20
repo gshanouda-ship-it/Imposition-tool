@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1a1a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("p3i.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1a1a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imposition Tool</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);
  --mute:light-dark(#62646a,#a3a5aa);--line:light-dark(#dedcd6,#303237);--mag:#94637a;--magd:#7a4d63;--soft:light-dark(#f6f5f2,#24262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 ::selection{background:#c9d6e8;color:#1b1a1a}
 #bar ::selection{background:#c9d6e8;color:#1b1a1a}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -287,6 +288,13 @@ paint();
 <button class="opt-b" type="button" role="radio" data-layout="steps" aria-checked="false"><svg viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#fff" stroke="#cfd6df"/><circle cx="14" cy="6" r="3" fill="#4f7d8c"/><circle cx="40" cy="6" r="3" fill="#c3cad5"/><circle cx="66" cy="6" r="3" fill="#c3cad5"/><rect x="4" y="18" width="100" height="78" rx="3" fill="#dfe4ea"/><rect x="108" y="18" width="48" height="78" rx="3" fill="#fff" stroke="#cfd6df"/><rect x="113" y="24" width="38" height="30" rx="2" fill="#e4e8ee"/><rect x="113" y="80" width="38" height="10" rx="2" fill="#4f7d8c"/></svg><b>Guided steps</b><small>One group of tools at a time, with Back and Next.</small></button>
 </div></section>
 <section><h3>Appearance</h3>
+<p class="mm" style="margin:0 0 6px"><b>Theme</b></p>
+<div class="setgrid four" id="themeOpts" style="margin-bottom:14px">
+<button class="opt-b" type="button" role="radio" data-theme="system" aria-checked="false"><div class="sw"><i style="background:#f2f1ee"></i><i style="background:#1c1d20"></i></div><b>Match Windows</b><small>Follows dark or light in Windows</small></button>
+<button class="opt-b" type="button" role="radio" data-theme="light" aria-checked="false"><div class="sw"><i style="background:#ffffff"></i><i style="background:#f2f1ee"></i></div><b>Light</b><small>Always light</small></button>
+<button class="opt-b" type="button" role="radio" data-theme="dark" aria-checked="false"><div class="sw"><i style="background:#1c1d20"></i><i style="background:#121315"></i></div><b>Dark</b><small>Always dark</small></button>
+</div>
+<p class="mm" style="margin:0 0 6px"><b>Look</b></p>
 <div class="setgrid four" id="lookOpts">
 
 <button class="opt-b" type="button" role="radio" data-look="classic" aria-checked="false"><div class="sw"><i style="background:#2c3036"></i><i style="background:#d8dbe0"></i><i style="background:#94637a"></i></div><b>Classic</b><small>The current look</small></button>
@@ -393,6 +401,8 @@ paint();
 (function(){
   const LK='p3i.look', YK='p3i.layout', TK='p3i.tabs', RK='p3i.railLab';
   const LOOKS=['classic','soft','studio','flat'], LAYS=['canvas','sidebar','steps'], TABS=['a','b','c','d'];
+  const THK='p3i.theme', THEMES=['system','light','dark']; let themePend='system';
+  function applyTheme(v){ if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme'); }
   const $=id=>document.getElementById(id), body=document.body;
   function read(k,list,d){ let v=null; try{ v=localStorage.getItem(k); }catch(e){} return list.includes(v)?v:d; }
   function applyLook(v){ if(v==='classic') body.removeAttribute('data-look'); else body.dataset.look=v; }
@@ -442,20 +452,23 @@ paint();
     else { modPend=modPend.filter(k=>k!==c.dataset.mod); $('modNote').textContent=''; }
     renderMods(); });
   applyBoth(saved.look,saved.layout,saved.tabs);
+  applyTheme(read(THK,THEMES,'system'));
   function render(){
+    document.querySelectorAll('#themeOpts [data-theme]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.theme===themePend)));
     document.querySelectorAll('#railOpts [data-rail]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.rail===railPend)));
     document.querySelectorAll('#layOpts [data-layout]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.layout===pend.layout)));
     document.querySelectorAll('#lookOpts [data-look]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.look===pend.look)));
     document.querySelectorAll('#tabOpts [data-tabs]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tabs===pend.tabs)));
   }
-  function open(){ saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); $('fieryNote').textContent=''; renderFiery(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; renderFuji(); render(); $('setM').hidden=false; $('setOk').focus(); }
-  function cancel(){ modPend=curMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; $('fieryNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
-  function confirm(){ if(fieryOnPend&&!fieryPend){ $('fieryNote').textContent='Choose a Fiery folder before turning this on.'; return; }
+  function open(){ themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); $('fieryNote').textContent=''; renderFiery(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; renderFuji(); render(); $('setM').hidden=false; $('setOk').focus(); }
+  function cancel(){ themePend=read(THK,THEMES,'system'); applyTheme(themePend); previewFrames(saved.look,saved.layout); modPend=curMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; $('fieryNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
+  function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){} if(fieryOnPend&&!fieryPend){ $('fieryNote').textContent='Choose a Fiery folder before turning this on.'; return; }
     if(fujiOnPend&&!fujiPend){ $('fujiNote').textContent='Choose a Fuji PrintStation folder before turning this on.'; return; }
     try{ if(fujiPend) localStorage.setItem(FUK,fujiPend); else localStorage.removeItem(FUK); if(fujiOnPend) localStorage.setItem(FUOK,'true'); else localStorage.removeItem(FUOK); localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); if(fieryPend) localStorage.setItem(FK,fieryPend); else localStorage.removeItem(FK); if(fieryOnPend) localStorage.setItem(FOK,'true'); else localStorage.removeItem(FOK); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs}; $('setM').hidden=true; }
   // called by File > Settings in the desktop app
   window.p3iOpenSettings=open;
   $('layOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-layout]'); if(!b) return; pend.layout=b.dataset.layout; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
+  $('themeOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-theme]'); if(!b) return; themePend=b.dataset.theme; applyTheme(themePend); document.querySelectorAll('#frames iframe').forEach(f=>{ try{ f.contentWindow.postMessage({p3iTheme:themePend},'*'); }catch(x){} }); render(); });
   $('lookOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-look]'); if(!b) return; pend.look=b.dataset.look; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
   $('tabOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-tabs]'); if(!b) return; pend.tabs=b.dataset.tabs; if(pend.tabs==='d') pend.layout='sidebar'; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
   $('railOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-rail]'); if(!b) return; railPend=b.dataset.rail; applyBoth(pend.look,pend.layout,pend.tabs); render(); });

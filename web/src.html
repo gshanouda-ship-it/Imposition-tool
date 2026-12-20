@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>try{var t=localStorage.getItem("p3i.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else document.documentElement.removeAttribute("data-theme");}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1a1a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Imposition Tool</title>
@@ -2009,6 +2009,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Theme (7.16.12):</b> Settings > Appearance has Theme: Match Windows, Light or Dark. Match Windows follows the dark or light setting in Windows. The choice applies to every tab.</li>
         <li><b>Export on the section rail (7.16.11):</b> when you scroll the options to the end, the Export button on the section rail lights up in the module colour. Save imposed PDF no longer flashes.</li>
         <li><b>Toolbar in the module colour (7.16.10):</b> every button in the preview toolbar (page arrows, page view, zoom, fit, rules, cut and info) uses the colour of the module you are in.</li>
         <li><b>Red only for required input (7.16.9):</b> the drop options no longer use red. Red shows only where you must choose something before the app can continue.</li>
@@ -2094,6 +2095,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
   function apRail(v){ document.body.dataset.rail=(v==='icons'||v==='none')?v:'text'; }
   apLook(saved(LK)||'classic'); apLayout(saved(YK)||'canvas'); apRail(saved(RAIK)||'text');
   window.addEventListener('storage', e=>{ if(e.key===LK) apLook(e.newValue); if(e.key===YK) apLayout(e.newValue); if(e.key===RAIK) apRail(e.newValue); });
+  window.addEventListener('message', e=>{ if(e.data && e.data.p3iTheme){ const v=e.data.p3iTheme; if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme'); } });
   window.addEventListener('message', e=>{ if(e.data && e.data.p3iPreview){ apLook(e.data.p3iPreview.look); apLayout(e.data.p3iPreview.layout); if(e.data.p3iPreview.rail) apRail(e.data.p3iPreview.rail); } });
   // guided steps: one section at a time, Back / Next through the rail order
   function stepsInit(){
