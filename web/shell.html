@@ -11,7 +11,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 #bar{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 0;background:#1b1a1a;color:#fff;min-height:44px;flex:0 0 auto}
 #bar .brand{display:flex;align-items:center;gap:8px;padding:0 10px 8px 2px;font-weight:700;font-size:14px;white-space:nowrap}
 #bar .brand{border:0;background:transparent;color:#fff;font-family:inherit;cursor:pointer;border-radius:8px 8px 0 0;padding-top:6px;margin-bottom:0}
-#bar .brand:hover,#bar .brand:focus-visible{background:#34322f;outline:none}#bar .brand[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}
+#bar .brand:hover,#bar .brand:focus-visible{background:#fff;color:#1b1a1a;outline:none}#bar .brand:hover .lgmark,#bar .brand:focus-visible .lgmark{color:#1b1a1a}#bar .brand[aria-current=page]{box-shadow:inset 0 -3px 0 #fff}
 #bar .brand .lgmark{height:26px;width:auto;color:#fff}
 #tabs{display:flex;gap:4px;align-items:flex-end;min-width:0;overflow-x:auto;scrollbar-width:thin}
 .tab .nm{overflow:hidden;text-overflow:ellipsis;max-width:240px}
@@ -61,6 +61,8 @@ body[data-look=studio]{color-scheme:dark;--head:#1b1f27;--bg:#14171d;--panel:#1f
 body[data-look=flat]{color-scheme:light;--head:#f8f9fa;--bg:#ffffff;--panel:#ffffff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--soft:#f3f4f6}
 body[data-look=soft] #bar,body[data-look=studio] #bar,body[data-look=flat] #bar{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
 body[data-look=soft] #bar .brand,body[data-look=studio] #bar .brand,body[data-look=flat] #bar .brand{color:var(--ink)}
+body[data-look=soft] #bar .brand:hover,body[data-look=studio] #bar .brand:hover,body[data-look=flat] #bar .brand:hover,body[data-look=soft] #bar .brand:focus-visible,body[data-look=studio] #bar .brand:focus-visible,body[data-look=flat] #bar .brand:focus-visible{background:var(--ink);color:var(--head)}
+body[data-look=soft] #bar .brand:hover .lgmark,body[data-look=studio] #bar .brand:hover .lgmark,body[data-look=flat] #bar .brand:hover .lgmark{color:var(--head)}
 body[data-look=soft] #bar .fbtn,body[data-look=studio] #bar .fbtn,body[data-look=flat] #bar .fbtn{color:var(--ink)}
 body[data-look] .tab{background:var(--soft);color:var(--mute)}
 body[data-look] .tab:hover{color:var(--ink)}
