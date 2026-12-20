@@ -129,6 +129,9 @@ body[data-layout=sidebar] #frames{flex:1;min-width:0}
 body.noanim *,body.noanim *::before,body.noanim *::after{transition:none!important;animation:none!important}
 .setcard footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:var(--soft)}
 .setcard footer button{padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:inherit;cursor:pointer;color:var(--ink)}
+:root{--schm:light dark}:root[data-theme=light]{--schm:light}:root[data-theme=dark]{--schm:dark}
+/* Settings always follows the Windows / Light / Dark theme setting, never the module look (7.17.6) */
+.setm{color-scheme:var(--schm);--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#6b7280,#a3a5aa);--line:light-dark(#e4e7ec,#34373d);--soft:light-dark(#f5f6f8,#24262b);--card:var(--panel)}
 .setcard footer button.pri{background:#4f7d8c;border-color:#4f7d8c;color:var(--panel);font-weight:600}
 /* 7.0.3 module tab styles chosen in Settings: B underline with icon, C icon tiles (A is the default pill, D is the sidebar list) */
 body[data-tabs=b] .tab{background:transparent!important;border-radius:0!important;box-shadow:none!important;height:44px;padding:0 4px;border-bottom:2px solid transparent;color:var(--mute)}
