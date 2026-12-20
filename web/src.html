@@ -17,7 +17,7 @@
  --mute:light-dark(#62646a,#a3a5aa);--line:light-dark(#dedcd6,#303237);--mag:#94637a;--magd:#7a4d63;
  --cy:light-dark(#0b74b5,#5cc4f2);--soft:light-dark(#f4f3f0,#25272b);--warn:light-dark(#8a4b00,#ffb259);--ok:light-dark(#11713a,#5fd38c);
  --sheet:light-dark(#3a3b3e,#0b0c0d);--head:#1b1a1a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root{--schm:light dark}:root[data-theme=light]{--schm:light}:root[data-theme=dark]{--schm:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -1001,45 +1001,45 @@ textarea#note{width:100%;min-height:92px;padding:6px 9px;border:1px solid var(--
 #imgRoot .comp-tbtn:hover,#imgRoot .comp-tbtn[aria-expanded=true]{border-color:#23706b}
 #imgRoot .comp-tbtn svg{width:20px;height:20px;fill:none;stroke:var(--ic,currentColor);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 #imgRoot .comp-car{margin-left:auto;font-size:12px;color:var(--mute)}
-#imgRoot .comp-tpop{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);background:#fff;color:#1b1a1a;border:1px solid #d6d2c4;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto}
+#imgRoot .comp-tpop{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);color-scheme:var(--schm);background:light-dark(#fff,#1c1d20);color:light-dark(#1b1a1a,#ecebe7);border:1px solid light-dark(#d6d2c4,#3a3e47);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto}
 #imgRoot .comp-tpop[hidden]{display:none}
 #imgRoot .comp-tph{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b6759;padding:2px 6px 6px}
 #imgRoot .comp-tph button{border:0;background:none;font-size:15px;cursor:pointer;color:#1b1a1a;padding:2px 6px}
-#imgRoot .comp-tpop button[data-tool]{display:flex;align-items:center;gap:12px;width:100%;height:40px;border:0;background:none;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;color:#1b1a1a;cursor:pointer;text-align:left}
+#imgRoot .comp-tpop button[data-tool]{display:flex;align-items:center;gap:12px;width:100%;height:40px;border:0;background:none;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;color:light-dark(#1b1a1a,#ecebe7);cursor:pointer;text-align:left}
 #imgRoot .comp-tpop button[data-tool] svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ic,currentColor);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #imgRoot .comp-tbtn svg .ff,#imgRoot .comp-tpop button[data-tool] svg .ff{fill:var(--ic,currentColor);fill-opacity:.9}
-html.festive #imgRoot .comp-tpop [data-tool=select]{--ic:#7c3aed}
-html.festive #imgRoot .comp-tpop [data-tool=rect]{--ic:#374151}
-html.festive #imgRoot .comp-tpop [data-tool=ellipse]{--ic:#4b5563}
-html.festive #imgRoot .comp-tpop [data-tool=line]{--ic:#2563eb}
-html.festive #imgRoot .comp-tpop [data-tool=pen]{--ic:#e11d48}
-html.festive #imgRoot .comp-tpop [data-tool=marker]{--ic:#eab308}
-html.festive #imgRoot .comp-tpop [data-tool=text]{--ic:#7c3aed}
-html.festive #imgRoot .comp-tpop [data-tool=brush]{--ic:#b45309}
-html.festive #imgRoot .comp-tpop [data-tool=erase]{--ic:#ec4899}
-html.festive #imgRoot .comp-tpop [data-tool=marq]{--ic:#0891b2}
-html.festive #imgRoot .comp-tpop [data-tool=marqe]{--ic:#0891b2}
-html.festive #imgRoot .comp-tpop [data-tool=lasso]{--ic:#059669}
-html.festive #imgRoot .comp-tpop [data-tool=crop]{--ic:#d97706}
-html.festive #imgRoot .comp-tpop [data-tool=sign]{--ic:#1e3a8a}
-html.festive #imgRoot .comp-tpop [data-tool=note]{--ic:#eab308}
-html.festive #imgRoot .comp-tpop [data-tool=table]{--ic:#1d4ed8}
-html.festive #imgRoot [data-t=select]{--ic:#7c3aed}
-html.festive #imgRoot [data-t=rect]{--ic:#374151}
-html.festive #imgRoot [data-t=ellipse]{--ic:#4b5563}
-html.festive #imgRoot [data-t=line]{--ic:#2563eb}
-html.festive #imgRoot [data-t=pen]{--ic:#e11d48}
-html.festive #imgRoot [data-t=marker]{--ic:#eab308}
-html.festive #imgRoot [data-t=text]{--ic:#7c3aed}
-html.festive #imgRoot [data-t=brush]{--ic:#b45309}
-html.festive #imgRoot [data-t=erase]{--ic:#ec4899}
-html.festive #imgRoot [data-t=marq]{--ic:#0891b2}
-html.festive #imgRoot [data-t=marqe]{--ic:#0891b2}
-html.festive #imgRoot [data-t=lasso]{--ic:#059669}
-html.festive #imgRoot [data-t=crop]{--ic:#d97706}
-html.festive #imgRoot [data-t=sign]{--ic:#1e3a8a}
-html.festive #imgRoot [data-t=note]{--ic:#eab308}
-html.festive #imgRoot [data-t=table]{--ic:#1d4ed8}
+html.festive #imgRoot .comp-tpop [data-tool=select]{--ic:light-dark(#7c3aed,color-mix(in srgb,#7c3aed 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=rect]{--ic:light-dark(#374151,color-mix(in srgb,#374151 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=ellipse]{--ic:light-dark(#4b5563,color-mix(in srgb,#4b5563 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=line]{--ic:light-dark(#2563eb,color-mix(in srgb,#2563eb 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=pen]{--ic:light-dark(#e11d48,color-mix(in srgb,#e11d48 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=marker]{--ic:light-dark(#eab308,color-mix(in srgb,#eab308 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=text]{--ic:light-dark(#7c3aed,color-mix(in srgb,#7c3aed 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=brush]{--ic:light-dark(#b45309,color-mix(in srgb,#b45309 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=erase]{--ic:light-dark(#ec4899,color-mix(in srgb,#ec4899 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=marq]{--ic:light-dark(#0891b2,color-mix(in srgb,#0891b2 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=marqe]{--ic:light-dark(#0891b2,color-mix(in srgb,#0891b2 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=lasso]{--ic:light-dark(#059669,color-mix(in srgb,#059669 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=crop]{--ic:light-dark(#d97706,color-mix(in srgb,#d97706 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=sign]{--ic:light-dark(#1e3a8a,color-mix(in srgb,#1e3a8a 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=note]{--ic:light-dark(#eab308,color-mix(in srgb,#eab308 45%,#fff))}
+html.festive #imgRoot .comp-tpop [data-tool=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#1d4ed8 45%,#fff))}
+html.festive #imgRoot [data-t=select]{--ic:light-dark(#7c3aed,color-mix(in srgb,#7c3aed 45%,#fff))}
+html.festive #imgRoot [data-t=rect]{--ic:light-dark(#374151,color-mix(in srgb,#374151 45%,#fff))}
+html.festive #imgRoot [data-t=ellipse]{--ic:light-dark(#4b5563,color-mix(in srgb,#4b5563 45%,#fff))}
+html.festive #imgRoot [data-t=line]{--ic:light-dark(#2563eb,color-mix(in srgb,#2563eb 45%,#fff))}
+html.festive #imgRoot [data-t=pen]{--ic:light-dark(#e11d48,color-mix(in srgb,#e11d48 45%,#fff))}
+html.festive #imgRoot [data-t=marker]{--ic:light-dark(#eab308,color-mix(in srgb,#eab308 45%,#fff))}
+html.festive #imgRoot [data-t=text]{--ic:light-dark(#7c3aed,color-mix(in srgb,#7c3aed 45%,#fff))}
+html.festive #imgRoot [data-t=brush]{--ic:light-dark(#b45309,color-mix(in srgb,#b45309 45%,#fff))}
+html.festive #imgRoot [data-t=erase]{--ic:light-dark(#ec4899,color-mix(in srgb,#ec4899 45%,#fff))}
+html.festive #imgRoot [data-t=marq]{--ic:light-dark(#0891b2,color-mix(in srgb,#0891b2 45%,#fff))}
+html.festive #imgRoot [data-t=marqe]{--ic:light-dark(#0891b2,color-mix(in srgb,#0891b2 45%,#fff))}
+html.festive #imgRoot [data-t=lasso]{--ic:light-dark(#059669,color-mix(in srgb,#059669 45%,#fff))}
+html.festive #imgRoot [data-t=crop]{--ic:light-dark(#d97706,color-mix(in srgb,#d97706 45%,#fff))}
+html.festive #imgRoot [data-t=sign]{--ic:light-dark(#1e3a8a,color-mix(in srgb,#1e3a8a 45%,#fff))}
+html.festive #imgRoot [data-t=note]{--ic:light-dark(#eab308,color-mix(in srgb,#eab308 45%,#fff))}
+html.festive #imgRoot [data-t=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#1d4ed8 45%,#fff))}
 #drop.req-empty,#csvDrop.req-empty,#cDrop.req-empty{border-color:#dc2626!important}
 #drop.req-empty b,#csvDrop.req-empty b,#cDrop.req-empty b{color:#dc2626}
 #mailType.req-empty b{color:#dc2626}
@@ -2045,6 +2045,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Image Studio tools follow the theme (7.17.8):</b> the tool list opens in the Light or Dark colours you chose, and its icons are lightened in dark so they stay easy to see.</li>
         <li><b>Mailings start empty (7.17.7):</b> every new job asks for Labels or Envelopes, and nothing is selected until you choose.</li>
         <li><b>Settings follow the theme (7.17.6):</b> the Settings window now follows Match Windows, Light or Dark, and no longer turns dark just because a dark look is chosen. About follows the same Windows setting.</li>
         <li><b>Fields readable in every module (7.17.5):</b> In the dark look the drop-down boxes in all modules show their text, and the Document module's ribbon, menus and fields follow the look and theme.</li>
