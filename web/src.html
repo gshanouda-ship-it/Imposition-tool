@@ -924,9 +924,9 @@ header .btn:not(.pri):not(.cutonly):hover{text-decoration:underline}
 .iseg svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2}
 
 /* 7.5.25: zoom controls are icons like the reference */
-.zi{min-width:0;min-height:0;padding:4px 6px;border:0;background:none;color:#8a93a3;font-size:0;line-height:0;border-radius:6px}
+.zi{min-width:0;min-height:0;padding:4px 6px;border:0;background:none;color:var(--magtxt);font-size:0;line-height:0;border-radius:6px}
 .zi svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.zi:hover{color:#1f6fd6}
+.zi:hover{color:var(--magtxt);background:color-mix(in srgb,var(--mag) 12%,transparent)}
 .zdiv{width:1px;height:26px;background:#c9ced6;margin:0 10px;align-self:center}
 .zoomgrp{border:0!important;background:none!important;gap:2px;align-items:center}
 header .hicon{line-height:1}header .hicon span{line-height:1;white-space:nowrap;position:relative;top:-1px}
@@ -935,8 +935,10 @@ header .hicon{line-height:1}header .hicon span{line-height:1;white-space:nowrap;
 input[type=number],input[type=text],select{min-height:30px;padding:3px 7px;font-size:13px}
 textarea#note{width:100%;min-height:92px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;background:var(--bg);resize:vertical;box-sizing:border-box}
 .zi.ic .lbl{display:none}
-.zi[aria-pressed=true],.zi.on{color:#1f6fd6}
-.zi.on{color:var(--magtxt)}
+.zi[aria-pressed=true],.zi.on{color:var(--magtxt);background:color-mix(in srgb,var(--mag) 18%,transparent)}
+/* every toolbar control follows the module colour (7.16.10) */
+.bar .ib:hover,.bar .ib[aria-pressed=true]{color:var(--magtxt)}
+.bar .ib,.bar .pg,.bar select{color:var(--magtxt)}
 
 /* 7.5.30: stacked gap and finish size boxes, full width like the Paper dropdown */
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;grid-column:1/-1}
@@ -2008,6 +2010,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Toolbar in the module colour (7.16.10):</b> every button in the preview toolbar (page arrows, page view, zoom, fit, rules, cut and info) uses the colour of the module you are in.</li>
         <li><b>Red only for required input (7.16.9):</b> the drop options no longer use red. Red shows only where you must choose something before the app can continue.</li>
         <li><b>Export cue (7.16.8):</b> when you scroll the options to the end and the sheet is ready, Save imposed PDF lights up in the module colour.</li>
         <li><b>Module colour on toolbar buttons (7.16.7):</b> the selected buttons in the preview toolbar (rules, cut and zoom) use the colour of the module you are in, the same as the other selected buttons.</li>
