@@ -1163,6 +1163,8 @@ body[data-mode=layout]{--onmag:light-dark(#ffffff,#141a14)}
 .rotseg button[aria-pressed=true],.mbar .seg button[aria-pressed=true],.chip[aria-pressed=true],#boxRoot .bx-seg button[aria-pressed=true]{background:var(--mag);color:var(--onmag);border-color:var(--mag)}
 #imgRoot .comp-full-bar button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
 #imgRoot .comp-tpop button[data-tool][aria-pressed=true],#imgRoot .comp-full-bar .comp-tpop button[data-tool][aria-pressed=true]{background:color-mix(in srgb,var(--mag) 18%,var(--panel));color:var(--ink);font-weight:600}
+/* 7.18.11: the toolbar buttons above the canvas: a pressed button fills with the module colour, like Single-sided, in every module */
+.zi[aria-pressed=true],.zi.on,.tog[aria-pressed=true],.mk[aria-pressed=true],.iseg button[aria-pressed=true],.sseg button[aria-pressed=true]{background:var(--mag)!important;color:var(--onmag)!important;border-color:var(--mag)!important}
 </style>
 </head>
 <body>
@@ -2104,6 +2106,7 @@ body[data-mode=layout]{--onmag:light-dark(#ffffff,#141a14)}
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
+        <li><b>Toolbar buttons (7.18.11):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Selected buttons (7.18.10):</b> the selected button in Rotate, Mailings, Box Maker, Image Studio and the other segmented controls uses the module colour, the same as Single-sided, and is readable in both themes.</li>
         <li><b>Hint strips (7.18.9):</b> the yellow hint bar in Edit document and the warning strips follow the theme, and their text stays readable in Dark.</li>
         <li><b>Themed dropdowns (7.18.8):</b> the Page menu, the Document menus and every drop-down list follow the Light or Dark theme you chose, not the look or the Windows setting.</li>
