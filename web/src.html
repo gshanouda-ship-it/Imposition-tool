@@ -1138,6 +1138,21 @@ body[data-rail=icons] #imgRoot .ig-rb span{display:none}
 body[data-rail=none] #imgRoot .ig-rail{display:none}
 body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
 </style>
+<style id="themeMenus">
+/* 7.18.8: every dropdown and menu follows the app's Light or Dark theme, not the look or the Windows setting */
+:root{--menubg:light-dark(#ffffff,#1c1d20);--menuink:light-dark(#1b1a1a,#ecebe7);--menumute:light-dark(#62646a,#a3a5aa);--menuhover:light-dark(#efeee9,#2a2c31);--menuline:light-dark(#d9d7d1,#3a3d44)}
+select,option,datalist{color-scheme:var(--schm,light dark)}
+option{background-color:var(--menubg);color:var(--menuink)}
+.orgmenu-list{color-scheme:var(--schm,light dark);background:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
+.orgmenu-list h4{color:var(--menumute)}
+.orgmenu-list button:hover{background:var(--menuhover)}
+.orgmenu-list input,.orgmenu-list select{background:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
+#docRoot .dc-dd,#docRoot .dc-ask{background:var(--menubg);color:var(--menuink);border-color:var(--menuline);color-scheme:var(--schm,light dark)}
+#docRoot .dc-dd button:hover,#docRoot .dc-ask button:hover{background:var(--menuhover)}
+#docRoot .dc-ptools,#docRoot .dc-ptools button,#docRoot .dc-ptools select,#docRoot .dc-gb select,#docRoot .dc-gb input[type=number]{background-color:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
+#docRoot .dc-ptools,#docRoot .dc-status{background:var(--soft,var(--panel))}
+.comp-full-bar select{background-color:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
+</style>
 </head>
 <body>
 <header>
@@ -2078,6 +2093,8 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
+        <li><b>Themed dropdowns (7.18.8):</b> the Page menu, the Document menus and every drop-down list follow the Light or Dark theme you chose, not the look or the Windows setting.</li>
+        <li><b>Themed messages (7.18.7):</b> every message box and question in the app, including the update and Contour messages, uses the app's own Light or Dark colours instead of the Windows box.</li>
         <li><b>Cut line type (7.18.6):</b> the Contour cut line type is red until you choose one, like the other required boxes, and each choice has an icon.</li>
         <li><b>Shared tools width and movable pop-ups (7.18.4):</b> the tools panel width is kept for every module, so changing it in one applies to all of them, Image Studio included. Settings and the other pop-up windows can be moved by dragging their title.</li>
         <li><b>Layout colour (7.18.3):</b> the Layout module uses a bluer teal green (F4) in the header, the section rail, the toolbar icons and the selected buttons, in both Light and Dark.</li>

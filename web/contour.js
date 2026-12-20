@@ -308,7 +308,7 @@ $('cLayers').addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) { CT.layers.splice(+d.dataset.del, 1); CT.drawL = -1; CT.opt.preset = ''; selectPath(null); paintLayers(); cutSave(); cutSchedule(0); return; }
   const dr = e.target.closest('[data-draw]'); if (dr) { setDraw(CT.drawL === +dr.dataset.draw ? -1 : +dr.dataset.draw); return; }
   const un = e.target.closest('[data-undo]'); if (un) { CT.layers[+un.dataset.undo].free.pop(); paintLayers(); cutSchedule(0); return; }
-  const cl = e.target.closest('[data-clear]'); if (cl) { if (confirm('Clear the lines drawn for this cut line?')) { CT.layers[+cl.dataset.clear].free = []; paintLayers(); cutSchedule(0); } return; }
+  const cl = e.target.closest('[data-clear]'); if (cl) { p3iAskUI('Clear the lines drawn for this cut line?', 'OK', 'Cancel').then(ok => { if (ok) { CT.layers[+cl.dataset.clear].free = []; paintLayers(); cutSchedule(0); } }); return; }
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const l = CT.layers[+b.closest('.clayer').dataset.i]; if (l[b.dataset.k] !== b.dataset.v) CT.opt.preset = ''; l[b.dataset.k] = b.dataset.v; paintLayers(); cutSave(); cutSchedule(0);
 });
@@ -393,7 +393,7 @@ function cutClear() {
   Object.assign(CT, { file: null, name: '', kind: null, bytes: null, raster0: null, srcImg: null, bgCol: null, raster: null, mask: null, maskKey: '', cache: {}, traced: [], under: null, natW: 0, natH: 0, W: 0, H: 0, artScale: null });
   $('cW').value = $('cH').value = ''; $('cPageF').classList.add('hide'); paintCut(); paintLayers(); paintBg(); paintSel(); cutRun();
 }
-$('cNew')?.addEventListener('click', () => { if (CT.file && !confirm('Start a new contour job? The current artwork is removed.')) return; cutClear(); });
+$('cNew')?.addEventListener('click', () => { if (!CT.file) return cutClear(); p3iAskUI('Start a new contour job? The current artwork is removed.', 'OK', 'Cancel').then(ok => { if (ok) cutClear(); }); });
 
 /* ---- zoom ---- */
 const CZ = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];

@@ -27,6 +27,11 @@ window.TC = pfLoad().cutter;   // cutter number settings used by the engine
 pfApplyView(pfLoad());
 document.documentElement.classList.toggle('festive', pfLoad().colour !== 'standard');
 addEventListener('DOMContentLoaded', () => pfApplyColour(pfLoad()));
+// a yes/no question in the themed dialog of the app shell (7.18.7); falls back to the browser box only outside the app
+function p3iAskUI(msg, ok, cancel) {
+  const top = window.parent && window.parent !== window && window.parent.p3iConfirm ? window.parent : null;
+  return top ? top.p3iConfirm(msg, ok, cancel) : Promise.resolve(window.confirm(msg));
+}
 
 /* ---------- measurements: inches, millimetres or centimetres ----------
    Lengths are kept in inches inside the tool. Every field whose label shows "(in)" is shown in the

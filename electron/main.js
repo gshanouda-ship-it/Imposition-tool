@@ -229,7 +229,7 @@ function setupUpdates() {
     updater.setFeedURL({ provider: 'github', owner: 'gshanouda-ship-it', repo: 'Imposition-tool' });
     updater.on('update-not-available', () => {
       if (!manualCheck) return; manualCheck = false;
-      dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.` });
+      themedMsg({ type: 'info', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.`, buttons: ['OK'] });
     });
     updater.on('update-downloaded', async info => {
       const ver = info && info.version ? info.version : '';
@@ -242,8 +242,8 @@ function setupUpdates() {
       if (dirty) parts.push('You have unsaved work in open tabs. Install and restart only after you have saved it: the app will ask about unsaved work before it closes.');
       parts.push(notes ? 'What is new:\n\n' + notes : 'What is new: no notes were published for this version.');
       parts.push('Install and restart closes the app first, so you can save. The update installs after the app has closed. Choose Later to keep working. The update stays ready, and this message appears again the next time you open the app.');
-      const r = await dialog.showMessageBox(w || null, { type: dirty ? 'warning' : 'info', title: 'Update ready', message: `Imposition Tool ${ver || ''} is ready to install.`.replace('  ', ' '), detail: parts.join('\n\n'), buttons: ['Install and restart', 'Later'], defaultId: 0, cancelId: 1, noLink: true });
-      if (r.response === 0) {
+      const r = await themedMsg({ type: dirty ? 'warning' : 'info', title: 'Update ready', message: `Imposition Tool ${ver || ''} is ready to install.`.replace('  ', ' '), detail: parts.join('\n\n'), buttons: ['Install and restart', 'Later'], defaultId: 0, cancelId: 1 });
+      if (r === 0) {
         // close the window first (this asks about unsaved work); the update installs once it has closed
         installWhenClosed = true;
         if (win && !win.isDestroyed()) win.close(); else if (updater) { installWhenClosed = false; updater.quitAndInstall(); }
@@ -258,10 +258,23 @@ function setupUpdates() {
 }
 function showUpdateError(err) {
   const why = String((err && err.message) || err || '').split('\n')[0].slice(0, 300);
-  dialog.showErrorBox('Imposition Tool', 'Could not check for updates. Check your internet connection and try again.' + (why ? `\n\nReason: ${why}` : ''));
+  themedMsg({ type: 'error', message: 'Could not check for updates.', detail: 'Check your internet connection and try again.' + (why ? `\n\nReason: ${why}` : ''), buttons: ['OK'] });
+}
+// every message box in the app uses the themed dialog of the main window, so it follows the chosen theme (7.18.7)
+// returns the index of the button pressed; falls back to the Windows box only if the main window is not there
+async function themedMsg(o) {
+  if (win && !win.isDestroyed()) {
+    try {
+      const r = await win.webContents.executeJavaScript(`window.p3iAsk ? window.p3iAsk(${JSON.stringify(o)}) : -1`);
+      if (typeof r === 'number' && r >= 0) return r;
+    } catch (e) {}
+  }
+  const btns = o.buttons && o.buttons.length ? o.buttons : ['OK'];
+  const r = await dialog.showMessageBox(win && !win.isDestroyed() ? win : null, { type: o.type || 'info', title: o.title || 'Imposition Tool', message: o.message || '', detail: o.detail || '', buttons: btns, defaultId: o.defaultId != null ? o.defaultId : 0, cancelId: o.cancelId != null ? o.cancelId : btns.length - 1, noLink: true });
+  return r.response;
 }
 function checkForUpdatesNow() {
-  if (!updater) { dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'Updates work in the installed app only.' }); return; }
+  if (!updater) { themedMsg({ type: 'info', message: 'Updates work in the installed app only.', buttons: ['OK'] }); return; }
   manualCheck = true;
   updater.checkForUpdates().catch(err => { manualCheck = false; showUpdateError(err); });
 }

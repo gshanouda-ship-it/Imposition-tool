@@ -1,5 +1,5 @@
 import base64
-h=open('src.html',encoding='utf-8').read().replace('{{VERSION}}','7.18.6')
+h=open('src.html',encoding='utf-8').read().replace('{{VERSION}}','7.18.8')
 def rd(p): return open(p,encoding='utf-8').read()
 for k,v in {'PDFLIB':rd('node_modules/pdf-lib/dist/pdf-lib.min.js'),'PDFJS':rd('node_modules/pdfjs-dist/build/pdf.min.js'),'FONTKIT':rd('node_modules/@pdf-lib/fontkit/dist/fontkit.umd.min.js'),
  'WORKER_B64':base64.b64encode(open('node_modules/pdfjs-dist/build/pdf.worker.min.js','rb').read()).decode(),

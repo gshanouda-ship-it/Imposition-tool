@@ -55,6 +55,13 @@ body{display:flex;flex-direction:column;overflow:hidden}
 @media (max-width:760px){.cards{grid-template-columns:1fr}}
 .closeask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:100;padding:16px}
 .closecard{background:var(--panel);color:var(--ink);border-radius:14px;padding:22px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35);font:14px/1.5 system-ui,sans-serif}.closecard h2{margin:0 0 8px;font-size:17px}.closecard p{margin:0 0 16px}.closeact{display:flex;gap:8px;justify-content:flex-end}.closeact button{padding:8px 14px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#222;font:inherit;cursor:pointer}.closeact .go{background:#222;color:#fff;border-color:transparent}
+/* themed message box (7.18.7): icon, bold line, detail text, like the Windows box but in the app's own colours */
+.msgcard{width:min(460px,92vw)}.msgrow{display:flex;gap:14px;align-items:flex-start}.msgtxt{min-width:0;flex:1}
+.msgI{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif;color:#fff;background:#2b78c2}
+.msgI.warning{background:#c27a10}.msgI.error{background:#c0392b}.msgI.question{background:#2b78c2}
+.msgcard .msgT{font-size:15px;font-weight:600;margin:4px 0 0}
+.msgcard .msgD{font-size:13.5px;color:var(--mute);white-space:pre-line;margin:8px 0 0}
+.msgcard .closeact{margin-top:18px}
 
 /* ---- Look themes (File > Appearance) ---- */
 body[data-look=soft]{color-scheme:light;--head:#ffffff;--bg:#f6f7f9;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5}
@@ -228,7 +235,7 @@ function paint() {
 function openTab(kind) {
   $('menu').hidden = true;
   if (!modsOn().includes(kind)) return;
-  if (tabs.length >= MAX) { alert(`Up to ${MAX} tabs can be open at once. Close one you no longer need first.`); return; }
+  if (tabs.length >= MAX) { window.p3iAsk({ type: 'info', message: `Up to ${MAX} tabs can be open at once.`, detail: 'Close one you no longer need first.', buttons: ['OK'] }); return; }
   const used = tabs.filter(t => t.kind === kind).map(t => t.n); let n = 1; while (used.includes(n)) n++;   // Layout, Layout 2, Layout 3…
   const id = 't' + (++seq), f = document.createElement('iframe');
   f.src = 'app.html?mode=' + kind + (n > 1 ? '&n=' + n : ''); f.title = KINDS[kind].name; f.allow = 'local-fonts; clipboard-write; fullscreen';
@@ -249,6 +256,26 @@ function themedConfirm(message, okText, cancelText) {
   });
 }
 window.p3iConfirm = themedConfirm;
+// one themed message box for the whole app: type info | warning | error; buttons are listed left to right; resolves to the index of the button pressed
+window.p3iAsk = function (o) {
+  return new Promise(res => {
+    const btns = o.buttons && o.buttons.length ? o.buttons : ['OK'];
+    const cancelId = o.cancelId != null ? o.cancelId : btns.length - 1;
+    const defId = o.defaultId != null ? o.defaultId : btns.length - 1;
+    const icon = { info: 'i', warning: '!', error: '×', question: '?' }[o.type || 'info'];
+    const m = document.createElement('div'); m.className = 'modal themeconfirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:200;padding:16px';
+    m.innerHTML = '<div class="closecard msgcard"><div class="msgrow"><span class="msgI ' + (o.type || 'info') + '" aria-hidden="true">' + icon + '</span><div class="msgtxt"><h2></h2><p class="msgT"></p><p class="msgD"></p></div></div><div class="closeact"></div></div>';
+    m.querySelector('h2').textContent = o.title || 'Imposition Tool';
+    m.querySelector('.msgT').textContent = o.message || '';
+    const d = m.querySelector('.msgD'); if (o.detail) d.textContent = o.detail; else d.remove();
+    const row = m.querySelector('.closeact');
+    btns.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.r = i; b.textContent = t; if (i === defId) b.className = 'go'; row.appendChild(b); });
+    const done = v => { m.remove(); document.removeEventListener('keydown', k); res(v); };
+    const k = e => { if (e.key === 'Escape') done(cancelId); };
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b) done(+b.dataset.r); });
+    document.addEventListener('keydown', k); document.body.appendChild(m); row.querySelector('button.go').focus();
+  });
+};
 function closeTab(id) {
   const t0 = tabs.find(t => t.id === id); if (!t0) return;
   themedConfirm(`Close the ${label(t0)} tab? Anything you have not saved in it is lost.`, 'OK', 'Cancel').then(ok => {
