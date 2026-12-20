@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, nativeTheme } = require('electron');
 // 7.0.8: draw without the graphics card (avoids white screens when the GPU driver resets)
 app.disableHardwareAcceleration();
 // keep the saved templates and settings from earlier versions (their data folder kept its old name)
@@ -114,6 +114,8 @@ ipcMain.handle('p3i-set-prefs', (e, p) => {
 
 // closing asks the page first (unsaved changes); allowClose is set once the user has chosen
 let allowClose = false;
+// Theme: Match Windows, Light or Dark. Every window (including Settings and Help) follows this.
+ipcMain.on('p3i-theme', (e, v) => { nativeTheme.themeSource = (v === 'light' || v === 'dark') ? v : 'system'; });
 ipcMain.on('p3i-close-now', () => { allowClose = true; if (win && !win.isDestroyed()) win.close(); });
 
 function openSettings() {
@@ -125,7 +127,7 @@ function create() {
     width: 1440, height: 940, minWidth: 900, minHeight: 600,
     title: 'Imposition Tool',
     icon: path.join(__dirname, 'app', 'icon.png'),
-    backgroundColor: '#f4f3ef',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#121315' : '#f4f3ef',
     show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') },
   });

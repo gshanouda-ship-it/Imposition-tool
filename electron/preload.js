@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('p3iDesktop', {
   toCSV: (filePath) => ipcRenderer.invoke('p3i-tocsv', filePath),
   onCloseRequest: (cb) => { ipcRenderer.on('p3i-close-request', () => cb()); },
   closeNow: () => ipcRenderer.send('p3i-close-now'),
+  setTheme: v => ipcRenderer.send('p3i-theme', v),
   printers: () => ipcRenderer.invoke('p3i-printers'),
   print: (job) => ipcRenderer.invoke('p3i-print', job),
   printerProps: (name, kind) => ipcRenderer.invoke('p3i-printer-props', name, kind),

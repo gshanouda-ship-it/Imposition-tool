@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Imposition Tool</title>
 <style>
-  :root { --ink:#1b1d22; --mute:#6b7280; --line:#e5e7eb; --soft:#f5f6f8; --acc:#1f6fd6; --panel:#ffffff; }
+  :root { color-scheme: light dark; --ink: light-dark(#1b1d22,#ecebe7); --mute: light-dark(#6b7280,#a3a5aa); --line: light-dark(#e5e7eb,#34373d); --soft: light-dark(#f5f6f8,#24262b); --acc:#1f6fd6; --panel: light-dark(#ffffff,#1c1d20); }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: var(--panel); display: flex; flex-direction: column; font-size: 14px; }
@@ -16,12 +16,12 @@
   .wrap { flex: 1; display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
   nav.list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--soft); }
   .search { padding: 14px 14px 8px; }
-  .search input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font: inherit; background: #fff; outline: none; }
+  .search input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font: inherit; background: var(--panel); outline: none; }
   .search input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(31,111,214,.15); }
   .items { overflow: auto; padding: 4px 8px 14px; }
   .items button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 9px; background: none; font: inherit; color: var(--ink); cursor: pointer; }
   .items button:hover { background: #e9ebf0; }
-  .items button[aria-current="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 3px 0 0 var(--acc); font-weight: 600; }
+  .items button[aria-current="true"] { background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.08), inset 3px 0 0 var(--acc); font-weight: 600; }
   .items .ico { width: 26px; height: 26px; border-radius: 7px; background: #e8f0fc; color: var(--acc); display: grid; place-items: center; font-size: 13px; flex: none; font-weight: 700; }
   .items .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); padding: 14px 10px 4px; }
   .items .none { color: var(--mute); padding: 12px 10px; }
@@ -32,7 +32,7 @@
   h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 22px 0 8px; }
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
   ol.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; line-height: 1.5; }
-  ol.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+  ol.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: var(--panel); font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
   ul.tips { margin: 0; padding-left: 20px; line-height: 1.55; }
   ul.tips li { margin: 4px 0; }
   ul.plain { margin: 0; padding-left: 20px; line-height: 1.55; }
@@ -44,7 +44,7 @@
   kbd { font: 12px Consolas, "Segoe UI", monospace; background: #f1f3f6; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
   footer.bar { display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; }
   footer.bar .sp { flex: 1; }
-  footer.bar button { padding: 8px 18px; border-radius: 9px; border: 0; background: var(--acc); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  footer.bar button { padding: 8px 18px; border-radius: 9px; border: 0; background: var(--acc); color: var(--panel); font: inherit; font-weight: 600; cursor: pointer; }
 .grp.mod{margin-top:14px;font-size:13px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
 #items button.feat{padding-left:22px}
 </style>
