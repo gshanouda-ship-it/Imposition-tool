@@ -18,6 +18,8 @@
  --cy:light-dark(#0b74b5,#5cc4f2);--soft:light-dark(#f4f3f0,#25272b);--warn:light-dark(#8a4b00,#ffb259);--ok:light-dark(#11713a,#5fd38c);
  --sheet:light-dark(#3a3b3e,#0b0c0d);--head:#1b1a1a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root{--schm:light dark}:root[data-theme=light]{--schm:light}:root[data-theme=dark]{--schm:dark}
+/* Pop-up windows follow the Windows / Light / Dark setting, not the module look (7.17.9) */
+[role=dialog],.mcard,.remcard,.orgcard,.extcard,.tplcard,.pdlg,.cutrem,.closecard,.nxt{color-scheme:var(--schm);--bg:light-dark(#f2f1ee,#121315);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#6b7280,#a3a5aa);--line:light-dark(#e4e7ec,#34373d);--soft:light-dark(#f5f6f8,#24262b)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -2045,6 +2047,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Pop-up windows follow the theme (7.17.9):</b> every pop-up (confirmations, Settings, templates, organiser and others) uses the Match Windows, Light or Dark setting, not the module look.</li>
         <li><b>Image Studio tools follow the theme (7.17.8):</b> the tool list opens in the Light or Dark colours you chose, and its icons are lightened in dark so they stay easy to see.</li>
         <li><b>Mailings start empty (7.17.7):</b> every new job asks for Labels or Envelopes, and nothing is selected until you choose.</li>
         <li><b>Settings follow the theme (7.17.6):</b> the Settings window now follows Match Windows, Light or Dark, and no longer turns dark just because a dark look is chosen. About follows the same Windows setting.</li>
