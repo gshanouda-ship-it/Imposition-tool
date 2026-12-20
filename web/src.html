@@ -492,9 +492,9 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 
 /* each kind of tab has its own process colour: Layout K, Data Merge Y, Mailings M, Contour C */
 :root{--onmag:#fff;--magtxt:light-dark(#c2006f,#ff5cb8);--hd:var(--head);--hdink:#fff;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#fff}
-/* Layout module only: sage and blush theme (other modules keep their own colours) */
-body[data-mode=layout]{--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#5b7f5e;--hi:#d98880;--mag:light-dark(#5b7f5e,#86a789);--magd:light-dark(#3f5b43,#c9dcc8);--onmag:#fff;--magtxt:light-dark(#3f5b43,#c9dcc8);--hd:#5b7f5e;--hdink:#fff;--hdline:#d98880;--hdpri:#fff;--hdprink:#5b7f5e}
-body[data-mode=layout] header{background:#5b7f5e;border-bottom-color:#d98880}
+/* Layout module, classic look: sage and blush theme (the other looks keep their own surfaces, like Data Merge and Mailings) */
+body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#5b7f5e;--hd:#5b7f5e;--hdink:#fff}
+body[data-mode=layout]:not([data-look]) header{background:#5b7f5e;border-bottom-color:#d98880}
 body[data-mode=merge]{--mag:#c8ad70;--magd:#ad9056;--onmag:#1f1f1f;--magtxt:light-dark(#7a6130,#c8ad70);--hd:#c8ad70;--hdink:#1f1f1f;--hdline:#b39a5e;--hdpri:#1f1f1f;--hdprink:#c8ad70}
 body[data-mode=mail]{--mag:#94637a;--magd:#7a4d63;--onmag:#fff;--magtxt:light-dark(#94637a,#d8a3bc);--hd:#94637a;--hdink:#fff;--hdline:#7f5268;--hdpri:#fff;--hdprink:#94637a}
 body[data-mode=contour]{--mag:#4f7d8c;--magd:#3d6573;--onmag:#fff;--magtxt:light-dark(#3d6b78,#8fc4d2);--hd:#4f7d8c;--hdink:#fff;--hdline:#3f6a78;--hdpri:#fff;--hdprink:#3d6b78}
@@ -699,6 +699,8 @@ body[data-look] header .btn.pri{background:var(--mag)!important;border-color:tra
 body[data-look] .stage{background:var(--soft)}
 /* PdfCraft look: white header, grey canvas, flat controls with a blue accent */
 body[data-look=pdf]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#e8e8e8;--panel:#ffffff;--ink:#1a1a1a;--mute:#5f6368;--line:#d3d3d3;--soft:#f4f4f4;--hdink:#1a1a1a;--mag:#1b63e0;--magd:#1550b8;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
+/* Layout module accents in every look: sage (same mechanism as Data Merge and Mailings) */
+body[data-mode=layout]{--mag:light-dark(#5b7f5e,#86a789);--magd:light-dark(#3f5b43,#c9dcc8);--onmag:#fff;--magtxt:light-dark(#3f5b43,#c9dcc8);--hdline:#4f6f52;--hdpri:#fff;--hdprink:#5b7f5e}
 body[data-look=pdf] header{background:#ffffff;border-bottom:1px solid #d3d3d3!important}
 body[data-look=pdf] header .btn,body[data-look=pdf] header select{background:#ffffff!important;border-color:#cfcfcf!important;color:#1a1a1a!important;border-radius:4px;min-height:30px;font-size:13px;font-weight:500}
 body[data-look=pdf] header .btn.pri{background:#1b63e0!important;border-color:#1b63e0!important;color:#ffffff!important}
@@ -2003,6 +2005,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Layout colour in every look (7.16.5):</b> the Layout module shows its sage colour in all looks, and its top tab is sage like Data Merge and Mailings are in theirs.</li>
         <li><b>Sage theme only in Layout (7.16.4):</b> the sage and blush colours show only inside the Layout module. The top tab bar, the header of other modules and their colours are back to the standard look.</li>
         <li><b>Install after closing (7.16.3):</b> choosing Install and restart closes the app first, so unsaved work can be saved. The update installs only after the app has closed.</li>
         <li><b>Update pop-up with what is new (7.16.2):</b> when an update is ready you can install it now or choose Later. The pop-up lists the changes from your version up to the new one. Unsaved work is flagged before you install.</li>

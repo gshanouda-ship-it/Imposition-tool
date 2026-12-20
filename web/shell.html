@@ -19,14 +19,12 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .tab:hover{background:#45423e;color:#fff}.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab[aria-selected=true] .ico{color:inherit}
 /* the four kinds wear the logo's process colours: Layout K, Data Merge Y, Mailings M, Contour C */
-[data-k=layout]{--kc:#2c3036;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#2c3036,#e6e6e6)}
+[data-k=layout]{--kc:#5b7f5e;--kink:#fff;--kicon:#9fc1a2;--ktxt:light-dark(#3f5b43,#c9dcc8)}
 [data-k=merge]{--kc:#c8ad70;--kink:#1f1f1f;--kicon:#c8ad70;--ktxt:light-dark(#7a6130,#c8ad70)}
 [data-k=mail]{--kc:#94637a;--kink:#fff;--kicon:#c48aa6;--ktxt:light-dark(#94637a,#d8a3bc)}
 [data-k=contour]{--kc:#4f7d8c;--kink:#fff;--kicon:#7fb5c4;--ktxt:light-dark(#3d6b78,#8fc4d2)}
 .tab{box-shadow:inset 0 3px 0 var(--kc)}.tab .ico{color:var(--kicon)}
-[data-k=layout].tab{box-shadow:inset 0 3px 0 #8a8a8a}
 .tab[aria-selected=true]{background:var(--kc);color:var(--kink);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
-[data-k=layout].tab[aria-selected=true]{box-shadow:inset 0 0 0 1px #5a5a5a}
 .tab[aria-selected=true] .x:hover{background:rgba(0,0,0,.15)}
 #menu .mk .mi{color:var(--ktxt);font-weight:700}
 .tab .x{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:16px;line-height:1;opacity:.7}
