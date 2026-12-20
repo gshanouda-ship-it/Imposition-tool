@@ -3088,7 +3088,7 @@ const ENVS = [
   ['Booklet (open side)', [['Bk-5.5x7.5', 'Booklet · 5½ × 7½"', 7.5, 5.5], ['Bk-6x9', 'Booklet · 6 × 9"', 9, 6], ['Bk-6.5x9.5', 'Booklet · 6½ × 9½"', 9.5, 6.5], ['Bk-9x12', 'Booklet · 9 × 12"', 12, 9], ['Bk-10x13', 'Booklet · 10 × 13"', 13, 10]]],
   ['Square', [['Sq-5', 'Square · 5 × 5"', 5, 5], ['Sq-5.5', 'Square · 5½ × 5½"', 5.5, 5.5], ['Sq-6', 'Square · 6 × 6"', 6, 6], ['Sq-6.5', 'Square · 6½ × 6½"', 6.5, 6.5], ['Sq-7', 'Square · 7 × 7"', 7, 7], ['Sq-8', 'Square · 8 × 8"', 8, 8]]],
 ];
-const MAIL = Object.assign({ type: 'labels', labels: '5160', env: '#10', chosen: false }, store.get('p3i.mail') || {});
+const MAIL = Object.assign({ type: 'labels', labels: '5160', env: '#10', chosen: false }, store.get('p3i.mail') || {}, { chosen: false });   // every job asks: nothing is selected until the user chooses
 let MAIL_ASKED = false;   // the labels / envelopes pop-up was dismissed for this session
 function mailSpec() {
   if (MAIL.type === 'labels') {
@@ -3107,12 +3107,14 @@ function syncMailPaper() { const sp = mailSpec(); st.paper = sp.sheet.map(v => M
   $('mailPaperInfo').textContent = sp.type === 'labels' ? `Sheet ${E.un(Math.round(sp.sheet[0] * 100) / 100)} × ${E.uq(Math.round(sp.sheet[1] * 100) / 100)} · ${sp.T.cols * sp.T.rows} labels per sheet` : `Page size = the envelope, ${E.un(sp.sheet[0])} × ${E.uq(sp.sheet[1])}`; }
 function paintMailUI() {
   const lab = MAIL.type === 'labels';
+  const none = !MAIL.chosen;   // nothing selected until the user picks labels or envelopes
   $('mailCopiesLab').textContent = lab ? 'Copies (without data)' : 'Envelopes (without data)'; $('mailCopies').placeholder = lab ? 'Fill the sheet' : '1';
   $('retLogoName').textContent = st.retLogo ? st.retLogo.name : ''; $('retLogoName').title = st.retLogo ? st.retLogo.name + ' · drag it in the preview to place it' : ''; $('retLogoDel').classList.toggle('hide', !st.retLogo);
   for (const b of $('mailType').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === MAIL.type && MAIL.chosen);
   $('mailType').classList.toggle('req-empty', !MAIL.chosen);
   document.querySelectorAll('.labOnly').forEach(el => el.classList.toggle('hide', !lab)); document.querySelectorAll('.envOnly').forEach(el => el.classList.toggle('hide', lab));
   $('mailTplLab').textContent = lab ? 'Label template (as in Microsoft Word)' : 'Envelope size';
+  if (none) { document.querySelectorAll('.labOnly,.envOnly').forEach(el => el.classList.add('hide')); if ($('mailTpl').dataset.kind !== 'none') { $('mailTpl').innerHTML = '<option value="">Choose labels or envelopes first</option>'; $('mailTpl').value = ''; $('mailTpl').dataset.kind = 'none'; } $('labCustom').classList.add('hide'); $('envCustom').classList.add('hide'); return; }
   const groups = lab ? LABELS : ENVS, cur = lab ? MAIL.labels : MAIL.env;
   const html = groups.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</optgroup>`).join('') + `<option value="${lab ? 'Custom' : 'custom'}">Custom…</option>`;
   if ($('mailTpl').dataset.kind !== MAIL.type) { $('mailTpl').innerHTML = html; $('mailTpl').dataset.kind = MAIL.type;
@@ -3633,7 +3635,7 @@ if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
   const keepCut = last && last.cutterOffset !== undefined && last.cutterOffset !== '' ? last.cutterOffset : '0.05';
   // Data Merge and Mailings: the text blocks, loaded data and mailing choices start empty too
   MG.fields = []; MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
-  if (MODE === 'mail' || MODE === 'all') { Object.assign(MAIL, { type: 'labels', labels: '5160', env: '#10' }); store.set('p3i.mail', { ...MAIL }); }
+  if (MODE === 'mail' || MODE === 'all') { Object.assign(MAIL, { type: 'labels', labels: '5160', env: '#10', chosen: false }); MAIL_ASKED = false; store.set('p3i.mail', { ...MAIL }); }
   setVal('fold', 'none'); setVal('g1', 0.25); setVal('g2', 0.25); setVal('allowRotate', true);
   setVal('bleed', 0.125); setVal('trimMarks', true); setVal('edgeFit', false); setVal('infoBar', true); setVal('cutter', true); setVal('cutterOffset', keepCut);
   setVal('finQty', ''); setVal('imgSize', ''); setVal('noteOn', false); $('noteF').classList.add('hide'); setVal('regMarks', true); setVal('safeCheck', true);
