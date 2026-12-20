@@ -81,3 +81,10 @@ jobs:
           files: |
             electron/dist/Imposition-Tool-Setup-*.exe
             electron/dist/latest.yml
+      - name: Write the release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node electron/release-notes.mjs web/src.html > notes.json
+          node -e "const cp=require('child_process');const n=require('./notes.json');for(const [v,t] of Object.entries(n)){cp.spawnSync('gh',['release','edit','v'+v,'--notes',t],{stdio:'ignore'})}"

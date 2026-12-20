@@ -193,31 +193,52 @@ const menu = Menu.buildFromTemplate([
 // and also tells you when you are already up to date.
 // Only runs in the installed app, not during development.
 let updater = null, manualCheck = false;
+// Release notes for every version after the installed one, up to and including the new one.
+function releaseNotesBetween(fromVer, toVer) {
+  const num = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+  const cmp = (a, b) => { const x = num(a), y = num(b); for (let k = 0; k < 3; k++) { if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) - (y[k] || 0); } return 0; };
+  return new Promise(resolve => {
+    const req = require('https').get({ host: 'api.github.com', path: '/repos/gshanouda-ship-it/Imposition-tool/releases?per_page=40', headers: { 'User-Agent': 'Imposition-Tool', Accept: 'application/vnd.github+json' } }, res => {
+      let body = '';
+      res.on('data', c => { body += c; });
+      res.on('end', () => {
+        try {
+          const list = JSON.parse(body);
+          if (!Array.isArray(list)) return resolve('');
+          const picked = list.filter(r => !r.draft && cmp(r.tag_name, fromVer) > 0 && (!toVer || cmp(r.tag_name, toVer) <= 0))
+            .sort((a, b) => cmp(a.tag_name, b.tag_name));
+          resolve(picked.map(r => `${r.tag_name.replace(/^v/, '')}\n${(r.body || '').trim() || '• (no notes)'}`).join('\n\n'));
+        } catch (e) { resolve(''); }
+      });
+    });
+    req.on('error', () => resolve(''));
+    req.setTimeout(8000, () => { req.destroy(); resolve(''); });
+  });
+}
 function setupUpdates() {
   if (!app.isPackaged) return;
   try {
     updater = require('electron-updater').autoUpdater;
     updater.autoDownload = true;
-    updater.autoInstallOnAppQuit = true;   // a leftover download still installs when the app closes
+    updater.autoInstallOnAppQuit = false;  // a downloaded update installs only when the user chooses Install; Later asks again next time
     updater.setFeedURL({ provider: 'github', owner: 'gshanouda-ship-it', repo: 'Imposition-tool' });
     updater.on('update-not-available', () => {
       if (!manualCheck) return; manualCheck = false;
       dialog.showMessageBox(BrowserWindow.getFocusedWindow() || null, { type: 'info', title: 'Imposition Tool', message: 'You have the latest version.', detail: `Imposition Tool ${app.getVersion()} is up to date.` });
     });
     updater.on('update-downloaded', async info => {
-      const v = info && info.version ? ` ${info.version}` : '';
+      const ver = info && info.version ? info.version : '';
       manualCheck = false;
       const w = BrowserWindow.getFocusedWindow() || win;
       let dirty = false;
       try { dirty = !!(w && !w.isDestroyed() && await w.webContents.executeJavaScript('!!(window.p3iHasUnsaved && window.p3iHasUnsaved())')); } catch (e) {}
-      if (dirty) {
-        // unsaved work: warn first; Restart closes the app, which asks the user to save each tab
-        const r = await dialog.showMessageBox(w || null, { type: 'warning', title: 'Update ready', message: `Imposition Tool${v} is ready to install.`, detail: 'You have unsaved work in open tabs. Save it first. Choose Restart to install now: the app will ask about unsaved work before it closes. Choose Later to install the next time you quit.', buttons: ['Restart to install', 'Later'], defaultId: 1, cancelId: 1 });
-        if (r.response === 0) updater.quitAndInstall();
-        return;
-      }
-      dialog.showMessageBox(w || null, { type: 'info', title: 'Update ready', message: `Installing Imposition Tool${v}.`, detail: 'The app will restart to finish the update.', buttons: ['OK'] })
-        .then(() => updater.quitAndInstall());
+      const notes = await releaseNotesBetween(app.getVersion(), ver);
+      const parts = [];
+      if (dirty) parts.push('You have unsaved work in open tabs. Install and restart only after you have saved it: the app will ask about unsaved work before it closes.');
+      parts.push(notes ? 'What is new:\n\n' + notes : 'What is new: no notes were published for this version.');
+      parts.push('Choose Later to keep working. The update stays ready, and this message appears again the next time you open the app.');
+      const r = await dialog.showMessageBox(w || null, { type: dirty ? 'warning' : 'info', title: 'Update ready', message: `Imposition Tool ${ver || ''} is ready to install.`.replace('  ', ' '), detail: parts.join('\n\n'), buttons: ['Install and restart', 'Later'], defaultId: 0, cancelId: 1, noLink: true });
+      if (r.response === 0) updater.quitAndInstall();
     });
     updater.on('error', err => {
       if (!manualCheck) return; manualCheck = false;
