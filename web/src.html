@@ -477,7 +477,7 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 .cselt{font-size:11px;font-weight:700;color:var(--onmag);background:var(--mag);border-radius:999px;padding:1px 8px;margin-left:6px}.cundo{padding:0;font-size:12px}
 .cpresets button[aria-pressed=true]{border-color:var(--mag);background:var(--mag);color:var(--onmag)}.cpresets button[aria-pressed=true] small{color:#fff;opacity:.9}
 .cselbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--panel);border:1.5px solid #00aeef;border-radius:9px;padding:3px 4px 3px 10px}.cselbar b{font-size:13px;color:#0089bd;margin-right:4px}
-.cselbar .ib[aria-pressed=true]{background:#00aeef;color:#fff}.cselbar small{flex-basis:100%;font-size:11.5px;color:var(--mute);padding:0 2px 2px}.cselbar small:empty{display:none}
+.cselbar .ib[aria-pressed=true]{background:var(--mag);color:var(--onmag)}.cselbar small{flex-basis:100%;font-size:11.5px;color:var(--mute);padding:0 2px 2px}.cselbar small:empty{display:none}
 .chint{font-size:12.5px;color:var(--mute)}
 .cfree{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.cfree .btn{min-height:36px;padding:4px 12px}.cfree .btn.on{background:var(--mag);border-color:var(--mag);color:var(--onmag)}.cfree small{flex-basis:100%;color:var(--mute);font-size:12px}
 .cbgrow{margin-top:0}.cbgsw{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%);background-size:10px 10px;background-position:0 0,5px 5px}.cbghex{font-size:13px;color:var(--mute)}.cbghex b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -916,7 +916,7 @@ header .btn:not(.pri):not(.cutonly){background:none;border-color:transparent;box
 header .btn:not(.pri):not(.cutonly):hover{text-decoration:underline}
 .iseg{border:0!important;background:none!important;display:flex;gap:4px;overflow:visible}
 .iseg button{background:none!important;border:0!important;padding:4px 6px!important;min-height:0!important;color:#9aa1ad;box-shadow:none}
-.iseg button[aria-pressed=true]{color:#1f6fd6!important}
+.iseg button[aria-pressed=true]{color:var(--magtxt)!important}
 .iseg button:hover{opacity:.8}
 .iseg svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2}
 
@@ -933,7 +933,7 @@ input[type=number],input[type=text],select{min-height:30px;padding:3px 7px;font-
 textarea#note{width:100%;min-height:92px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;background:var(--bg);resize:vertical;box-sizing:border-box}
 .zi.ic .lbl{display:none}
 .zi[aria-pressed=true],.zi.on{color:#1f6fd6}
-.zi.on{color:#ec008c}
+.zi.on{color:var(--magtxt)}
 
 /* 7.5.30: stacked gap and finish size boxes, full width like the Paper dropdown */
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;grid-column:1/-1}
@@ -2005,6 +2005,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Module colour on toolbar buttons (7.16.7):</b> the selected buttons in the preview toolbar (rules, cut and zoom) use the colour of the module you are in, the same as the other selected buttons.</li>
         <li><b>Home button hover (7.16.6):</b> hovering the Imposition Tool button in the top bar inverts its colours, so it stays readable and clearly shows it is selected.</li>
         <li><b>Layout colour in every look (7.16.5):</b> the Layout module shows its sage colour in all looks, and its top tab is sage like Data Merge and Mailings are in theirs.</li>
         <li><b>Sage theme only in Layout (7.16.4):</b> the sage and blush colours show only inside the Layout module. The top tab bar, the header of other modules and their colours are back to the standard look.</li>
