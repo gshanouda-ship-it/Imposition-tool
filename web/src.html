@@ -34,7 +34,9 @@ header select{width:auto;max-width:300px}
 .btn:disabled,.ib:disabled{opacity:.4;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.ib:focus-visible,.view:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 /* the section rail Export button lights up in the module colour when the options are scrolled to the end */
-.mrail .mrb.cue{background:var(--mag)!important;color:var(--onmag)!important;opacity:1}
+.mrail .mrb.cue{background:var(--mag)!important;color:var(--onmag)!important;opacity:1;box-shadow:none!important}
+/* at the end of the options only Export is highlighted: the other rail buttons drop their highlight */
+.mrail.atend .mrb:not(.cue){background:transparent!important;box-shadow:none!important}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);height:calc(100vh - 64px)}
 .ticket{border-left:1px solid var(--line);background:var(--panel);overflow:auto;height:100%}
 .sec{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -2029,6 +2031,7 @@ body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Export highlight on the rail (7.17.2):</b> at the end of the options only the Export button on the section rail is highlighted. The other section buttons are not highlighted.</li>
         <li><b>Box Maker in the look and theme (7.17.1):</b> the Box Maker side panel, buttons and fields follow the look you choose, such as Dark studio, and the Theme setting.</li>
         <li><b>Theme (7.16.12):</b> Settings > Appearance has Theme: Match Windows, Light or Dark. Match Windows follows the dark or light setting in Windows. The choice applies to every tab.</li>
         <li><b>Export on the section rail (7.16.11):</b> when you scroll the options to the end, the Export button on the section rail lights up in the module colour. Save imposed PDF no longer flashes.</li>
