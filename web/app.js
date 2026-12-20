@@ -94,8 +94,8 @@ $('paperSel').addEventListener('change', e => {
 // the layout list: shows only the layouts the current tab offers
 const LAYOUT_NAMES = [['step', 'Step & repeat'], ['nup', 'N-up'], ['cutstack', 'Cut & stack'], ['booklet', 'Booklet'], ['ncr', 'NCR forms'], ['tickets', 'Event tickets'], ['tent', 'Table tents'], ['place', 'Place cards'], ['mail', 'Mailings']];
 // an icon in front of each layout name in the drop-down and the Next step box
-const LAYOUT_ICON = { step: '⊞', nup: '▦', cutstack: '▤', booklet: '📖', ncr: '🧾', tickets: '🎫', tent: '⛺', place: '🪧', mail: '✉' };
-function layoutOptions(allow) { const sel = $('layoutSeg'), keep = sel.value; sel.innerHTML = '<option value="">Select layout type</option>' + LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t]) => `<option value="${v}">${t} ${LAYOUT_ICON[v] || ''}</option>`).join(''); sel.value = keep; }
+const LAYOUT_ICON = { step:'⊞', nup:'▦', cutstack:'▤', booklet:'▥', ncr:'⎘', tickets:'⊡', tent:'△', place:'◫', mail:'✉' };
+function layoutOptions(allow) { const sel = $('layoutSeg'), keep = sel.value; sel.innerHTML = '<option value="">Select layout type</option>' + LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t]) => `<option value="${v}">${LAYOUT_ICON[v] || ''}  ${t}</option>`).join(''); sel.value = keep; }
 ['pw', 'ph'].forEach(id => $(id).addEventListener('input', () => { if (st.customOn) { st.paper = [val('pw'), val('ph')]; paintPaper(); schedule(); } }));
 
 function segs() {
@@ -263,13 +263,13 @@ const BIND_OPTS = {
   booklet: [['saddle', 'Saddle stitch (folded, stapled)'], ['perfect', 'Perfect bound (folded sheets)'], ['perfectFlat', 'Perfect bound (no folded sheet)'], ['coil', 'Coil binding']],
   other: [['none', 'None'], ['perfectFlat', 'Perfect bound (no folded sheet)'], ['coil', 'Coil binding']] };
 // an icon in front of each binding option
-const BIND_ICON = { none: '∅', saddle: '📎', perfect: '📕', perfectFlat: '📘', coil: '🌀' };
+const BIND_ICON = { none:'∅', saddle:'⊟', perfect:'▮', perfectFlat:'▯', coil:'◎' };
 let bindFor = null;
 function fillBinding() {
   const key = st.layout === 'booklet' ? 'booklet' : 'other', sel = $('binding');
   if (bindFor === key && sel.options.length) return;
   const cur = sel.value || sel.dataset.want; bindFor = key;
-  sel.innerHTML = BIND_OPTS[key].map(([v, t]) => `<option value="${v}">${t} ${BIND_ICON[v] || ''}</option>`).join('');
+  sel.innerHTML = BIND_OPTS[key].map(([v, t]) => `<option value="${v}">${BIND_ICON[v] || ''}  ${t}</option>`).join('');
   sel.value = BIND_OPTS[key].some(([v]) => v === cur) ? cur : BIND_OPTS[key][0][0];
 }
 const isLeaves = () => st.layout === 'booklet' && ['perfectFlat', 'coil'].includes(val('binding'));
