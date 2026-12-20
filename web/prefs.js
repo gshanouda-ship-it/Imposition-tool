@@ -12,7 +12,7 @@ function pfApplyView(p) {
 // Animation effects off: no transitions or animations in the tool
 function pfApplyAnim(p) { document.documentElement.classList.toggle('noanim', !p.anim); }
 // Colour style: Festive colours each drop-down option (and the tool icons, in the CSS); Standard leaves them plain
-const PF_FEST = ['#db2777', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#c2410c'];
+const PF_FEST = ['#a21caf', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#0e7490'];   // no reds: red is only for required input
 // Closed box: a must-choose box (data-req) is red until a choice is made; other boxes are black until a choice is made; a made choice takes its festive colour
 function pfColourOne(sel) { const on = document.documentElement.classList.contains('festive'); [...sel.options].forEach((o, i) => { o.style.backgroundColor = ''; o.style.color = on ? PF_FEST[i % PF_FEST.length] : ''; }); const i = sel.selectedIndex; let c = ''; if (i <= 0) c = sel.hasAttribute('data-req') ? '#dc2626' : (on ? '#1b1a1a' : ''); else c = on ? PF_FEST[i % PF_FEST.length] : ''; sel.style.color = c; }
 function pfColourAll() { document.querySelectorAll('select').forEach(pfColourOne); }

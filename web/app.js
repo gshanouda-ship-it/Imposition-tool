@@ -481,7 +481,7 @@ function layoutAllowed() { return MODE === 'merge' ? ['step', 'nup', 'cutstack']
 function askLayout() {
   if (st.layout || !LAYOUT_ASK_MODES.includes(MODE) || !st.files.length || document.getElementById('nextStep')) return;
   const allow = layoutAllowed(), festive = document.documentElement.classList.contains('festive');
-  const cols = ['#db2777', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#c2410c'];
+  const cols = ['#a21caf', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#0e7490'];   // no reds: red is only for required input
   const box = document.createElement('div'); box.id = 'nextStep';
   box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Next step: choose a layout type</h2><p>Artwork is added. Pick how it should be laid out, and the preview and output will be made.</p><div class="nxt-opts">' +
     LAYOUT_NAMES.filter(([v]) => !allow || allow.includes(v)).map(([v, t], i) => `<button type="button" data-v="${v}"${festive ? ` style="color:${cols[i % cols.length]}"` : ''}>${LAYOUT_ICON[v] || ''} ${t}</button>`).join('') +
