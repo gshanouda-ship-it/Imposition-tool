@@ -65,6 +65,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);height:cal
 input[type=number],input[type=text],select{min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:6px 9px;font-size:15px;width:100%}
 .chk{display:flex;gap:9px;align-items:flex-start;margin-top:9px;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--mag);flex:none}
+/* checkboxes are switches in every tool (7.18.5) */
+html body input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;position:relative!important;width:34px!important;height:19px!important;min-width:34px!important;margin:1px 0 0!important;border:0!important;border-radius:999px!important;background:light-dark(#c3c6cc,#4a4e55)!important;flex:none;cursor:pointer;transition:background .15s;vertical-align:middle;outline-offset:2px}
+html body input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s}
+html body input[type=checkbox]:checked{background:var(--mag,#2f6b65)!important}
+html body input[type=checkbox]:checked::before{transform:translateX(15px)}
+html body input[type=checkbox]:disabled{opacity:.45;cursor:default}
+
 .chk small{display:block;color:var(--mute);font-size:12px}
 .drop{border:1.5px dashed var(--mute);border-radius:10px;padding:14px;text-align:center;cursor:pointer;background:var(--soft)}
 .drop.over{border-color:var(--mag);background:color-mix(in srgb,var(--mag) 8%,var(--panel))}
@@ -1550,21 +1557,21 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <label class="chk"><input type="checkbox" id="imgKeep" checked><span>Keep proportions</span></label>
         <label class="f" style="margin-top:12px"><span>Print resolution</span><select id="imgDpi"><option value="150">150 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
         <label class="chk"><input type="checkbox" id="imgSmooth" checked><span>Smooth enlargement<small>Off keeps sharp edges, best for logos and line art.</small></span></label>
-        <label class="f" style="margin-top:12px"><span>Sharpen <b id="imgSharpV">0</b></span><input type="range" id="imgSharp" min="0" max="100" value="0"></label>
+        <label class="f" style="margin-top:12px"><span>Sharpen <b id="imgSharpV">0</b></span><input type="number" id="imgSharp" min="0" max="100" value="0"></label>
       </section>
       <section class="ig-p" data-p="colour" hidden>
         <h2>Colour</h2>
         <label class="f"><span>Style</span><select id="imgStyle"><option value="orig">Original</option><option value="grey">Greyscale</option><option value="sepia">Sepia</option><option value="duo">Duotone in a colour</option><option value="bw">Black and white</option><option value="inv">Invert</option></select></label>
         <label class="f" style="margin-top:12px"><span>Duotone colour</span><select id="imgTint"></select></label>
-        <label class="f" style="margin-top:12px"><span>Brightness <b id="imgBriV">0</b></span><input type="range" id="imgBri" min="-100" max="100" value="0"></label>
-        <label class="f" style="margin-top:12px"><span>Contrast <b id="imgConV">0</b></span><input type="range" id="imgCon" min="-100" max="100" value="0"></label>
-        <label class="f" style="margin-top:12px"><span>Saturation <b id="imgSatV">0</b></span><input type="range" id="imgSat" min="-100" max="100" value="0"></label>
-        <label class="f" style="margin-top:12px"><span>Hue shift <b id="imgHueV">0</b></span><input type="range" id="imgHue" min="0" max="359" value="0"></label>
+        <label class="f" style="margin-top:12px"><span>Brightness <b id="imgBriV">0</b></span><input type="number" id="imgBri" min="-100" max="100" value="0"></label>
+        <label class="f" style="margin-top:12px"><span>Contrast <b id="imgConV">0</b></span><input type="number" id="imgCon" min="-100" max="100" value="0"></label>
+        <label class="f" style="margin-top:12px"><span>Saturation <b id="imgSatV">0</b></span><input type="number" id="imgSat" min="-100" max="100" value="0"></label>
+        <label class="f" style="margin-top:12px"><span>Hue shift <b id="imgHueV">0</b></span><input type="number" id="imgHue" min="0" max="359" value="0"></label>
         <div class="ig-group">
           <label class="chk"><input type="checkbox" id="imgRecOn"><span>Change one colour</span></label>
           <div class="row"><button class="btn" id="imgPick" type="button" aria-pressed="false">Pick colour from picture</button></div>
           <label class="f" style="margin-top:10px"><span>Change it to</span><select id="imgRecTo"></select></label>
-          <label class="f" style="margin-top:10px"><span>Tolerance <b id="imgRecTolV">40</b></span><input type="range" id="imgRecTol" min="5" max="120" value="40"></label>
+          <label class="f" style="margin-top:10px"><span>Tolerance <b id="imgRecTolV">40</b></span><input type="number" id="imgRecTol" min="5" max="120" value="40"></label>
         </div>
       </section>
       <section class="ig-p" data-p="bg" hidden>
@@ -1572,13 +1579,13 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <label class="chk"><input type="checkbox" id="imgBgOn"><span>Remove the background</span></label>
         <label class="f" style="margin-top:12px"><span>Remove</span><select id="imgBgMode"><option value="all" selected>Every matching area</option><option value="edges">Outside edges only</option></select></label>
         <div class="row"><button class="btn" id="imgPickBg" type="button" aria-pressed="false">Pick background colour</button></div>
-        <label class="f" style="margin-top:12px"><span>Tolerance <b id="imgBgTolV">40</b></span><input type="range" id="imgBgTol" min="0" max="150" value="40"></label>
+        <label class="f" style="margin-top:12px"><span>Tolerance <b id="imgBgTolV">40</b></span><input type="number" id="imgBgTol" min="0" max="150" value="40"></label>
         <p class="ig-note">"Every matching area" also clears the gaps between letters and inside shapes. "Outside edges only" keeps any enclosed areas of the same colour.</p>
       </section>
       <section class="ig-p" data-p="export" hidden>
         <h2>Export</h2>
         <label class="f"><span>File format</span><select id="imgFmt"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="pdf">PDF (print-ready)</option></select></label>
-        <label class="f" id="imgQF" hidden style="margin-top:12px"><span>Quality <b id="imgQV">92</b></span><input type="range" id="imgQ" min="50" max="100" value="92"></label>
+        <label class="f" id="imgQF" hidden style="margin-top:12px"><span>Quality <b id="imgQV">92</b></span><input type="number" id="imgQ" min="50" max="100" value="92"></label>
         <p class="ig-note" id="imgNote"></p>
         <button class="btn pri ig-full" id="imgDl" type="button" disabled>Download finished file</button>
       </section>
@@ -1613,7 +1620,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <ul class="comp-list" id="compList" aria-label="Layers and objects"></ul>
         <div id="compLayer" class="comp-sel" hidden>
           <h3 class="comp-h">Selected layer</h3>
-          <label class="f"><span>Layer opacity <b id="compOpV">100</b>%</span><input type="range" id="compOp" min="0" max="100" value="100"></label>
+          <label class="f"><span>Layer opacity <b id="compOpV">100</b>%</span><input type="number" id="compOp" min="0" max="100" value="100"></label>
           <label class="f" style="margin-top:10px"><span>Blend mode</span><select id="compBlend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Colour dodge</option><option value="color-burn">Colour burn</option><option value="hard-light">Hard light</option><option value="soft-light">Soft light</option><option value="difference">Difference</option><option value="exclusion">Exclusion</option><option value="hue">Hue</option><option value="saturation">Saturation</option><option value="color">Colour</option><option value="luminosity">Luminosity</option></select></label>
           <div class="comp-row"><button class="btn" id="compUp" type="button">Move up</button><button class="btn" id="compDown" type="button">Move down</button><button class="btn" id="compDup" type="button">Duplicate</button><button class="btn" id="compDel" type="button">Delete</button></div>
         </div>
@@ -1654,7 +1661,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
             <label class="f"><span>Stroke</span><input type="color" id="compStroke" value="#1b1a1a"></label>
             <label class="chk"><input type="checkbox" id="compNoStroke"><span>No stroke</span></label>
             <label class="f"><span>Stroke width (pt)</span><input type="number" id="compSw" min="0" step="0.25"></label>
-            <label class="f"><span>Opacity <b id="compIOpV">100</b>%</span><input type="range" id="compIOp" min="0" max="100" value="100"></label>
+            <label class="f"><span>Opacity <b id="compIOpV">100</b>%</span><input type="number" id="compIOp" min="0" max="100" value="100"></label>
             <label class="f"><span>X (in)</span><input type="number" id="compIX" step="0.01"></label>
             <label class="f"><span>Y (in)</span><input type="number" id="compIY" step="0.01"></label>
             <label class="f"><span>Width (in)</span><input type="number" id="compIW" step="0.01" min="0.02"></label>
@@ -2070,6 +2077,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Shared tools width and movable pop-ups (7.18.4):</b> the tools panel width is kept for every module, so changing it in one applies to all of them, Image Studio included. Settings and the other pop-up windows can be moved by dragging their title.</li>
         <li><b>Layout colour (7.18.3):</b> the Layout module uses a bluer teal green (F4) in the header, the section rail, the toolbar icons and the selected buttons, in both Light and Dark.</li>
         <li><b>Close-tab question follows the theme (7.18.2):</b> closing a tab, and starting a new Document with unsaved work, now ask in the app's own dialog, which follows Match Windows, Light or Dark.</li>
@@ -2223,8 +2231,9 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
     n.addEventListener('input',pull); n.addEventListener('change',pull);
     pulls.push(pull); pull();
   }
-  try{ Object.keys(R).forEach(enh); }catch(e){}
-  setInterval(()=>pulls.forEach(p=>p()),400);
+  // 7.18.5: the slider bars under the number boxes are off; the boxes themselves are unchanged.
+  // (Call Object.keys(R).forEach(enh) to bring them back.)
+  void enh; void pulls;
 })();
 </script>
 <div id="docRoot">

@@ -251,7 +251,7 @@ function adjChoose(kind) {
 }
 function adjBody() {
   const A = CP.adj, body = compEl('compAdjBody'); if (!A) { body.innerHTML = ''; return; }
-  const P = A.P, sl = (k, label, min, max, step, v, div) => `<label class="f" style="margin-top:10px"><span>${label} <b>${div > 1 ? (v / div).toFixed(2) : v}</b></span><input type="range" data-k="${k}"${div > 1 ? ` data-div="${div}"` : ''} min="${min}" max="${max}" step="${step}" value="${div > 1 ? Math.round(v * div) : v}"></label>`;
+  const P = A.P, sl = (k, label, min, max, step, v, div) => `<label class="f" style="margin-top:10px"><span>${label} <b>${div > 1 ? (v / div).toFixed(2) : v}</b></span><input type="number" data-k="${k}"${div > 1 ? ` data-div="${div}"` : ''} min="${min}" max="${max}" step="${step}" value="${div > 1 ? Math.round(v * div) : v}"></label>`;
   body.innerHTML = {
     levels: sl('b', 'Black point', 0, 250, 1, P.b) + sl('w', 'White point', 5, 255, 1, P.w) + sl('g', 'Midtones (gamma)', 10, 300, 1, P.g, 100),
     curves: '<p class="ig-note">Drag a point up or down to change the tones at that level.</p><canvas id="adjCurve" width="200" height="200"></canvas>',
