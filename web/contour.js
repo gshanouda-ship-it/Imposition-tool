@@ -273,6 +273,7 @@ const SHAPES = [['outline', 'Follow the artwork outline'], ['rect', 'Rectangle']
 function paintLayers() {
   if (CT.selL >= CT.layers.length) CT.selL = CT.layers.length - 1;
   $('cPresetSel').value = CT.opt.preset || '';
+  if (typeof pfColourOne === 'function') pfColourOne($('cPresetSel'));   // red until a cut line type is chosen (7.18.6)
   $('cPresetClear').classList.toggle('hide', !CT.layers.length);
   $('cAdd').classList.toggle('hide', !CT.layers.length);   // adding a line needs a cut line type first
   $('cLayers').innerHTML = CT.layers.map((l, i) => `

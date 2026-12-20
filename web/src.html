@@ -1810,7 +1810,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
   </section>
   <section class="sec" id="cSecLines">
     <h2>Cut lines</h2>
-    <label class="f" style="margin-bottom:8px"><span>Cut line type</span><select id="cPresetSel" class="pick" aria-label="Cut line type"><option value="">Choose a cut line</option><option value="sticker">Sticker: cut around the artwork</option><option value="stickerPerf">Sticker + perf: outline, perforated box</option><option value="rect">Rectangle: cut on the edge</option><option value="circle">Circle: round or oval</option></select></label>
+    <label class="f" style="margin-bottom:8px"><span>Cut line type</span><select id="cPresetSel" class="pick" data-req aria-label="Cut line type"><option value="">Choose a cut line</option><option value="sticker">⬚  Sticker: cut around the artwork</option><option value="stickerPerf">⊡  Sticker + perf: outline, perforated box</option><option value="rect">▭  Rectangle: cut on the edge</option><option value="circle">◯  Circle: round or oval</option></select></label>
     <div id="cLayers"></div>
     <div class="row"><button class="btn" id="cAdd" type="button">＋ Add cut line</button><button class="btn hide" id="cPresetClear" type="button" title="Delete all cut lines and go back to Choose a cut line">− Remove cut lines</button></div>
   </section>
@@ -2078,6 +2078,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
+        <li><b>Cut line type (7.18.6):</b> the Contour cut line type is red until you choose one, like the other required boxes, and each choice has an icon.</li>
         <li><b>Shared tools width and movable pop-ups (7.18.4):</b> the tools panel width is kept for every module, so changing it in one applies to all of them, Image Studio included. Settings and the other pop-up windows can be moved by dragging their title.</li>
         <li><b>Layout colour (7.18.3):</b> the Layout module uses a bluer teal green (F4) in the header, the section rail, the toolbar icons and the selected buttons, in both Light and Dark.</li>
         <li><b>Close-tab question follows the theme (7.18.2):</b> closing a tab, and starting a new Document with unsaved work, now ask in the app's own dialog, which follows Match Windows, Light or Dark.</li>
