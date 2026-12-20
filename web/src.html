@@ -499,8 +499,8 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 /* each kind of tab has its own process colour: Layout K, Data Merge Y, Mailings M, Contour C */
 :root{--onmag:#fff;--magtxt:light-dark(#c2006f,#ff5cb8);--hd:var(--head);--hdink:#fff;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#fff}
 /* Layout module, classic look: sage and blush theme (the other looks keep their own surfaces, like Data Merge and Mailings) */
-body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#5b7f5e;--hd:#5b7f5e;--hdink:#fff}
-body[data-mode=layout]:not([data-look]) header{background:#5b7f5e;border-bottom-color:#d98880}
+body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:light-dark(#4b8a84,#8ec8c0);--hd:light-dark(#4b8a84,#8ec8c0);--hdink:light-dark(#fff,#141a14)}
+body[data-mode=layout]:not([data-look]) header{background:light-dark(#4b8a84,#8ec8c0);border-bottom-color:#d98880}
 body[data-mode=merge]{--mag:#c8ad70;--magd:#ad9056;--onmag:#1f1f1f;--magtxt:light-dark(#7a6130,#c8ad70);--hd:#c8ad70;--hdink:#1f1f1f;--hdline:#b39a5e;--hdpri:#1f1f1f;--hdprink:#c8ad70}
 body[data-mode=mail]{--mag:#94637a;--magd:#7a4d63;--onmag:#fff;--magtxt:light-dark(#94637a,#d8a3bc);--hd:#94637a;--hdink:#fff;--hdline:#7f5268;--hdpri:#fff;--hdprink:#94637a}
 body[data-mode=contour]{--mag:#4f7d8c;--magd:#3d6573;--onmag:#fff;--magtxt:light-dark(#3d6b78,#8fc4d2);--hd:#4f7d8c;--hdink:#fff;--hdline:#3f6a78;--hdpri:#fff;--hdprink:#3d6b78}
@@ -740,7 +740,7 @@ body[data-look] .stage{background:var(--soft)}
 /* PdfCraft look: white header, grey canvas, flat controls with a blue accent */
 body[data-look=pdf]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#e8e8e8;--panel:#ffffff;--ink:#1a1a1a;--mute:#5f6368;--line:#d3d3d3;--soft:#f4f4f4;--hdink:#1a1a1a;--mag:#1b63e0;--magd:#1550b8;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
 /* Layout module accents in every look: sage (same mechanism as Data Merge and Mailings) */
-body[data-mode=layout]{--mag:light-dark(#5b7f5e,#86a789);--magd:light-dark(#3f5b43,#c9dcc8);--onmag:#fff;--magtxt:light-dark(#3f5b43,#c9dcc8);--hdline:#4f6f52;--hdpri:#fff;--hdprink:#5b7f5e}
+body[data-mode=layout]{--mag:light-dark(#4b8a84,#8ec8c0);--magd:light-dark(#2f6b65,#bfe6df);--onmag:#fff;--magtxt:light-dark(#3d7a74,#8ec8c0);--hdline:#3d7a74;--hdpri:#fff;--hdprink:#4b8a84}
 body[data-look=pdf] header{background:#ffffff;border-bottom:1px solid #d3d3d3!important}
 body[data-look=pdf] header .btn,body[data-look=pdf] header select{background:#ffffff!important;border-color:#cfcfcf!important;color:#1a1a1a!important;border-radius:4px;min-height:30px;font-size:13px;font-weight:500}
 body[data-look=pdf] header .btn.pri{background:#1b63e0!important;border-color:#1b63e0!important;color:#ffffff!important}
@@ -2068,6 +2068,7 @@ body[data-rail=icons] #imgRoot .ig-rb{padding:12px 2px}
         <li><b>Check for Updates (7.15.53):</b> Help &gt; Check for Updates downloads and installs a newer version from GitHub, or tells you that you have the latest version.</li>
         <li><b>Automatic updates (7.15.52):</b> the app checks for a new version each time it opens and installs it after you restart. No manual installer is needed after this version.</li>
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
+        <li><b>Layout colour (7.18.3):</b> the Layout module uses a bluer teal green (F4) in the header, the section rail, the toolbar icons and the selected buttons, in both Light and Dark.</li>
         <li><b>Close-tab question follows the theme (7.18.2):</b> closing a tab, and starting a new Document with unsaved work, now ask in the app's own dialog, which follows Match Windows, Light or Dark.</li>
         <li><b>Pop-ups follow the theme (7.18.1):</b> the next-step layout pop-up and the Labels or Envelopes pop-up use the Light or Dark colours, and their coloured choices stay readable in dark.</li>
         <li><b>Image Studio follows the theme (7.17.10):</b> its canvas, layers, panels and section rail use the Light or Dark setting, and the rail honours Icon + label, Icon only and No icon. Pop-up text is readable in dark.</li>
