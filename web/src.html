@@ -1173,8 +1173,11 @@ body .mrail .mrb[aria-pressed=true],body .mrail .mrb.live{background:transparent
 body .mrail .mrb[aria-pressed=true] .mi,body .mrail .mrb.live .mi{color:#ffffff!important}
 body[data-look=pdf] .mrail .mrb[aria-pressed=true] .mi,body[data-look=pdf] .mrail .mrb.live .mi{color:var(--magtxt)!important}
 body .mrail .mrb:focus-visible{outline:2px solid #141a24;outline-offset:-2px}
-/* 7.19.10: at the end of the list only Export lights up (the cue). The pressed and live tiles go back to dark. */
-body .mrail .mrb.cue,body .mrail .mrb.cue .mi{color:var(--onmag)!important}
+/* 7.19.10-11: at the end of the list only Export is highlighted: its icon turns white, like a selected tile. The pressed and live tiles go back to dark. */
+body .mrail .mrb.cue{background:transparent!important;box-shadow:none!important;color:#141a24!important;font-weight:800}
+body .mrail .mrb.cue .mi{color:#ffffff!important}
+body[data-look=pdf] .mrail .mrb.cue{background:var(--mag)!important;color:var(--onmag)!important}
+body[data-look=pdf] .mrail .mrb.cue .mi{color:var(--onmag)!important}
 body .mrail.atend .mrb:not(.cue)[aria-pressed=true],body .mrail.atend .mrb:not(.cue).live{background:transparent!important;font-weight:600}
 body .mrail.atend .mrb:not(.cue)[aria-pressed=true] .mi,body .mrail.atend .mrb:not(.cue).live .mi{color:#141a24!important}
 html[data-ready=no] header{border-bottom-color:#d98880!important}
@@ -2122,6 +2125,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Section rail at the end (7.19.11):</b> the Export tile is highlighted only when the list is scrolled to the bottom, and its icon turns white there, in every module. Before the end, the section you are in is highlighted.</li>
         <li><b>Section rail at the end (7.19.10):</b> when you reach the end of the list, only Export is highlighted, not the other tiles, in all modules.</li>
         <li><b>Layout drop-downs (7.19.9):</b> in Festive colours, the chosen value and the chosen option in Layout drop-downs use the Layout slate instead of the green and teal palette.</li>
         <li><b>Layout menus (7.19.8):</b> the Layout module’s menus, panels and lines use slate neutrals that match its colour, instead of the old green-grey.</li>

@@ -3823,7 +3823,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   const ticket = document.querySelector('aside.ticket');
   const exp = () => [...document.querySelectorAll('main>.mrail .mrb')].find(b => b.textContent.trim() === 'Export');
   if (!ticket) return;
-  const paint = () => { const b = exp(), rail = document.querySelector('main>.mrail'); if (!b) return; const end = ticket.scrollTop + ticket.clientHeight >= ticket.scrollHeight - 8; b.classList.toggle('cue', end); if (rail) rail.classList.toggle('atend', end); };
+  const paint = () => { const b = exp(), rail = document.querySelector('main>.mrail'); if (!b) return; const can = ticket.scrollHeight > ticket.clientHeight + 8; const end = can && ticket.scrollTop + ticket.clientHeight >= ticket.scrollHeight - 8;  /* 7.19.11: only when the list scrolls and is at the bottom */ b.classList.toggle('cue', end); if (rail) rail.classList.toggle('atend', end); };
   ticket.addEventListener('scroll', paint, { passive: true });
   window.addEventListener('resize', paint);
   new MutationObserver(paint).observe(ticket, { childList: true, subtree: true });
