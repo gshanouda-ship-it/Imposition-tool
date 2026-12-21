@@ -14,7 +14,9 @@ function pfApplyAnim(p) { document.documentElement.classList.toggle('noanim', !p
 // Colour style: Festive colours each drop-down option (and the tool icons, in the CSS); Standard leaves them plain
 const PF_FEST = ['#a21caf', '#15803d', '#b45309', '#1d4ed8', '#7c3aed', '#0f766e', '#0e7490'];   // no reds: red is only for required input
 // Closed box: a must-choose box (data-req) is red until a choice is made; other boxes are black until a choice is made; a made choice takes its festive colour
-function pfColourOne(sel) { const on = document.documentElement.classList.contains('festive'); [...sel.options].forEach((o, i) => { o.style.backgroundColor = ''; o.style.color = on ? PF_FEST[i % PF_FEST.length] : ''; }); const i = sel.selectedIndex; let c = ''; if (i <= 0) c = sel.hasAttribute('data-req') ? '#dc2626' : (on ? 'var(--ink)' : ''); else c = on ? PF_FEST[i % PF_FEST.length] : ''; sel.style.color = c; }
+function pfColourOne(sel) { const on = document.documentElement.classList.contains('festive'); const lay = on && MODE === 'layout';   // 7.19.9: Layout uses its own slate for chosen values and the chosen option
+  [...sel.options].forEach((o, i) => { o.style.backgroundColor = ''; o.style.color = lay ? (i === sel.selectedIndex ? 'var(--magtxt)' : '') : (on ? PF_FEST[i % PF_FEST.length] : ''); });
+  const i = sel.selectedIndex; let c = ''; if (i <= 0) c = sel.hasAttribute('data-req') ? '#dc2626' : (on ? 'var(--ink)' : ''); else c = lay ? 'var(--magtxt)' : (on ? PF_FEST[i % PF_FEST.length] : ''); sel.style.color = c; }
 function pfColourAll() { document.querySelectorAll('select').forEach(pfColourOne); }
 function pfApplyColour(p) { document.documentElement.classList.toggle('festive', p.colour !== 'standard'); pfColourAll(); }
 document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('select'); if (s) pfColourOne(s); }, true);
