@@ -505,8 +505,8 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 
 /* each kind of tab has its own process colour: Layout K, Data Merge Y, Mailings M, Contour C */
 :root{--onmag:#fff;--magtxt:light-dark(#c2006f,#ff5cb8);--hd:var(--head);--hdink:#fff;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#fff}
-/* Layout module, classic look: sage and blush theme (the other looks keep their own surfaces, like Data Merge and Mailings) */
-body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#5f6f8f;--hd:#5f6f8f;--hdink:#fff}
+/* Layout module, classic look: slate theme (7.19.8: neutrals match the slate colour) (the other looks keep their own surfaces, like Data Merge and Mailings) */
+body[data-mode=layout]:not([data-look]){--bg:light-dark(#f5f6f9,#131823);--panel:light-dark(#ffffff,#1c2331);--ink:light-dark(#2b3446,#e6eaf2);--mute:light-dark(#6b7385,#a3acbd);--line:light-dark(#e0e4ec,#333b4c);--soft:light-dark(#eef1f6,#252d3d);--head:#5f6f8f;--hd:#5f6f8f;--hdink:#fff}
 body[data-mode=layout]:not([data-look]) header{background:#5f6f8f;border-bottom-color:#d98880}
 body[data-mode=merge]{--mag:#c8ad70;--magd:#ad9056;--onmag:#1f1f1f;--magtxt:light-dark(#7a6130,#c8ad70);--hd:#c8ad70;--hdink:#1f1f1f;--hdline:#b39a5e;--hdpri:#1f1f1f;--hdprink:#c8ad70}
 body[data-mode=mail]{--mag:#94637a;--magd:#7a4d63;--onmag:#fff;--magtxt:light-dark(#94637a,#d8a3bc);--hd:#94637a;--hdink:#fff;--hdline:#7f5268;--hdpri:#fff;--hdprink:#94637a}
@@ -1167,12 +1167,12 @@ option{background-color:var(--menubg);color:var(--menuink)}
 </style>
 <style id="railActive">
 /* Section rail: buttons are dark by default. The current section's icon turns white; the label stays dark. Same in every module. */
-body .mrail .mrb{color:#141a14!important;opacity:1}
+body .mrail .mrb{color:#141a24!important;opacity:1}
 body .mrail .mrb:hover{background:rgba(0,0,0,.10)!important}
 body .mrail .mrb[aria-pressed=true],body .mrail .mrb.live{background:transparent!important;box-shadow:none!important;font-weight:800}
 body .mrail .mrb[aria-pressed=true] .mi,body .mrail .mrb.live .mi{color:#ffffff!important}
 body[data-look=pdf] .mrail .mrb[aria-pressed=true] .mi,body[data-look=pdf] .mrail .mrb.live .mi{color:var(--magtxt)!important}
-body .mrail .mrb:focus-visible{outline:2px solid #141a14;outline-offset:-2px}
+body .mrail .mrb:focus-visible{outline:2px solid #141a24;outline-offset:-2px}
 html[data-ready=no] header{border-bottom-color:#d98880!important}
 html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 </style>
@@ -2118,6 +2118,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Layout menus (7.19.8):</b> the Layout module’s menus, panels and lines use slate neutrals that match its colour, instead of the old green-grey.</li>
         <li><b>Readiness strip (7.19.6):</b> the strip under the header is red while a required field is empty or no artwork is in the canvas, and turns green once the job is ready to export, in all modules.</li>
         <li><b>Section rail highlight (7.19.5):</b> Rail buttons are dark by default. The section you are in shows a white icon, with no highlighted box, in all modules.</li>
         <li><b>Layout colour and rail icons (7.19.3):</b> Layout is blue-grey slate (#5f6f8f), and the highlighted section rail icons are white in dark mode.</li>
