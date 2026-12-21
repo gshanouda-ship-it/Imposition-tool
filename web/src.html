@@ -506,8 +506,8 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 /* each kind of tab has its own process colour: Layout K, Data Merge Y, Mailings M, Contour C */
 :root{--onmag:#fff;--magtxt:light-dark(#c2006f,#ff5cb8);--hd:var(--head);--hdink:#fff;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#fff}
 /* Layout module, classic look: sage and blush theme (the other looks keep their own surfaces, like Data Merge and Mailings) */
-body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#46507a;--hd:#46507a;--hdink:light-dark(#fff,#141a14)}
-body[data-mode=layout]:not([data-look]) header{background:#46507a;border-bottom-color:#d98880}
+body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#5f6f8f;--hd:#5f6f8f;--hdink:#fff}
+body[data-mode=layout]:not([data-look]) header{background:#5f6f8f;border-bottom-color:#d98880}
 body[data-mode=merge]{--mag:#c8ad70;--magd:#ad9056;--onmag:#1f1f1f;--magtxt:light-dark(#7a6130,#c8ad70);--hd:#c8ad70;--hdink:#1f1f1f;--hdline:#b39a5e;--hdpri:#1f1f1f;--hdprink:#c8ad70}
 body[data-mode=mail]{--mag:#94637a;--magd:#7a4d63;--onmag:#fff;--magtxt:light-dark(#94637a,#d8a3bc);--hd:#94637a;--hdink:#fff;--hdline:#7f5268;--hdpri:#fff;--hdprink:#94637a}
 body[data-mode=contour]{--mag:#4f7d8c;--magd:#3d6573;--onmag:#fff;--magtxt:light-dark(#3d6b78,#8fc4d2);--hd:#4f7d8c;--hdink:#fff;--hdline:#3f6a78;--hdpri:#fff;--hdprink:#3d6b78}
@@ -749,7 +749,7 @@ body[data-look] .stage{background:var(--soft)}
 /* PdfCraft look: white header, grey canvas, flat controls with a blue accent */
 body[data-look=pdf]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#e8e8e8;--panel:#ffffff;--ink:#1a1a1a;--mute:#5f6368;--line:#d3d3d3;--soft:#f4f4f4;--hdink:#1a1a1a;--mag:#1b63e0;--magd:#1550b8;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
 /* Layout module accents in every look: sage (same mechanism as Data Merge and Mailings) */
-body[data-mode=layout]{--mag:#46507a;--magd:#363e62;--onmag:#fff;--magtxt:light-dark(#46507a,#b4bcec);--hdline:#363e62;--hdpri:#fff;--hdprink:#46507a}
+body[data-mode=layout]{--mag:#5f6f8f;--magd:#4a5873;--onmag:#fff;--magtxt:light-dark(#5f6f8f,#c5cdf0);--hdline:#4a5873;--hdpri:#fff;--hdprink:#5f6f8f}
 body[data-look=pdf] header{background:#ffffff;border-bottom:1px solid #d3d3d3!important}
 body[data-look=pdf] header .btn,body[data-look=pdf] header select{background:#ffffff!important;border-color:#cfcfcf!important;color:#1a1a1a!important;border-radius:4px;min-height:30px;font-size:13px;font-weight:500}
 body[data-look=pdf] header .btn.pri{background:#1b63e0!important;border-color:#1b63e0!important;color:#ffffff!important}
@@ -2106,6 +2106,7 @@ option{background-color:var(--menubg);color:var(--menuink)}
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
+        <li><b>Layout colour and rail icons (7.19.3):</b> Layout is blue-grey slate (#5f6f8f), and the highlighted section rail icons are white in dark mode.</li>
         <li><b>Module colours (7.19.2):</b> Layout is now slate indigo (#46507a) and Image Studio is lavender grey (#7b6fa3), in both themes, with no bright green or teal left in those modules.</li>
         <li><b>Print defaults (7.19.1):</b> choosing Double-sided turns on trim marks on both sides, and choosing a folding turns on fold marks and FOLD numbers. These are the defaults each time you open the app, even if an earlier job had them off.</li>
         <li><b>Selected buttons (7.18.10):</b> the selected button in Rotate, Mailings, Box Maker, Image Studio and the other segmented controls uses the module colour, the same as Single-sided, and is readable in both themes.</li>
