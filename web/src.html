@@ -1173,6 +1173,8 @@ body .mrail .mrb[aria-pressed=true],body .mrail .mrb.live{background:transparent
 body .mrail .mrb[aria-pressed=true] .mi,body .mrail .mrb.live .mi{color:#ffffff!important}
 body[data-look=pdf] .mrail .mrb[aria-pressed=true] .mi,body[data-look=pdf] .mrail .mrb.live .mi{color:var(--magtxt)!important}
 body .mrail .mrb:focus-visible{outline:2px solid #141a14;outline-offset:-2px}
+html[data-ready=no] header{border-bottom-color:#d98880!important}
+html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 </style>
 </head>
 <body>
@@ -2115,6 +2117,7 @@ body .mrail .mrb:focus-visible{outline:2px solid #141a14;outline-offset:-2px}
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
+        <li><b>Readiness strip (7.19.6):</b> the strip under the header is red while a required field is empty or no artwork is in the canvas, and turns green once the job is ready to export, in all modules.</li>
         <li><b>Section rail highlight (7.19.5):</b> Rail buttons are dark by default. The section you are in shows a white icon, with no highlighted box, in all modules.</li>
         <li><b>Layout colour and rail icons (7.19.3):</b> Layout is blue-grey slate (#5f6f8f), and the highlighted section rail icons are white in dark mode.</li>
         <li><b>Module colours (7.19.2):</b> Layout is now slate indigo (#46507a) and Image Studio is lavender grey (#7b6fa3), in both themes, with no bright green or teal left in those modules.</li>

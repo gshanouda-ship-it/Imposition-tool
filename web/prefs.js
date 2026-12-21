@@ -419,3 +419,18 @@ addEventListener('message', e => { if (e.data && CMD_IDS.includes(e.data.p3iCmd)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// 7.19.6: the header's bottom strip shows whether the job is ready to export. Red while a required field is empty
+// or no artwork is in the canvas; green once everything is filled and the artwork is loaded. Same in every module.
+function p3iReadyPaint() {
+  const vis = e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed';
+  let missing = [...document.querySelectorAll('[data-req]')].some(e => vis(e) && (e.tagName === 'SELECT' ? !e.value : e.classList.contains('req-empty')));
+  if (!missing) missing = [...document.querySelectorAll('.req-empty')].some(vis);
+  let loaded = true;
+  if (MODE === 'image') loaded = !!(IG && IG.src);
+  else if (MODE === 'contour') loaded = !!(CT && CT.raster);
+  else if (MODE === 'layout' || MODE === 'merge' || MODE === 'mail') { const so = document.getElementById('saveOut'); loaded = !!so && !so.disabled; }
+  const ready = !missing && loaded;
+  if (document.documentElement.dataset.ready !== (ready ? 'yes' : 'no')) document.documentElement.dataset.ready = ready ? 'yes' : 'no';
+}
+setInterval(p3iReadyPaint, 400);
