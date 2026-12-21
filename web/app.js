@@ -185,7 +185,13 @@ function segs() {
   $('numOpts').classList.toggle('hide', !val('numOn')); $('ncrNamesF').classList.toggle('hide', !val('ncrNamesOn'));
 }
 $('layoutSeg').addEventListener('change', e => { st.layout = e.target.value; if (e.target.value === 'nup') $('arrange').value = 'nupOrder'; segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
-$('sidesSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sides = b.dataset.v; segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
+$('sidesSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sides = b.dataset.v; printDefaults('sides'); segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
+// print defaults (7.19.3): double-sided turns on trim marks on both sides; a fold turns on fold marks and FOLD numbers
+// they are set when the choice is made and when the app opens, so a saved 'off' from an older job does not hide them
+function printDefaults(why) {
+  if ((why === 'sides' || why === 'start') && st.sides === 'double') { setVal('trimMarks', true); setVal('trimBack', true); }
+  if ((why === 'fold' || why === 'start') && val('fold') && val('fold') !== 'none') setVal('foldMarks', true);
+}
 
 document.querySelector('.ticket').addEventListener('input', e => { if (e.target.id !== 'pw' && e.target.id !== 'ph' && e.target.id !== 'layoutSeg') { segs(); schedule(); remember(); } });
 document.querySelector('.ticket').addEventListener('change', () => { segs(); schedule(); remember(); });
@@ -1554,6 +1560,7 @@ function foldOrderKids() { const spec = FOLDS[val('fold')]; return !spec || spec
 // always left / right, in reading order (panel 1 is the left-most, or the first one read): the same names for every fold
 function panelName(i, n) { return i === 0 ? 'Left panel' : i === n - 1 ? 'Right panel' : `Middle panel (panel ${i + 1})`; }
 ['fold', 'foldAxis'].forEach(id => $(id).addEventListener('change', () => renderOrder()));
+$('fold').addEventListener('change', () => { printDefaults('fold'); segs(); schedule(); });
 function renderOrder() {
   const box = $('fOrderRows'), wrap = $('fOrder'), kids = foldOrderKids(), spec = FOLDS[val('fold')];
   FV.orders = FV.orders || {};
@@ -3629,6 +3636,7 @@ if (last) { last.sizeMode = 'orig'; }
 if (last) { for (const k of FIELDS) if (last[k] !== undefined && !['range', 'imgSize', 'edgeFit'].includes(k)) setVal(k, last[k]); st.layout = last.layout || st.layout; st.sides = last.sides || st.sides; }
 // Fit on page always starts unticked for a new job (it is turned on by hand when wanted)
 setVal('edgeFit', false);
+printDefaults('start');
 // the size label is "Finish size" unless chosen otherwise (older versions saved "Card size" as the default)
 if (!store.get('p3i.fs1')) { if (!val('sizeName') || val('sizeName') === 'Card size') setVal('sizeName', 'Finish size'); store.set('p3i.fs1', 1); }
 st.layout = ['all', 'layout', 'merge'].includes(MODE) ? '' : 'step'; st.sides = 'single'; setVal('binding', 'none'); if ($('layoutSeg')) $('layoutSeg').value = st.layout;
