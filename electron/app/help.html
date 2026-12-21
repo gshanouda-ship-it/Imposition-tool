@@ -128,7 +128,7 @@ const TOPICS = [
         'NCR forms, event tickets, table tents and place cards have their own sections (see Products).'],
       tips: ['Any paper size works, and the tool picks the best orientation automatically.', 'Every new job starts with trim marks at every cut, the info bar, cutter numbers, registration targets in the side margins and the safe area check all on. Fit on page is off, because it removes the marks and the info bar.'] },
     { id: 'sides', ico: '⇄', title: 'Single- and double-sided', lead: 'Double-sided prints a front and a back. Front and back pairs can be different artwork, or the same artwork on both sides.',
-      steps: ['Under Layout, choose Single-sided or Double-sided.', 'In the Artwork section, choose Different (page 1 is the front, page 2 the back), Same (each page prints on both faces) or One face only (the other face stays blank).', 'Use Swap front / back if the pairs are the wrong way round.'] },
+      steps: ['Under Layout, choose Single-sided or Double-sided.', 'In the Artwork section, choose Different (page 1 is the front, page 2 the back), Same (each page prints on both faces) or One face only (the other face stays blank).', 'Use Swap front / back if the pairs are the wrong way round.', 'Double-sided turns on trim marks on both sides by default. Choosing a folding turns on fold marks and FOLD numbers by default. You can change either in Marks & finishing.'] },
     { id: 'fit', ico: '⇔', title: 'Fit edge to edge', lead: 'Pieces can touch each other and the sheet edges with no margins or gaps. For example, two 8.5 × 11 pieces fit on an 11 × 17 sheet.',
       steps: ['Turn on Fit edge to edge in the Spacing section.', 'Check the preview. The cut positions are listed in Job details.'],
       tips: ['Use this only when the cutter can cut exactly through the gap. Otherwise keep the normal spacing.', 'It starts unticked each time the tool opens, so turn it on for each job that needs it.'] },
@@ -156,9 +156,8 @@ const TOPICS = [
       tips: ['A PNG with a transparent background keeps it blank in the saved PDF.'] },
     { id: 'bleed', ico: '▣', title: 'Bleed', lead: 'The tool checks for 0.125 inch of bleed. When the artwork has less bleed, it can top it up or mirror the edges so the colour runs off the cut.',
       steps: ['Set the bleed in Spacing (0.125 inch is the default).', 'If the artwork has no bleed, choose top up or mirror in the Artwork section.'] },
-    { id: 'orient', ico: '⟳', title: 'Orientation, size and swapping', lead: 'You can turn artwork, resize it, and swap the front and back of a pair.',
+    { id: 'orient', ico: '⟳', title: 'Artwork size and swapping', lead: 'You can resize artwork and swap the front and back of a pair.',
       steps: [
-        'Choose Artwork orientation (0°, 90°, 180° or 270°) to turn the artwork.',
         'Choose Artwork size: Original size, a percentage, or an exact size in inches or millimetres.',
         'Use Swap front / back to change which page is the front of each pair.'] },
     { id: 'edit', ico: '✎', title: 'Edit document', lead: 'Change the original PDF or picture itself: take one artwork out of a sheet of repeated pieces, split booklet spreads into pages, reorder and rotate pages, or add and remove pages.',
@@ -168,6 +167,8 @@ const TOPICS = [
         'Drag pages into a new order, or use the page tools to rotate, duplicate, remove or insert pages. You can add pages from other PDFs or pictures.',
         'Click Apply. The edited file is used in the job.'],
       tips: ['Undo steps back through your changes. Restore original brings back the file as you first loaded it.', 'Marks can be added to the edited PDF, such as page numbers or a header.'] },
+    { id: 'ready', ico: '✔', title: 'Ready to export', lead: 'The coloured line under the header shows whether the job is ready to export.',
+      steps: [], tips: ['Red: a required field is empty, or no artwork is in the canvas yet. Fill in the red boxes first.', 'Green: every required field is filled and the artwork is loaded, so the job is ready to export.'] },
     { id: 'prep', ico: '▥', title: 'Document prep', lead: 'Make a new document from the pages of a file: folded cards, side-by-side spreads or single pages.',
       steps: [
         'Click Document prep in the toolbar.',
@@ -371,7 +372,7 @@ const TOPICS = [
         ['Module sidebar', 'The modules are listed down the left, and the tools are tabs across the top of the panel.'],
         ['Guided steps', 'One group of tools is shown at a time, with Back and Next buttons.']] },
     { id: 'prefs-look', ico: '◐', title: 'Preferences: Appearance', lead: 'The Appearance section chooses the colour style of the tool.',
-      steps: [], tips: [],
+      steps: [], tips: ['In Festive colours, the Layout module uses its own slate colour for chosen drop-down values and menus.'],
       table: [
         ['Classic', 'The current look. This is the default.'],
         ['Soft light', 'Light, rounded and airy.'],
@@ -385,7 +386,7 @@ const TOPICS = [
         ['C · Icon tiles', 'Square tiles with the icon above the name.'],
         ['D · Sidebar list', 'Modules listed down the side. Uses the Module sidebar layout.']] },
     { id: 'prefs-rail', ico: '▮', title: 'Preferences: Section rail', lead: 'The section rail is the column of sections beside the preview (All, Artwork, Layout, Paper, Spacing, Marks & finishing, Export). This section chooses how each section is labelled.',
-      steps: [], tips: ['No icon removes the icons from the rail, and the rail shows only the names. The options then move to the right edge of the window.'],
+      steps: [], tips: ['No icon removes the icons from the rail, and the rail shows only the names. The options then move to the right edge of the window.', 'The section you are in shows a white icon; the other sections are dark. At the bottom of a scrolling list, only Export shows the white icon.'],
       table: [
         ['Icon + label', 'Each section has its icon and its name. This is the default.'],
         ['Icon only', 'Icons alone, with the names shown when you hover over them.'],

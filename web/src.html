@@ -1288,7 +1288,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
       <label class="f"><span>Pages to use</span><input type="text" id="range" placeholder="All, or e.g. 1-4,7"></label>
       <label class="f" id="imgSizeF"><span>Image size (in)</span><input type="text" id="imgSize" placeholder="Auto, or 3.5x2"></label>
     </div>
-    <div class="f" style="margin-top:10px"><span>Artwork orientation</span>
+    <div class="f" style="display:none" aria-hidden="true"><span>Artwork orientation</span>   <!-- 7.19.12: removed from the screen; page turning is set elsewhere -->
       <div class="seg rotseg" id="rotSeg" role="group" aria-label="Rotate the artwork">
         <button data-r="0" title="As supplied"><i class="rg r0"></i>0°</button><button data-r="90" title="Turn 90° clockwise"><i class="rg r90"></i>90°</button><button data-r="180" title="Turn upside down"><i class="rg r180"></i>180°</button><button data-r="270" title="Turn 90° counter-clockwise"><i class="rg r270"></i>270°</button>
       </div>
@@ -2125,13 +2125,13 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Artwork orientation removed (7.19.12):</b> the Artwork orientation (0°, 90°, 180°, 270°) control is no longer shown in Layout, Data Merge, Mailings or Contour. Turn the pages in Page setup instead.</li>
         <li><b>Section rail at the end (7.19.11):</b> the Export tile is highlighted only when the list is scrolled to the bottom, and its icon turns white there, in every module. Before the end, the section you are in is highlighted.</li>
-        <li><b>Section rail at the end (7.19.10):</b> when you reach the end of the list, only Export is highlighted, not the other tiles, in all modules.</li>
         <li><b>Layout drop-downs (7.19.9):</b> in Festive colours, the chosen value and the chosen option in Layout drop-downs use the Layout slate instead of the green and teal palette.</li>
         <li><b>Layout menus (7.19.8):</b> the Layout module’s menus, panels and lines use slate neutrals that match its colour, instead of the old green-grey.</li>
         <li><b>Readiness strip (7.19.6):</b> the strip under the header is red while a required field is empty or no artwork is in the canvas, and turns green once the job is ready to export, in all modules.</li>
         <li><b>Section rail highlight (7.19.5):</b> Rail buttons are dark by default. The section you are in shows a white icon, with no highlighted box, in all modules.</li>
-        <li><b>Layout colour and rail icons (7.19.3):</b> Layout is blue-grey slate (#5f6f8f), and the highlighted section rail icons are white in dark mode.</li>
+        <li><b>Layout colour (7.19.3):</b> Layout is blue-grey slate (#5f6f8f) in both themes, and the section you are in shows a white icon on the rail.</li>
         <li><b>Module colours (7.19.2):</b> Layout is now slate indigo (#46507a) and Image Studio is lavender grey (#7b6fa3), in both themes, with no bright green or teal left in those modules.</li>
         <li><b>Print defaults (7.19.1):</b> choosing Double-sided turns on trim marks on both sides, and choosing a folding turns on fold marks and FOLD numbers. These are the defaults each time you open the app, even if an earlier job had them off.</li>
         <li><b>Selected buttons (7.18.10):</b> the selected button in Rotate, Mailings, Box Maker, Image Studio and the other segmented controls uses the module colour, the same as Single-sided, and is readable in both themes.</li>
