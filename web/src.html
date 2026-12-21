@@ -1165,6 +1165,18 @@ option{background-color:var(--menubg);color:var(--menuink)}
 /* 7.19.1: the toolbar buttons above the canvas: a pressed button fills with the module colour, like Single-sided, in every module */
 .zi[aria-pressed=true],.zi.on,.tog[aria-pressed=true],.mk[aria-pressed=true],.iseg button[aria-pressed=true],.sseg button[aria-pressed=true]{background:var(--mag)!important;color:var(--onmag)!important;border-color:var(--mag)!important}
 </style>
+<style id="railActive">
+/* Section rail: no highlight box. The current section's icon and label change colour instead, in every module. */
+:root{--railon:var(--hdink)}
+body[data-mode=layout],body[data-mode=mail],body[data-mode=contour],body[data-mode=image]{--railon:#ffd166}
+body[data-mode=merge]{--railon:#3a2706}
+body[data-look=pdf]{--railon:var(--magtxt)}
+body .mrail .mrb{opacity:.7}
+body .mrail .mrb:hover{opacity:1}
+body .mrail .mrb[aria-pressed=true],body .mrail .mrb.live{background:transparent!important;box-shadow:none!important;color:var(--railon)!important;opacity:1;font-weight:800}
+body .mrail .mrb[aria-pressed=true] .mi,body .mrail .mrb.live .mi{color:var(--railon)!important}
+body .mrail .mrb:focus-visible{outline:2px solid var(--railon);outline-offset:-2px}
+</style>
 </head>
 <body>
 <header>
@@ -2106,6 +2118,7 @@ option{background-color:var(--menubg);color:var(--menuink)}
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
+        <li><b>Section rail highlight (7.19.4):</b> The section you are in is shown by its icon and label changing colour, not a highlighted box, in all modules.</li>
         <li><b>Layout colour and rail icons (7.19.3):</b> Layout is blue-grey slate (#5f6f8f), and the highlighted section rail icons are white in dark mode.</li>
         <li><b>Module colours (7.19.2):</b> Layout is now slate indigo (#46507a) and Image Studio is lavender grey (#7b6fa3), in both themes, with no bright green or teal left in those modules.</li>
         <li><b>Print defaults (7.19.1):</b> choosing Double-sided turns on trim marks on both sides, and choosing a folding turns on fold marks and FOLD numbers. These are the defaults each time you open the app, even if an earlier job had them off.</li>
