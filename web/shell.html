@@ -173,6 +173,12 @@ body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
 .cmdlist button:hover,.cmdlist button.on{background:#e3edfb}
 .cmdlist kbd{font:inherit;font-size:11px;color:#666}
 .cmdlist .none{padding:8px 10px;color:#666;font-size:12px}
+.modsort{margin-top:12px}
+.modorder{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;max-width:420px}
+.modorder li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.modorder .mo-n{flex:1}
+.modorder button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;width:30px;height:26px;cursor:pointer;font:inherit}
+.modorder button:disabled{opacity:.35;cursor:default}
 </style></head><body>
 <div id="bar"><button class="brand" id="homeB" type="button" title="Home: choose what to open in a new tab" aria-label="Imposition Tool home"><svg class="lgmark" viewBox="-16 -16 164 172" role="img" aria-label="Imposition Tool logo"><path d="M-12 -2H-4M-2 -12V-4M-12 128H-4M-2 138V130" stroke="currentColor" stroke-width="4" fill="none"/><path d="M0 0H70V126H0Z" fill="currentColor"/><rect x="8" y="8" width="54" height="52" rx="3" fill="#00aeef"/><rect x="8" y="66" width="54" height="52" rx="3" fill="#ffd400"/><path d="M70 0L132 14V140L70 126Z" fill="currentColor" opacity=".75"/><path d="M77 9L125 20V70L77 59Z" fill="#ec008c"/><path d="M77 67L125 78V128L77 117Z" fill="#6b6b6b"/><ellipse cx="101" cy="93" rx="17" ry="18" fill="none" stroke="#ec008c" stroke-width="4" stroke-dasharray="7 4"/><path d="M70 -12V138" stroke="#00aeef" stroke-width="3.5" stroke-dasharray="7 4" fill="none"/></svg>Imposition Tool</button><nav id="tabs" role="tablist" aria-label="Open jobs"></nav><button id="add" title="New tab" aria-label="New tab">＋</button></div>
 <div id="frames">
@@ -204,14 +210,33 @@ function modsOffRead() {
   try { const old = JSON.parse(localStorage.getItem(MODK) || 'null'); if (Array.isArray(old)) return ['layout', 'merge', 'mail', 'contour', 'image', 'docs'].filter(k => !old.includes(k)); } catch (e) {}
   return [];
 }
+// 7.19.7: order and sort of the modules on the home screen and in the New tab menu (set in Settings > Modules)
+const SORTK = 'p3i.modSort', ORDK = 'p3i.modOrder';
+function modSortRead() { try { const v = localStorage.getItem(SORTK); if (v === 'az' || v === 'za') return v; } catch (e) {} return 'custom'; }
+function modOrderRead() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(ORDK) || 'null'); } catch (e) {}
+  if (!Array.isArray(v)) v = [];
+  const known = v.filter((k, i) => ORDER.includes(k) && v.indexOf(k) === i);
+  return [...known, ...ORDER.filter(k => !known.includes(k))];
+}
+function modOrderSorted(list, sort) {
+  if (sort === 'az') return [...list].sort((a, b) => KINDS[a].name.localeCompare(KINDS[b].name));
+  if (sort === 'za') return [...list].sort((a, b) => KINDS[b].name.localeCompare(KINDS[a].name));
+  return list;
+}
+function modDisplayOrder() { return modOrderSorted(modOrderRead(), modSortRead()); }
 function modsOn() {
   const off = modsOffRead();
-  const on = ORDER.filter(k => !off.includes(k));
-  return on.length ? on : [...ORDER];
+  const on = modDisplayOrder().filter(k => !off.includes(k));
+  return on.length ? on : modDisplayOrder();
 }
 // shows only the enabled modules on the home screen
 window.p3iHasUnsaved = () => dirtyTabs.size > 0;
-function applyHome() { const on = modsOn(); document.querySelectorAll('.card[data-k]').forEach(c => { c.hidden = !on.includes(c.dataset.k); }); }
+function applyHome() {
+  const on = modsOn(), grid = document.querySelector('#home .cards');
+  if (grid) modDisplayOrder().forEach(k => { const c = grid.querySelector(`.card[data-k="${k}"]`); if (c) grid.appendChild(c); });
+  document.querySelectorAll('.card[data-k]').forEach(c => { c.hidden = !on.includes(c.dataset.k); });
+}
 window.p3iApplyMods = applyHome;
 // Image Studio has one fixed brown theme
 const IMG_BROWN = '#7b6fa3';
@@ -430,7 +455,7 @@ paint();
 <div class="pfopt2"><label class="pfnum">Print on <select id="pcPrint"><option value="front">Front side only</option><option value="both">Both sides</option></select></label><small>Print the numbers on the front only, or on both sides of the sheet.</small></div>
 <p class="pfhint">Numbers that would fall off the sheet are left out and noted in the sheet's notes.</p></section>
 <section><h3>Modules</h3>
-<p class="pfhint">Choose the modules you use. Only the chosen modules show on the home screen and in the New tab menu. At least one module stays on.</p>
+<p class="pfhint">Choose the modules you use. Only the chosen modules show on the home screen and in the New tab menu. At least one module stays on. Sort them below.</p>
 <div class="modgrid" id="modOpts">
 <label class="pfchk"><input type="checkbox" data-mod="layout"> Layout</label>
 <label class="pfchk"><input type="checkbox" data-mod="merge"> Data Merge</label>
@@ -440,7 +465,10 @@ paint();
 <label class="pfchk"><input type="checkbox" data-mod="docs"> Document / PDF</label>
 <label class="pfchk"><input type="checkbox" data-mod="box"> Box Maker</label>
 </div>
-<p class="modnote" id="modNote" role="status"></p></section>
+<p class="modnote" id="modNote" role="status"></p>
+<div class="modsort"><label class="pfnum">Sort modules <select id="modSortSel"><option value="custom">Custom order (use the arrows)</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select></label>
+<small>The order you set here is used on the home screen and in the New tab menu.</small>
+<ul class="modorder" id="modOrderList" aria-label="Module order"></ul></div></section>
 <section><h3>Direct Print</h3>
 <p class="pfhint">Send the finished imposed sheet straight to a printer's hot folder. Each printer has its own folder and its own button in the Export section; turning a button on needs its folder.</p>
 <p><b>Xerox Fiery Command WorkStation</b></p>
@@ -492,6 +520,16 @@ paint();
   const MODS=['layout','merge','mail','contour','image','docs','box'];
   const curMods=()=>{ const off=modsOffRead(); const on=MODS.filter(k=>!off.includes(k)); return on.length?on:MODS.slice(); };
   let modPend=curMods();
+  let modOrderPend=modOrderRead(), sortPend=modSortRead();
+  function renderOrder(){
+    $('modSortSel').value=sortPend;
+    const shown=modOrderSorted(modOrderPend,sortPend), custom=sortPend==='custom';
+    $('modOrderList').innerHTML=shown.map((k,i)=>`<li><span class="mo-n">${KINDS[k].ico} ${KINDS[k].name}</span><button type="button" data-mo="up" data-k="${k}"${!custom||i===0?' disabled':''} aria-label="Move ${KINDS[k].name} up">▲</button><button type="button" data-mo="down" data-k="${k}"${!custom||i===shown.length-1?' disabled':''} aria-label="Move ${KINDS[k].name} down">▼</button></li>`).join('');
+  }
+  $('modSortSel').addEventListener('change',e=>{ sortPend=e.target.value; renderOrder(); });
+  $('modOrderList').addEventListener('click',e=>{ const b=e.target.closest('[data-mo]'); if(!b||sortPend!=='custom') return;
+    const i=modOrderPend.indexOf(b.dataset.k), j=b.dataset.mo==='up'?i-1:i+1; if(j<0||j>=modOrderPend.length) return;
+    [modOrderPend[i],modOrderPend[j]]=[modOrderPend[j],modOrderPend[i]]; renderOrder(); });
   const FK='p3i.fieryDir', FOK='p3i.fieryOn';
   const fieryOnRead=()=>{ try{ return localStorage.getItem(FOK)==='true'; }catch(e){ return false; } };
   let fieryOnPend=fieryOnRead();
@@ -512,7 +550,7 @@ paint();
   $('fujiClear').addEventListener('click',()=>{ fujiPend=''; $('fujiNote').textContent=fujiOnPend?'Choose a Fuji PrintStation folder before turning this on.':''; renderFuji(); });
   function renderFiery(){ $('fieryPath').value=fieryPend; $('fieryOn').checked=fieryOnPend; }
   $('fieryOn').addEventListener('change',e=>{ fieryOnPend=e.target.checked; $('fieryNote').textContent=fieryOnPend&&!fieryPend?'Choose a Fiery folder before turning this on.':''; });
-  function renderMods(){ document.querySelectorAll('#modOpts [data-mod]').forEach(c=>{ c.checked=modPend.includes(c.dataset.mod); }); }
+  function renderMods(){ document.querySelectorAll('#modOpts [data-mod]').forEach(c=>{ c.checked=modPend.includes(c.dataset.mod); }); renderOrder(); }
   $('fieryPick').addEventListener('click',async()=>{
     const d=window.p3iDesktop;
     if(!d||!d.pickDir){ $('fieryNote').textContent='Choosing a folder works in the desktop app.'; return; }
@@ -534,11 +572,11 @@ paint();
     document.querySelectorAll('#lookOpts [data-look]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.look===pend.look)));
     document.querySelectorAll('#tabOpts [data-tabs]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tabs===pend.tabs)));
   }
-  function open(){ themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); $('fieryNote').textContent=''; renderFiery(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; renderFuji(); render(); $('setM').hidden=false; $('setOk').focus(); }
-  function cancel(){ themePend=read(THK,THEMES,'system'); applyTheme(themePend); previewFrames(saved.look,saved.layout); modPend=curMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; $('fieryNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
+  function open(){ modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); $('fieryNote').textContent=''; renderFiery(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; renderFuji(); render(); $('setM').hidden=false; $('setOk').focus(); }
+  function cancel(){ themePend=read(THK,THEMES,'system'); applyTheme(themePend); previewFrames(saved.look,saved.layout); modPend=curMods(); modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); fieryPend=fieryRead(); fieryOnPend=fieryOnRead(); fujiPend=fujiRead(); fujiOnPend=fujiOnRead(); $('fujiNote').textContent=''; $('fieryNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
   function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){} if(fieryOnPend&&!fieryPend){ $('fieryNote').textContent='Choose a Fiery folder before turning this on.'; return; }
     if(fujiOnPend&&!fujiPend){ $('fujiNote').textContent='Choose a Fuji PrintStation folder before turning this on.'; return; }
-    try{ if(fujiPend) localStorage.setItem(FUK,fujiPend); else localStorage.removeItem(FUK); if(fujiOnPend) localStorage.setItem(FUOK,'true'); else localStorage.removeItem(FUOK); localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); if(fieryPend) localStorage.setItem(FK,fieryPend); else localStorage.removeItem(FK); if(fieryOnPend) localStorage.setItem(FOK,'true'); else localStorage.removeItem(FOK); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs}; $('setM').hidden=true; }
+    try{ if(fujiPend) localStorage.setItem(FUK,fujiPend); else localStorage.removeItem(FUK); if(fujiOnPend) localStorage.setItem(FUOK,'true'); else localStorage.removeItem(FUOK); localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); if(fieryPend) localStorage.setItem(FK,fieryPend); else localStorage.removeItem(FK); if(fieryOnPend) localStorage.setItem(FOK,'true'); else localStorage.removeItem(FOK); }catch(e){} try{ localStorage.setItem(ORDK,JSON.stringify(modOrderPend)); if(sortPend==='custom') localStorage.removeItem(SORTK); else localStorage.setItem(SORTK,sortPend); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs}; $('setM').hidden=true; }
   // called by File > Settings in the desktop app
   window.p3iOpenSettings=open;
   $('layOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-layout]'); if(!b) return; pend.layout=b.dataset.layout; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
