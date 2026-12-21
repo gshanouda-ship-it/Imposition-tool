@@ -506,8 +506,8 @@ body[data-mode=contour] #cutB,body[data-mode=layout] #cutB,body[data-mode=merge]
 /* each kind of tab has its own process colour: Layout K, Data Merge Y, Mailings M, Contour C */
 :root{--onmag:#fff;--magtxt:light-dark(#c2006f,#ff5cb8);--hd:var(--head);--hdink:#fff;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#fff}
 /* Layout module, classic look: sage and blush theme (the other looks keep their own surfaces, like Data Merge and Mailings) */
-body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:light-dark(#4b8a84,#8ec8c0);--hd:light-dark(#4b8a84,#8ec8c0);--hdink:light-dark(#fff,#141a14)}
-body[data-mode=layout]:not([data-look]) header{background:light-dark(#4b8a84,#8ec8c0);border-bottom-color:#d98880}
+body[data-mode=layout]:not([data-look]){--bg:light-dark(#f7f6f2,#141a14);--panel:light-dark(#ffffff,#1c241c);--ink:light-dark(#2f3a2f,#e6ebe3);--mute:light-dark(#6b705c,#a3ad9f);--line:light-dark(#e4e0d4,#334033);--soft:light-dark(#f3efe6,#243024);--head:#46507a;--hd:#46507a;--hdink:light-dark(#fff,#141a14)}
+body[data-mode=layout]:not([data-look]) header{background:#46507a;border-bottom-color:#d98880}
 body[data-mode=merge]{--mag:#c8ad70;--magd:#ad9056;--onmag:#1f1f1f;--magtxt:light-dark(#7a6130,#c8ad70);--hd:#c8ad70;--hdink:#1f1f1f;--hdline:#b39a5e;--hdpri:#1f1f1f;--hdprink:#c8ad70}
 body[data-mode=mail]{--mag:#94637a;--magd:#7a4d63;--onmag:#fff;--magtxt:light-dark(#94637a,#d8a3bc);--hd:#94637a;--hdink:#fff;--hdline:#7f5268;--hdpri:#fff;--hdprink:#94637a}
 body[data-mode=contour]{--mag:#4f7d8c;--magd:#3d6573;--onmag:#fff;--magtxt:light-dark(#3d6b78,#8fc4d2);--hd:#4f7d8c;--hdink:#fff;--hdline:#3f6a78;--hdpri:#fff;--hdprink:#3d6b78}
@@ -698,7 +698,7 @@ body:not([data-mode=docs]) #docRoot{display:none!important}
 #docRoot .dc-mi{color:var(--ink)}
 #docRoot .dc-mi:hover{background:var(--soft);color:var(--magtxt)}
 #docRoot #dcSize,#docRoot #dcFont{color:var(--ink)}
-body[data-mode=image]{--img:#6f5440;--imgink:#fff;--mag:var(--img);--magd:#4a3424;--onmag:#fff;--magtxt:#6f5440;--hd:#6f5440;--hdink:#fff;--hdline:#4a3424;--hdpri:#fff;--hdprink:#6f5440;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+body[data-mode=image]{--img:#7b6fa3;--imgink:#fff;--mag:var(--img);--magd:#5f5483;--onmag:#fff;--magtxt:#7b6fa3;--hd:#7b6fa3;--hdink:#fff;--hdline:#5f5483;--hdpri:#fff;--hdprink:#7b6fa3;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 body[data-mode=image] > :not(header):not(#imgRoot):not(#toast):not(script){display:none!important}
 body[data-mode=image] header > :not(.logo){display:none!important}
 body[data-mode=image] header{flex:none}
@@ -711,8 +711,8 @@ body[data-mode=image] #imgRoot{display:flex;flex-direction:column;flex:1;min-hei
 #imgRoot .ig-rb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:10px 2px;border:0;border-radius:8px;background:transparent;color:#d8c4ae;font:inherit;font-size:10px;font-weight:600;cursor:pointer}
 #imgRoot .ig-rb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #imgRoot .ig-rb:hover{background:#4f3626;color:#fff}
-#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:#7a4f2e;color:#fff;box-shadow:inset -3px 0 0 #f0cf9a}
-#imgRoot .ig-rb:focus-visible{outline:2px solid #f0cf9a;outline-offset:-2px}
+#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:#7b6fa3;color:#fff;box-shadow:inset -3px 0 0 #cbc3ee}
+#imgRoot .ig-rb:focus-visible{outline:2px solid #cbc3ee;outline-offset:-2px}
 #imgRoot .ig-rsp{flex:1;min-height:12px}
 #imgRoot .ig-panel{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:0 0 18px}
 #imgRoot .ig-p{padding:14px 18px}
@@ -725,12 +725,12 @@ body[data-mode=image] #imgRoot{display:flex;flex-direction:column;flex:1;min-hei
 #imgRoot .ig-note{font-size:12.5px;color:var(--mute);line-height:1.5;margin:12px 0 0}
 #imgRoot .f b{font-weight:600;color:var(--ink);float:right;font-variant-numeric:tabular-nums}
 #imgRoot .row{align-items:center}
-#imgRoot input[type=range],#imgRoot input[type=checkbox]{accent-color:#6f5440}
+#imgRoot input[type=range],#imgRoot input[type=checkbox]{accent-color:#7b6fa3}
 #imgRoot .ig-stage{display:flex;flex-direction:column;min-width:0;min-height:0;background:#2a211b}
 #imgRoot .ig-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:28px;overflow:auto;position:relative}
 #imgRoot .ig-view:has(canvas:not([hidden])){background-color:#fff;background-image:linear-gradient(45deg,#e7e6e2 25%,transparent 25%),linear-gradient(-45deg,#e7e6e2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e6e2 75%),linear-gradient(-45deg,transparent 75%,#e7e6e2 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
 #imgRoot canvas{max-width:100%;max-height:100%;box-shadow:0 6px 24px rgba(0,0,0,.45)}
-#imgRoot .ig-empty{color:#d8c4ae;text-align:center;font-size:15px;line-height:1.6;border:2px dashed #6b5444;border-radius:14px;padding:40px 48px}
+#imgRoot .ig-empty{color:#d8c4ae;text-align:center;font-size:15px;line-height:1.6;border:2px dashed #6a5d94;border-radius:14px;padding:40px 48px}
 #imgRoot .ig-info{padding:8px 16px;font-size:12.5px;color:#d8c4ae;border-top:1px solid #1f1611;background:#34271f;font-variant-numeric:tabular-nums}
 @media (max-width:1100px){#imgRoot .ig-wrap{grid-template-columns:minmax(0,1fr) 260px 70px}}
 
@@ -749,7 +749,7 @@ body[data-look] .stage{background:var(--soft)}
 /* PdfCraft look: white header, grey canvas, flat controls with a blue accent */
 body[data-look=pdf]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#e8e8e8;--panel:#ffffff;--ink:#1a1a1a;--mute:#5f6368;--line:#d3d3d3;--soft:#f4f4f4;--hdink:#1a1a1a;--mag:#1b63e0;--magd:#1550b8;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px}
 /* Layout module accents in every look: sage (same mechanism as Data Merge and Mailings) */
-body[data-mode=layout]{--mag:light-dark(#4b8a84,#8ec8c0);--magd:light-dark(#2f6b65,#bfe6df);--onmag:#fff;--magtxt:light-dark(#3d7a74,#8ec8c0);--hdline:#3d7a74;--hdpri:#fff;--hdprink:#4b8a84}
+body[data-mode=layout]{--mag:#46507a;--magd:#363e62;--onmag:#fff;--magtxt:light-dark(#46507a,#b4bcec);--hdline:#363e62;--hdpri:#fff;--hdprink:#46507a}
 body[data-look=pdf] header{background:#ffffff;border-bottom:1px solid #d3d3d3!important}
 body[data-look=pdf] header .btn,body[data-look=pdf] header select{background:#ffffff!important;border-color:#cfcfcf!important;color:#1a1a1a!important;border-radius:4px;min-height:30px;font-size:13px;font-weight:500}
 body[data-look=pdf] header .btn.pri{background:#1b63e0!important;border-color:#1b63e0!important;color:#ffffff!important}
@@ -1009,7 +1009,7 @@ textarea#note{width:100%;min-height:92px;padding:6px 9px;border:1px solid var(--
 #imgRoot .adj-curve,#imgRoot #adjCurve{width:200px;height:200px;border:1px solid var(--line);border-radius:8px;background:var(--soft);display:block;margin-top:8px;touch-action:none}
 #imgRoot .comp-tpop-wrap{position:relative;margin-top:10px}
 #imgRoot .comp-tbtn{width:100%;display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}
-#imgRoot .comp-tbtn:hover,#imgRoot .comp-tbtn[aria-expanded=true]{border-color:#23706b}
+#imgRoot .comp-tbtn:hover,#imgRoot .comp-tbtn[aria-expanded=true]{border-color:#6a5d94}
 #imgRoot .comp-tbtn svg{width:20px;height:20px;fill:none;stroke:var(--ic,currentColor);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 #imgRoot .comp-car{margin-left:auto;font-size:12px;color:var(--mute)}
 #imgRoot .comp-tpop{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);color-scheme:var(--schm);background:light-dark(#fff,#1c1d20);color:light-dark(#1b1a1a,#ecebe7);border:1px solid light-dark(#d6d2c4,#3a3e47);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto}
@@ -1063,7 +1063,7 @@ html.festive #imgRoot [data-t=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#
 #nextStep .nxt-foot{margin-top:12px;text-align:right}
 #nextStep .nxt-foot button{border:0;background:none;color:var(--mute);font:inherit;cursor:pointer;min-height:36px;text-decoration:underline}
 #imgRoot .comp-tpop button[data-tool]:hover,#imgRoot .comp-tpop button[data-tool]:focus-visible{background:#f1efe8;outline:none}
-#imgRoot .comp-tpop button[data-tool][aria-pressed=true]{background:#e2f0ee;font-weight:600}
+#imgRoot .comp-tpop button[data-tool][aria-pressed=true]{background:#ebe8f4;font-weight:600}
 #imgRoot .comp-list li.sub{padding-left:30px;font-weight:400;font-size:12px;color:var(--mute)}
 #imgRoot .comp-list li.sub.on{color:var(--ink);font-weight:700;background:var(--soft)}
 #imgRoot #compText{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--bg);color:var(--ink);resize:vertical}
@@ -1072,23 +1072,23 @@ html.festive #imgRoot [data-t=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#
 #imgRoot #compToolHint{min-height:2.6em;margin-top:6px}
 #imgRoot .comp-tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #imgRoot .comp-tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
-#imgRoot .comp-tpl:hover,#imgRoot .comp-tpl:focus-visible{border-color:#7a4f2e;outline:none;background:#fff}
+#imgRoot .comp-tpl:hover,#imgRoot .comp-tpl:focus-visible{border-color:#7b6fa3;outline:none;background:#fff}
 #imgRoot .comp-tpl canvas{max-width:100%;height:auto;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #imgRoot .comp-tpl span{text-align:center;line-height:1.3}
 #imgRoot #compFull{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#2a211b}
 #imgRoot #compFull[hidden]{display:none}
 #imgRoot .comp-full-bar .comp-tpop-wrap{margin-top:0;position:relative}
-#imgRoot .comp-full-bar .comp-tbtn{width:auto;height:32px;min-width:150px;background:#5a3e2c;border-color:#6b5444;color:#fff}
+#imgRoot .comp-full-bar .comp-tbtn{width:auto;height:32px;min-width:150px;background:#5f5483;border-color:#6a5d94;color:#fff}
 #imgRoot .comp-full-bar .comp-tpop{width:230px;left:0;right:auto;top:calc(100% + 6px);z-index:60}
 #imgRoot .comp-full-bar .comp-tpop button[data-tool]{height:40px;border:0;color:#1b1a1a;background:none;font-size:14px}
-#imgRoot .comp-full-bar .comp-tpop button[data-tool][aria-pressed=true]{background:#e2f0ee;color:#1b1a1a;border:0}
+#imgRoot .comp-full-bar .comp-tpop button[data-tool][aria-pressed=true]{background:#ebe8f4;color:#1b1a1a;border:0}
 #imgRoot .comp-full-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#3d2a1f;color:#fff}
-#imgRoot .comp-full-bar button{height:32px;padding:0 10px;border:1px solid #6b5444;border-radius:7px;background:#5a3e2c;color:#fff;font:inherit;font-size:13px;cursor:pointer}
-#imgRoot .comp-full-bar button[aria-pressed=true]{background:#7a4f2e;border-color:#f0cf9a}
-#imgRoot .comp-full-bar select{height:32px;padding:0 6px;border:1px solid #6b5444;border-radius:7px;background:#fff;color:#1b1a1a;font:inherit;font-size:13px}
+#imgRoot .comp-full-bar button{height:32px;padding:0 10px;border:1px solid #6a5d94;border-radius:7px;background:#5f5483;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+#imgRoot .comp-full-bar button[aria-pressed=true]{background:#7b6fa3;border-color:#cbc3ee}
+#imgRoot .comp-full-bar select{height:32px;padding:0 6px;border:1px solid #6a5d94;border-radius:7px;background:#fff;color:#1b1a1a;font:inherit;font-size:13px}
 #imgRoot .comp-full-bar select:disabled{opacity:.6}
-#imgRoot .comp-full-bar textarea{height:34px;min-width:240px;flex:1 1 260px;border:1px solid #6b5444;border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;line-height:1.3;background:#fff;color:#1b1a1a;resize:vertical}
-#imgRoot .comp-full-bar input{height:32px;min-width:240px;flex:1 1 260px;border:1px solid #6b5444;border-radius:7px;padding:0 8px;font:inherit;font-size:13px;background:#fff;color:#1b1a1a}
+#imgRoot .comp-full-bar textarea{height:34px;min-width:240px;flex:1 1 260px;border:1px solid #6a5d94;border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;line-height:1.3;background:#fff;color:#1b1a1a;resize:vertical}
+#imgRoot .comp-full-bar input{height:32px;min-width:240px;flex:1 1 260px;border:1px solid #6a5d94;border-radius:7px;padding:0 8px;font:inherit;font-size:13px;background:#fff;color:#1b1a1a}
 #imgRoot .comp-full-body{flex:1;min-height:0;display:flex}
 #imgRoot .comp-full-side{width:240px;flex:none;overflow:auto;background:#f4efe6;padding:10px;border-right:1px solid #2a1c13}
 #imgRoot .comp-full-side h4{margin:4px 2px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#3d2a1f}
@@ -1098,32 +1098,32 @@ html.festive #imgRoot [data-t=table]{--ic:light-dark(#1d4ed8,color-mix(in srgb,#
 </style>
 <style id="imgTealTheme">
 /* ---- Image Studio colour: teal (chosen in round 2 of the colour options) ---- */
-body[data-mode=image]{--img:#3f8f8a;--magd:#23706b;--magtxt:#23706b;--hd:#3f8f8a;--hdline:#23706b;--hdprink:#23706b}
+body[data-mode=image]{--img:#7b6fa3;--magd:#6a5d94;--magtxt:#6a5d94;--hd:#7b6fa3;--hdline:#6a5d94;--hdprink:#6a5d94}
 #imgRoot .ig-rail{background:#bfe0dc;border-left-color:#8fc4bd}
 #imgRoot .ig-rb{color:#12302d}
 #imgRoot .ig-rb:hover{background:#a6d6cf;color:#12302d}
-#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:#23706b;color:#fff;box-shadow:inset -3px 0 0 #8fd3ca}
-#imgRoot .ig-rb:focus-visible{outline-color:#23706b}
-#imgRoot input[type=range],#imgRoot input[type=checkbox]{accent-color:#23706b}
-#imgRoot .ig-stage{background:#eef7f5}
+#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:#6a5d94;color:#fff;box-shadow:inset -3px 0 0 #cbc3ee}
+#imgRoot .ig-rb:focus-visible{outline-color:#6a5d94}
+#imgRoot input[type=range],#imgRoot input[type=checkbox]{accent-color:#6a5d94}
+#imgRoot .ig-stage{background:#f2f0f8}
 #imgRoot .ig-empty{color:#12302d;border-color:#8fc4bd}
 #imgRoot .ig-info{color:#12302d;border-top-color:#a6d6cf;background:#d5ebe7}
-#imgRoot .comp-full-bar button[aria-pressed=true]{background:#23706b;border-color:#23706b;color:#fff}
-#imgRoot .comp-tpl:hover,#imgRoot .comp-tpl:focus-visible{border-color:#23706b}
-#imgRoot #compFull{background:#eef7f5}
+#imgRoot .comp-full-bar button[aria-pressed=true]{background:#6a5d94;border-color:#6a5d94;color:#fff}
+#imgRoot .comp-tpl:hover,#imgRoot .comp-tpl:focus-visible{border-color:#6a5d94}
+#imgRoot #compFull{background:#f2f0f8}
 #imgRoot .comp-full-bar{background:#bfe0dc;color:#12302d}
-#imgRoot .comp-full-bar button{color:#12302d;border-color:#8fc4bd;background:#e3f2ef}
+#imgRoot .comp-full-bar button{color:#12302d;border-color:#8fc4bd;background:#ebe8f4}
 #imgRoot .comp-full-bar select,#imgRoot .comp-full-bar textarea,#imgRoot .comp-full-bar input{border-color:#8fc4bd;color:#12302d}
-#imgRoot .comp-full-side{background:#eef7f5;color:#12302d}
-#imgRoot .comp-full-side h4{color:#23706b}
+#imgRoot .comp-full-side{background:#f2f0f8;color:#12302d}
+#imgRoot .comp-full-side h4{color:#6a5d94}
 /* ---- Image Studio follows the Windows / Light / Dark setting for its canvas, layers, panels and section rail (7.17.10) ---- */
-#imgRoot{color-scheme:var(--schm);--bg:light-dark(#eef7f5,#14171d);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#5f6b69,#a3a5aa);--line:light-dark(#cfe3df,#34373d);--soft:light-dark(#e3f2ef,#24262b);color:var(--ink)}
+#imgRoot{color-scheme:var(--schm);--bg:light-dark(#f2f0f8,#14171d);--panel:light-dark(#ffffff,#1c1d20);--ink:light-dark(#1b1a1a,#ecebe7);--mute:light-dark(#625c70,#a3a5aa);--line:light-dark(#d9d4e8,#34373d);--soft:light-dark(#ebe8f4,#24262b);color:var(--ink)}
 #imgRoot .ig-stage{background:var(--bg)}
 #imgRoot .ig-panel{background:var(--panel);color:var(--ink)}
 #imgRoot .ig-rail{background:var(--soft);border-left-color:var(--line)}
 #imgRoot .ig-rb{color:var(--ink)}
 #imgRoot .ig-rb:hover{background:var(--panel);color:var(--ink)}
-#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:var(--mag);color:#fff;box-shadow:inset -3px 0 0 light-dark(#8fd3ca,#f0cf9a)}
+#imgRoot .ig-rb.on,#imgRoot .ig-rb[aria-pressed=true]{background:var(--mag);color:#fff;box-shadow:inset -3px 0 0 light-dark(#cbc3ee,#cbc3ee)}
 #imgRoot .ig-empty{color:var(--mute);border-color:var(--line);background:var(--panel)}
 #imgRoot .comp-list{background:var(--panel);color:var(--ink);border-color:var(--line)}
 #imgRoot .comp-full-side h4,#imgRoot .ig-p h2{color:var(--ink)}
@@ -1159,7 +1159,6 @@ option{background-color:var(--menubg);color:var(--menuink)}
 #boxRoot .bx-warn{background:var(--warnbg);border-color:var(--warnline);color:var(--warnink)}
 .cvbadge{background:light-dark(#ffe27a,#6b5a1c);color:light-dark(#222,#fff3c4)}
 /* 7.18.10: every selected button uses the module's accent colour, the same as Single-sided (not white or ink) */
-body[data-mode=layout]{--onmag:light-dark(#ffffff,#141a14)}
 .rotseg button[aria-pressed=true],.mbar .seg button[aria-pressed=true],.chip[aria-pressed=true],#boxRoot .bx-seg button[aria-pressed=true]{background:var(--mag);color:var(--onmag);border-color:var(--mag)}
 #imgRoot .comp-full-bar button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
 #imgRoot .comp-tpop button[data-tool][aria-pressed=true],#imgRoot .comp-full-bar .comp-tpop button[data-tool][aria-pressed=true]{background:color-mix(in srgb,var(--mag) 18%,var(--panel));color:var(--ink);font-weight:600}
@@ -2107,6 +2106,7 @@ body[data-mode=layout]{--onmag:light-dark(#ffffff,#141a14)}
         <li><b>Add cut line (7.15.51):</b> + Add cut line appears only after you choose a cut line type from the drop-down.</li>
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
+        <li><b>Module colours (7.19.2):</b> Layout is now slate indigo (#46507a) and Image Studio is lavender grey (#7b6fa3), in both themes, with no bright green or teal left in those modules.</li>
         <li><b>Print defaults (7.19.1):</b> choosing Double-sided turns on trim marks on both sides, and choosing a folding turns on fold marks and FOLD numbers. These are the defaults each time you open the app, even if an earlier job had them off.</li>
         <li><b>Selected buttons (7.18.10):</b> the selected button in Rotate, Mailings, Box Maker, Image Studio and the other segmented controls uses the module colour, the same as Single-sided, and is readable in both themes.</li>
         <li><b>Hint strips (7.18.9):</b> the yellow hint bar in Edit document and the warning strips follow the theme, and their text stays readable in Dark.</li>

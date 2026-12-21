@@ -20,7 +20,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .tab:hover{background:#45423e;color:#fff}.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab[aria-selected=true] .ico{color:inherit}
 /* the four kinds wear the logo's process colours: Layout K, Data Merge Y, Mailings M, Contour C */
-[data-k=layout]{--kc:#4b8a84;--kink:#fff;--kicon:#8ec8c0;--ktxt:light-dark(#2f6b65,#bfe6df)}
+[data-k=layout]{--kc:#46507a;--kink:#fff;--kicon:#b4bcec;--ktxt:light-dark(#363e62,#b4bcec)}
 [data-k=merge]{--kc:#c8ad70;--kink:#1f1f1f;--kicon:#c8ad70;--ktxt:light-dark(#7a6130,#c8ad70)}
 [data-k=mail]{--kc:#94637a;--kink:#fff;--kicon:#c48aa6;--ktxt:light-dark(#94637a,#d8a3bc)}
 [data-k=contour]{--kc:#4f7d8c;--kink:#fff;--kicon:#7fb5c4;--ktxt:light-dark(#3d6b78,#8fc4d2)}
@@ -38,7 +38,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 #home{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:24px}
 #home h1{margin:0;font-size:28px;font-stretch:90%;text-align:center}#home p.sub{margin:-12px 0 0;color:var(--mute)}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(200px,260px));gap:18px}
-[data-k=image]{--kc:#3f8f8a;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#23706b,#8fd3ca)}
+[data-k=image]{--kc:#7b6fa3;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#5f5483,#cbc3ee)}
 .tab[data-k=image]{box-shadow:inset 0 3px 0 var(--kc)}
 [data-k=docs]{--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#7A3B80,#dcc2e2)}
 .tab[data-k=docs]{box-shadow:inset 0 3px 0 var(--kc)}
@@ -214,8 +214,8 @@ window.p3iHasUnsaved = () => dirtyTabs.size > 0;
 function applyHome() { const on = modsOn(); document.querySelectorAll('.card[data-k]').forEach(c => { c.hidden = !on.includes(c.dataset.k); }); }
 window.p3iApplyMods = applyHome;
 // Image Studio has one fixed brown theme
-const IMG_BROWN = '#3f8f8a';
-function styleFor() { return '--kc:#3f8f8a;--kink:#fff;--kicon:#fff;--ktxt:#23706b'; }
+const IMG_BROWN = '#7b6fa3';
+function styleFor() { return '--kc:#7b6fa3;--kink:#fff;--kicon:#fff;--ktxt:#5f5483'; }
 function styleDocs() { return '--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:#7A3B80'; }
 function styleBox() { return '--kc:#D2C895;--kink:#1b1a1a;--kicon:#1b1a1a;--ktxt:#6b6135'; }
 const styleKind = k => k === 'docs' ? styleDocs() : k === 'box' ? styleBox() : styleFor();
