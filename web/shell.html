@@ -62,10 +62,17 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .msgcard .msgT{font-size:15px;font-weight:600;margin:4px 0 0}
 .msgcard .msgD{font-size:13.5px;color:var(--mute);white-space:pre-line;margin:8px 0 0}
 .msgcard .closeact{margin-top:18px}
+/* 7.19.13: a long message (such as Update ready with many release notes) scrolls inside the card; the buttons stay visible */
+.msgcard{max-height:86vh;display:flex;flex-direction:column}
+.msgcard .msgrow{flex:1 1 auto;min-height:0}
+.msgcard .msgtxt{display:flex;flex-direction:column;min-height:0}
+.msgcard .msgD{overflow-y:auto;min-height:0;max-height:52vh;flex:0 1 auto;padding-right:8px;scrollbar-gutter:stable}
+.msgcard .closeact{flex:none}
 
 /* ---- Look themes (File > Appearance) ---- */
 body[data-look=soft]{color-scheme:light;--head:#ffffff;--bg:#f6f7f9;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5}
 body[data-look=studio]{color-scheme:dark;--head:#1b1f27;--bg:#14171d;--panel:#1f242d;--ink:#eef1f6;--mute:#8d97a8;--line:#303745;--soft:#2b3240}
+:root[data-theme=light] body[data-look=studio]{color-scheme:light;--head:#ffffff;--bg:#f2f3f6;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5}
 body[data-look=flat]{color-scheme:light;--head:#f8f9fa;--bg:#ffffff;--panel:#ffffff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--soft:#f3f4f6}
 body[data-look=soft] #bar,body[data-look=studio] #bar,body[data-look=flat] #bar{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
 body[data-look=soft] #bar .brand,body[data-look=studio] #bar .brand,body[data-look=flat] #bar .brand{color:var(--ink)}
@@ -504,7 +511,7 @@ paint();
   const LK='p3i.look', YK='p3i.layout', TK='p3i.tabs', RK='p3i.railLab';
   const LOOKS=['classic','soft','studio','flat'], LAYS=['canvas','sidebar','steps'], TABS=['a','b','c','d'];
   const THK='p3i.theme', THEMES=['system','light','dark']; let themePend='system';
-  function applyTheme(v){ if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme');  if(window.p3iDesktop&&typeof window.p3iDesktop.setTheme==='function') window.p3iDesktop.setTheme(v); }
+  function applyTheme(v){ if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme');  if(window.p3iDesktop&&typeof window.p3iDesktop.setTheme==='function') window.p3iDesktop.setTheme(v); document.querySelectorAll('#frames iframe').forEach(f=>{ try{ f.contentWindow.postMessage({p3iTheme:v},'*'); }catch(e){} }); }
   const $=id=>document.getElementById(id), body=document.body;
   function read(k,list,d){ let v=null; try{ v=localStorage.getItem(k); }catch(e){} return list.includes(v)?v:d; }
   function applyLook(v){ if(v==='classic') body.removeAttribute('data-look'); else body.dataset.look=v; }

@@ -737,6 +737,8 @@ body[data-mode=image] #imgRoot{display:flex;flex-direction:column;flex:1;min-hei
 /* ---- Look themes (File > Appearance). Classic = no data-look attribute. ---- */
 body[data-look=soft]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#f6f7f9;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5;--hdink:#1d2330;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#ffffff;--sheet:#3a3b3e}
 body[data-look=studio]{--card:#262c37;color-scheme:dark;--hd:#1b1f27;--head:#1b1f27;--bg:#14171d;--panel:#1f242d;--ink:#eef1f6;--mute:#8d97a8;--line:#303745;--soft:#2b3240;--hdink:#eef1f6;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#ffffff;--sheet:#0b0c0d}
+/* 7.20.0: Studio is dark only when the theme is not set to Light (Settings > Appearance) */
+:root[data-theme=light] body[data-look=studio]{--card:#ffffff;color-scheme:light;--hd:#ffffff;--head:#ffffff;--bg:#f2f3f6;--panel:#ffffff;--ink:#1d2330;--mute:#6b7385;--line:#e3e7ee;--soft:#eef1f5;--hdink:#1d2330;--sheet:#3a3b3e}
 body[data-look=flat]{--card:transparent;color-scheme:light;--hd:#f8f9fa;--head:#f8f9fa;--bg:#ffffff;--panel:#ffffff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;--hdink:#111827;--hdline:var(--mag);--hdpri:var(--mag);--hdprink:#ffffff;--sheet:#3a3b3e}
 body[data-look=soft] .btn,body[data-look=studio] .btn{border-radius:10px}
 body[data-look=flat] .btn{border-radius:5px}
@@ -2125,6 +2127,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Light theme applies to every look (7.20.0):</b> when Light is chosen in Settings, the Studio look shows a light window too, and open tabs switch to Light at once. Studio stays dark when the theme is set to Dark or follows Windows.</li>
+        <li><b>Long update notes scroll (7.19.13):</b> the Update ready window and other long messages now fit the screen. When there are many release notes, a scroll bar appears at the side and the buttons stay visible.</li>
         <li><b>Artwork orientation removed (7.19.12):</b> the Artwork orientation (0°, 90°, 180°, 270°) control is no longer shown in Layout, Data Merge, Mailings or Contour. Turn the pages in Page setup instead.</li>
         <li><b>Section rail at the end (7.19.11):</b> the Export tile is highlighted only when the list is scrolled to the bottom, and its icon turns white there, in every module. Before the end, the section you are in is highlighted.</li>
         <li><b>Layout drop-downs (7.19.9):</b> in Festive colours, the chosen value and the chosen option in Layout drop-downs use the Layout slate instead of the green and teal palette.</li>
@@ -2240,7 +2244,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
   apLook(saved(LK)||'classic'); apLayout(saved(YK)||'canvas'); apRail(saved(RAIK)||'text');
   window.addEventListener('storage', e=>{ if(e.key===LK) apLook(e.newValue); if(e.key===YK) apLayout(e.newValue); if(e.key===RAIK) apRail(e.newValue); });
   window.addEventListener('message', e=>{ if(e.data && e.data.p3iTheme){ const v=e.data.p3iTheme; if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme'); } });
-  window.addEventListener('message', e=>{ if(e.data && e.data.p3iPreview){ apLook(e.data.p3iPreview.look); apLayout(e.data.p3iPreview.layout); if(e.data.p3iPreview.rail) apRail(e.data.p3iPreview.rail); } });
+  window.addEventListener('message', e=>{ if(e.data && 'p3iTheme' in e.data){ const v=e.data.p3iTheme; if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme'); } if(e.data && e.data.p3iPreview){ apLook(e.data.p3iPreview.look); apLayout(e.data.p3iPreview.layout); if(e.data.p3iPreview.rail) apRail(e.data.p3iPreview.rail); } });
   // guided steps: one section at a time, Back / Next through the rail order
   function stepsInit(){
     const tk=document.querySelector('main>aside.ticket'), rail=document.querySelector('main>.mrail');
