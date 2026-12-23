@@ -1174,6 +1174,9 @@ body .mrail .mrb:hover{background:rgba(0,0,0,.10)!important}
 body .mrail .mrb[aria-pressed=true],body .mrail .mrb.live{background:transparent!important;box-shadow:none!important;font-weight:800}
 body .mrail .mrb[aria-pressed=true] .mi,body .mrail .mrb.live .mi{color:#ffffff!important}
 body[data-look=pdf] .mrail .mrb[aria-pressed=true] .mi,body[data-look=pdf] .mrail .mrb.live .mi{color:var(--magtxt)!important}
+/* 7.20.5: the selected section's label matches its icon (colour only, no box): both turn white on every coloured rail. */
+body .mrail .mrb[aria-pressed=true] .ml,body .mrail .mrb.live .ml{color:#ffffff!important}
+body[data-look=pdf] .mrail .mrb[aria-pressed=true] .ml,body[data-look=pdf] .mrail .mrb.live .ml{color:var(--magtxt)!important}
 body .mrail .mrb:focus-visible{outline:2px solid #141a24;outline-offset:-2px}
 /* 7.19.10-11: at the end of the list only Export is highlighted: its icon turns white, like a selected tile. The pressed and live tiles go back to dark. */
 body .mrail .mrb.cue{background:transparent!important;box-shadow:none!important;color:#141a24!important;font-weight:800}
@@ -2127,6 +2130,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Section rail labels (7.20.5):</b> the selected section's label now matches its icon. On the coloured rails both turn white; on Layout both use the Layout colour. Nothing is boxed.</li>
         <li><b>Printer list layout (7.20.4):</b> each printer in Settings > Direct Print shows its name, Show button switch and Remove on one line, with the hot folder and Choose… below, so nothing is cut off.</li>
         <li><b>Saddle-stitch cutter numbers (7.20.3):</b> a saddle booklet's cutter numbers read the finished page: 8.5 on one side, 11 on the next, and the remaining space to the far margin (11.5) on the third. The cutter offset is added to each number.</li>
         <li><b>Saddle-stitch trim marks (7.20.1):</b> a booklet with trim marks now shows the finished page size on both sides. Marks sit at the outer edges and at the centre fold, so an 8.5 x 11 booklet on 18 x 12 shows 8.5 x 11 pages, not 17 x 11.</li>
