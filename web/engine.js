@@ -414,6 +414,8 @@ function make(PDFLib, FK) {
       page.drawLine({ start: { x, y: y-8 }, end: { x, y: y+8 }, thickness: 0.3, color: REG });
     }
   }
+  // 7.20.12: the Xerox feed for a double-sided job: Top-Top when the back flips on the long edge, Top-Bottom when it flips on the short edge
+  const xeroxFeed = longEdge => `Xerox feed: ${longEdge ? 'Top-Top (flip on LONG edge)' : 'Top-Bottom (flip on SHORT edge)'}`;
   function infoBar(job, page, items, slotsX, slotW, y0) {
     const SEP = '   |   ';
     const slots = slotsX.length;
@@ -681,7 +683,7 @@ function make(PDFLib, FK) {
           const items = [`${tag}${side} SIDE`, `${o.sizeName || 'Size'}: ${inch(TW)} x ${inch(TH)}`,
             `Sheet: ${inch(SW)} x ${inch(SH)}  |  ${G.count} ${mode.countWord || 'per sheet'}`,
             `Gap between columns: ${inch(G.gx)}`, `Gap between rows: ${inch(G.gy)}`, bleedTxt];
-          if (anyBack) items.push(...(o.rotateBack ? ['Back side rotated 180°', 'Print: 100%, flip on SHORT edge'] : ['Back side not rotated', 'Print: 100%, flip on LONG edge']));
+          if (anyBack) items.push(...(o.rotateBack ? ['Back side rotated 180°', 'Print: 100%, flip on SHORT edge', xeroxFeed(false)] : ['Back side not rotated', 'Print: 100%, flip on LONG edge', xeroxFeed(true)]));
           else items.push('Print: 100% / Actual size');
           if (o.bindText) items.push(o.bindText);
           if (o.foldText) items.push(o.foldText);
@@ -839,7 +841,7 @@ function make(PDFLib, FK) {
             const a = pair[0] + 1, c = pair[1] + 1;
             const lab = i => all[i] === blank ? 'blank' : all[i] === padPiece ? `${i + 1} (extra)` : String(i + 1);
             const left = [`SHEET ${s+1} of ${order.length} ${side}`, `Pages ${lab(pair[0])} | ${lab(pair[1])}`, `Page size: ${inch(PW)} x ${inch(PH)}`, `Sheet: ${inch(SWp)} x ${inch(SHp)}`];
-            const right = [`Bleed: ${inch(b)}`, 'Centre marks = fold and page edge', rotBack ? 'Back rotated 180°' : 'Back not rotated', `Print: 100%, flip on ${flipTxt} edge`];
+            const right = [`Bleed: ${inch(b)}`, 'Centre marks = fold and page edge', rotBack ? 'Back rotated 180°' : 'Back not rotated', `Print: 100%, flip on ${flipTxt} edge`, xeroxFeed(flipTxt === 'LONG')];
             if (o.note) right.push(o.note);
             infoBar(job, page, [left.join('   |   '), right.join('   |   ')], [x0, x0 + PW], PW, y0);
           }
