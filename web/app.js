@@ -512,9 +512,12 @@ async function addFiles(list) {
     const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
     if (isPdf) {
       try {
-        const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+        let doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }), data = bytes;
+        const split = await E.splitTrimPages(doc);   // 7.20.8: crop marks found, so each marked box becomes its own page
+        if (split) { data = await split.save(); doc = await PDFLib.PDFDocument.load(data, { ignoreEncryption: true, updateMetadata: false });
+          toast(`${f.name}: trim marks found, ${doc.getPageCount()} pieces taken from the marks`); }
         const info = doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; });
-        st.files.push({ name: f.name, kind: 'pdf', bytes, doc, info });
+        st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info });
       } catch (e) { toast(`Could not read ${f.name}: ${e.message}`); }
     } else if (/^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name)) {
       try { const bmp = await createImageBitmap(new Blob([bytes], { type: f.type || 'image/jpeg' })); st.files.push({ name: f.name, kind: 'img', bytes, bmp, cache: {} }); }

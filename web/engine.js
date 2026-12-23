@@ -1026,7 +1026,104 @@ function make(PDFLib, FK) {
     setUnit: u => { if (UNITS[u]) UNIT = u; }, getUnit: () => UNIT, uq, fmtN, parseN, UNITS,
     un: inches => fmtN(inches), us: () => UNITS[UNIT].name, suffix: () => UNITS[UNIT].s,
     unitName };
-  return { Job, geom, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
+  /* ---------- trim marks (7.20.8) ----------
+     A PDF page that has crop marks but no TrimBox is split into one page per mark box, so each piece is the
+     artwork inside its own marks. Marks are read from the page's drawing operators: short straight strokes that
+     meet at a corner and stick out away from the trim. Pages with a real TrimBox, or with no marks, are not changed. */
+  function pageText(page) {
+    const ctx = page.node.context, c = page.node.get(PDFLib.PDFName.of('Contents'));
+    const top = c ? ctx.lookup(c) : null;
+    const refs = !top ? [] : (top instanceof PDFLib.PDFArray ? top.asArray() : [c]);
+    let text = '';
+    for (const r of refs) {
+      const st = ctx.lookup(r);
+      if (!(st instanceof PDFLib.PDFRawStream)) continue;
+      const dec = PDFLib.decodePDFRawStream(st);
+      const bytes = dec instanceof Uint8Array ? dec : (dec.contents || (dec.decode && dec.decode()));
+      for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      text += '\n';
+    }
+    return text;
+  }
+  function trimMarkBoxes(page) {
+    const text = pageText(page);
+    const tok = /\s+|%[^\r\n]*|\((?:\\.|[^\\)])*\)|<[^>]*>|\[|\]|<<|>>|\/[^\s\/\[\]()<>{}%]*|[-+]?(?:\d+\.?\d*|\.\d+)|[A-Za-z'"*]+/g;
+    const stack = [], saved = [];
+    let ctm = [1, 0, 0, 1, 0, 0], cur = null;
+    const T = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
+    const segs = [];
+    let m;
+    while ((m = tok.exec(text))) {
+      const t = m[0];
+      if (/^\s/.test(t) || t[0] === '%') continue;
+      if (/^[-+.\d]/.test(t)) { stack.push(parseFloat(t)); continue; }
+      if (!/^[A-Za-z'"*]/.test(t)) continue;
+      const a = stack.slice(); stack.length = 0;
+      if (t === 'q') saved.push(ctm.slice());
+      else if (t === 'Q') { if (saved.length) ctm = saved.pop(); }
+      else if (t === 'cm' && a.length >= 6) { const M = a.slice(-6), C = ctm;
+        ctm = [M[0]*C[0] + M[1]*C[2], M[0]*C[1] + M[1]*C[3], M[2]*C[0] + M[3]*C[2], M[2]*C[1] + M[3]*C[3],
+               M[4]*C[0] + M[5]*C[2] + C[4], M[4]*C[1] + M[5]*C[3] + C[5]]; }
+      else if (t === 'm' && a.length >= 2) { const [x, y] = a.slice(-2); cur = T(x, y); }
+      else if (t === 'l' && a.length >= 2 && cur) { const [x, y] = a.slice(-2); const p = T(x, y); segs.push([cur, p]); cur = p; }
+      else if (t === 're' && a.length >= 4) { const [x, y, w, h] = a.slice(-4);
+        const p0 = T(x, y), p1 = T(x + w, y), p2 = T(x + w, y + h), p3 = T(x, y + h);
+        segs.push([p0, p1], [p1, p2], [p2, p3], [p3, p0]); }
+    }
+    const H = [], V = [];
+    for (const [p, q] of segs) {
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      if (Math.abs(dy) < 0.01 && Math.abs(dx) >= 3 && Math.abs(dx) <= 20) H.push({ y: p[1], ends: [p[0], q[0]] });
+      else if (Math.abs(dx) < 0.01 && Math.abs(dy) >= 3 && Math.abs(dy) <= 20) V.push({ x: p[0], ends: [p[1], q[1]] });
+    }
+    const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0), corners = [];
+    for (const h of H) for (const v of V) {
+      const P = [v.x, h.y];
+      const hn = h.ends.reduce((a, b) => Math.abs(a - P[0]) <= Math.abs(b - P[0]) ? a : b), hf = h.ends.find(e => e !== hn);
+      const vn = v.ends.reduce((a, b) => Math.abs(a - P[1]) <= Math.abs(b - P[1]) ? a : b), vf = v.ends.find(e => e !== vn);
+      if (Math.abs(hn - P[0]) > 5 || Math.abs(vn - P[1]) > 5) continue;
+      if (Math.abs(hf - P[0]) < 3 || Math.abs(vf - P[1]) < 3) continue;
+      if (!corners.some(c => Math.abs(c.x - P[0]) < 0.5 && Math.abs(c.y - P[1]) < 0.5))
+        corners.push({ x: P[0], y: P[1], ix: -sgn(hf - P[0]), iy: -sgn(vf - P[1]) });
+    }
+    const has = (x, y) => corners.some(c => Math.abs(c.x - x) < 0.5 && Math.abs(c.y - y) < 0.5), rects = [];
+    for (const A of corners) for (const B of corners) {
+      const dx = B.x - A.x, dy = B.y - A.y;
+      if (Math.abs(dx) < 10 || Math.abs(dy) < 10) continue;
+      if (A.ix !== sgn(dx) || A.iy !== sgn(dy) || B.ix !== -sgn(dx) || B.iy !== -sgn(dy)) continue;
+      if (!has(A.x, B.y) || !has(B.x, A.y)) continue;
+      const r = [Math.min(A.x, B.x), Math.min(A.y, B.y), Math.max(A.x, B.x), Math.max(A.y, B.y)];
+      const inside = corners.filter(c => c.x > r[0] - 0.5 && c.x < r[2] + 0.5 && c.y > r[1] - 0.5 && c.y < r[3] + 0.5);
+      if (inside.length !== 4) continue;   // a real trim box holds only its own four corners
+      if (!rects.some(q => q.every((v, i) => Math.abs(v - r[i]) < 0.5))) rects.push(r);
+    }
+    rects.sort((p, q) => (q[3] - p[3]) || (p[0] - q[0]));
+    return rects;
+  }
+  // returns a new PDFDocument with the split pages, or null when no page has trim marks
+  async function splitTrimPages(doc) {
+    const plan = doc.getPages().map(pg => {
+      const mb = pg.getMediaBox(), tb = rawBox(pg, 'TrimBox');
+      const whole = !tb || (tb[2] - tb[0] >= mb.width - 1 && tb[3] - tb[1] >= mb.height - 1);
+      if (!whole || ((pg.getRotation().angle || 0) % 360)) return { mb, rects: [] };
+      const inBox = r => r[0] >= mb.x - 0.5 && r[1] >= mb.y - 0.5 && r[2] <= mb.x + mb.width + 0.5 && r[3] <= mb.y + mb.height + 0.5
+        && (r[2] - r[0] < mb.width - 1 || r[3] - r[1] < mb.height - 1);
+      return { mb, rects: trimMarkBoxes(pg).filter(inBox) };
+    });
+    if (!plan.some(p => p.rects.length)) return null;
+    const out = await PDFLib.PDFDocument.create();
+    for (let i = 0; i < plan.length; i++) {
+      if (!plan[i].rects.length) { const [cp] = await out.copyPages(doc, [i]); out.addPage(cp); continue; }
+      const emb = await out.embedPage(doc.getPage(i)), mb = plan[i].mb;
+      for (const r of plan[i].rects) {
+        const np = out.addPage([r[2] - r[0], r[3] - r[1]]);
+        np.drawPage(emb, { x: mb.x - r[0], y: mb.y - r[1] });
+      }
+    }
+    return out;
+  }
+
+  return { Job, geom, splitTrimPages, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
 }
 
 root.P3IEngine = { make, IN, STANDARD };
