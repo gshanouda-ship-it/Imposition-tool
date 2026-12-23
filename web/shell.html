@@ -115,13 +115,18 @@ body[data-layout=sidebar] #frames{flex:1;min-width:0}
 .modgrid .pfchk{margin:0}
 .modnote{color:#b3261e;min-height:1.2em;margin:6px 0 0;font-size:13px}
 .fierybox{display:flex;gap:8px;align-items:center}
-.prrow{display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:8px 10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
-.prf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
-.prf input[type=text]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;min-width:0}
-.prrow .chk{margin:0;align-items:center}
-.prdel,.prtag{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.prtag{margin-top:4px}
-@media (max-width:640px){.prrow{grid-template-columns:1fr}}
+.prrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel)}
+.prf{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);min-width:0}
+.prname input[type=text]{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;min-width:0}
+.prtools{display:flex;align-items:center;gap:14px;white-space:nowrap;padding-bottom:2px}
+.prshow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;margin:0}
+.prfold{grid-column:1/-1}
+.prfolder{display:flex;gap:8px;align-items:center}
+.prfolder input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.prbtn{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.prbtn:hover{border-color:var(--mute)}
+.prtag{margin-top:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+@media (max-width:640px){.prrow{grid-template-columns:1fr}.prtools{justify-content:space-between}}
 .fierybox input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
 .setgrid.three{grid-template-columns:repeat(3,1fr)}
 .setgrid.four{grid-template-columns:repeat(4,1fr)}
@@ -548,10 +553,9 @@ paint();
     const box=$('prList'); box.innerHTML=prPend.length?'':'<p class="modnote">No printers yet. Click Add printer.</p>';
     prPend.forEach(p=>{
       const row=document.createElement('div'); row.className='prrow'; row.dataset.id=p.id;
-      row.innerHTML='<label class="prf"><span>Printer name</span><input type="text" data-f="name" maxlength="40" placeholder="Type the printer name" aria-label="Printer name"></label>'
-        +'<div class="prf"><span>Hot folder</span><div class="fierybox"><input type="text" readonly data-f="dir" placeholder="No folder set" aria-label="Hot folder"><button type="button" data-a="pick">Choose…</button></div></div>'
-        +'<label class="chk prf"><input type="checkbox" data-f="on"><span>Show button</span></label>'
-        +'<button type="button" class="prdel" data-a="del" aria-label="Remove this printer">Remove</button>';
+      row.innerHTML='<label class="prf prname"><span>Printer name</span><input type="text" data-f="name" maxlength="40" placeholder="Type the printer name" aria-label="Printer name"></label>'
+        +'<div class="prtools"><label class="prshow"><input type="checkbox" data-f="on"><span>Show button</span></label><button type="button" class="prbtn" data-a="del" aria-label="Remove this printer">Remove</button></div>'
+        +'<div class="prf prfold"><span>Hot folder</span><div class="prfolder"><input type="text" readonly data-f="dir" placeholder="No folder set" aria-label="Hot folder"><button type="button" class="prbtn" data-a="pick">Choose…</button></div></div>';
       row.querySelector('[data-f=name]').value=p.name||'';
       row.querySelector('[data-f=dir]').value=p.dir||'';
       row.querySelector('[data-f=on]').checked=!!p.on;
