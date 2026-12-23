@@ -796,10 +796,10 @@ function make(PDFLib, FK) {
           const off = Math.min(markCfg().OFF, b + 1.5), len = Math.min(markCfg().LEN, y0 - off - 0.05*IN), lenh = Math.min(markCfg().LEN, x0 - off - 0.05*IN);
           const R = x0 + 2*PW, Tp = y0 + PH;
           if (o.trimMarks && !(side === 'BACK' && o.trimBack === false)) {
-            for (const xx of [x0, R]) { Lb(page, xx, Tp+off, xx, Tp+off+len); Lb(page, xx, y0-off, xx, y0-off-len); }
-            for (const yy of [y0, Tp]) { Lb(page, x0-off, yy, x0-off-lenh, yy); Lb(page, R+off, yy, R+off+lenh, yy); }
+            // 7.20.1: marks at the outer edges and at the centre, so each page shows its own finish size (PW x PH) on both sides
             const fx = x0 + PW;
-            Lb(page, fx, Tp+off, fx, Tp+off+len, [2, 2]); Lb(page, fx, y0-off, fx, y0-off-len, [2, 2]);
+            for (const xx of [x0, fx, R]) { Lb(page, xx, Tp+off, xx, Tp+off+len); Lb(page, xx, y0-off, xx, y0-off-len); }
+            for (const yy of [y0, Tp]) { Lb(page, x0-off, yy, x0-off-lenh, yy); Lb(page, R+off, yy, R+off+lenh, yy); }
           }
           // cutter numbers: the outer trims (head, foot, fore edges); the spine fold is not cut. Back printed only when Print on = both sides.
           if (o.cutter && (side === 'FRONT' || cutCfg().both)) {
@@ -812,7 +812,7 @@ function make(PDFLib, FK) {
             const a = pair[0] + 1, c = pair[1] + 1;
             const lab = i => all[i] === blank ? 'blank' : all[i] === padPiece ? `${i + 1} (extra)` : String(i + 1);
             const left = [`SHEET ${s+1} of ${order.length} ${side}`, `Pages ${lab(pair[0])} | ${lab(pair[1])}`, `Page size: ${inch(PW)} x ${inch(PH)}`, `Sheet: ${inch(SWp)} x ${inch(SHp)}`];
-            const right = [`Bleed: ${inch(b)}`, 'Dashed mark = fold', rotBack ? 'Back rotated 180°' : 'Back not rotated', `Print: 100%, flip on ${flipTxt} edge`];
+            const right = [`Bleed: ${inch(b)}`, 'Centre marks = fold and page edge', rotBack ? 'Back rotated 180°' : 'Back not rotated', `Print: 100%, flip on ${flipTxt} edge`];
             if (o.note) right.push(o.note);
             infoBar(job, page, [left.join('   |   '), right.join('   |   ')], [x0, x0 + PW], PW, y0);
           }
