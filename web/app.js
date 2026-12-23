@@ -692,7 +692,11 @@ async function build() {
       o.padColor = rgb.map(v => v / 255);
     }
     // heavy artwork pages (many full-size images) are previewed from a light copy; the saved file uses the originals
-    const heavy = pick.map(k => !FULL_BUILD && src[k].f.kind === 'pdf' && pagePixels(src[k].f.doc.getPage(src[k].i)) > HEAVY_PX);
+    // a job is also heavy when its pages add up to many image pixels (each page alone may be small): then every PDF page is previewed light
+    const pxOf = k => src[k].f.kind === 'pdf' ? pagePixels(src[k].f.doc.getPage(src[k].i)) : 0;
+    const pxAll = FULL_BUILD ? 0 : pick.reduce((t, k) => t + pxOf(k), 0);
+    const jobHeavy = pxAll > JOB_HEAVY_PX;
+    const heavy = pick.map(k => !FULL_BUILD && src[k].f.kind === 'pdf' && (jobHeavy || pxOf(k) > HEAVY_PX));
     if (!FULL_BUILD) st.lite = heavy.some(Boolean);
     const pieces = [];
     for (const [n, k] of pick.entries()) {
@@ -1006,7 +1010,8 @@ async function build() {
 /* ---------- light preview of heavy artwork (the saved print file always keeps the originals) ---------- */
 let FULL_BUILD = false;
 const HEAVY_PX = 40e6;     // total image pixels on one artwork page above which the preview uses a light copy
-const RASTER_DPI = 200;
+const JOB_HEAVY_PX = 150e6; // total image pixels across the whole job above which all PDF pages preview light
+const RASTER_DPI = 110;   // preview resolution for heavy pages (on screen only; the saved file uses the originals)
 function pagePixels(page) {
   const ctx = page.node.context, N = k => PDFLib.PDFName.of(k), seen = new Set(); let total = 0;
   const num = v => { const o = v && ctx.lookup(v); return o && o.asNumber ? o.asNumber() : 0; };
@@ -1036,8 +1041,8 @@ async function rasterPage(f, i) {
     const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
     const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     await p.render({ canvasContext: cx, viewport: vp }).promise;
-    const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92))).arrayBuffer());
-    p.cleanup(); c.width = c.height = 0;
+    const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8))).arrayBuffer());
+    p.cleanup(); c.width = c.height = 0; doc.cleanup();   // release decoded images so memory does not build up page after page
     const out = await PDFLib.PDFDocument.create(), pg = out.addPage([vw, vh]);
     const img = await out.embedJpg(jpg); pg.drawImage(img, { x: 0, y: 0, width: vw, height: vh });
     const op = f.doc.getPage(i);
