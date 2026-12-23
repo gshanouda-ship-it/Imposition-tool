@@ -3398,63 +3398,54 @@ async function saveFile(name, bytes, mime) {
   toast(`Saving ${name}`);
 }
 $('saveOut').addEventListener('click', async () => { if (!st.out) return; const r = await confirmSave(st.outName); if (!r) return; const bytes = st.lite ? (await fullOutput()).out : st.out; if (bytes) saveFile(st.outName, bytes); });
-// Fiery hot folder (set in Settings > Fiery): the finished sheet is copied into the folder the Fiery server watches
-const FIERY_K = 'p3i.fieryDir';
-const fieryDir = () => { try { return localStorage.getItem(FIERY_K) || ''; } catch (e) { return ''; } };
-// the button is shown only when Settings > Fiery has it switched on (which needs a folder)
-const FIERY_ON_K = 'p3i.fieryOn';
-const fieryOn = () => { try { return localStorage.getItem(FIERY_ON_K) === 'true'; } catch (e) { return false; } };
-// Send to Fiery is on only when a sheet exists and a Fiery folder is set
-function syncFiery() {
-  const b = $('sendFiery'); if (!b || !$('saveOut')) return;
-  b.style.display = fieryOn() ? '' : 'none';
-  const has = !!fieryDir();
-  b.disabled = $('saveOut').disabled || !has;
-  b.title = has ? `Copy the imposed PDF into ${fieryDir()}` : 'Set the Fiery hot folder in Settings > Fiery first';
+// Printers (7.20.2): one list in Settings > Direct Print. Each printer that is shown gets a button, "Send to Printer <name>",
+// that copies the finished sheet into that printer's hot folder. The buttons are built from the list.
+const PR_K = 'p3i.printers';
+function prMigrate() {
+  let a = [];
+  try {
+    const fd = localStorage.getItem('p3i.fieryDir'), fo = localStorage.getItem('p3i.fieryOn') === 'true', ud = localStorage.getItem('p3i.fujiDir'), uo = localStorage.getItem('p3i.fujiOn') === 'true';
+    if (fd) a.push({ id: 'm1', name: '', dir: fd, on: fo });
+    if (ud) a.push({ id: 'm2', name: '', dir: ud, on: uo });
+    if (a.length) { localStorage.setItem(PR_K, JSON.stringify(a)); ['p3i.fieryDir', 'p3i.fieryOn', 'p3i.fujiDir', 'p3i.fujiOn'].forEach(k => localStorage.removeItem(k)); }
+  } catch (e) {}
+  return a;
 }
-if ($('sendFiery')) $('sendFiery').addEventListener('click', async () => {
-  if (!st.out) return;
-  const dir = fieryDir(); if (!dir) { syncFiery(); return; }
+function prRead() {
+  try { const v = localStorage.getItem(PR_K); if (v !== null) { const a = JSON.parse(v); if (Array.isArray(a)) return a; } } catch (e) {}
+  return prMigrate();
+}
+function syncPrinters() {
+  const host = $('prBtns'); if (!host) return;
+  const list = prRead().filter(p => p.on && p.dir);
+  const ready = !!($('saveOut') && !$('saveOut').disabled);
+  host.innerHTML = '';
+  list.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.dataset.pid = p.id; b.dataset.help = 'sendPrinter';
+    b.disabled = !ready; b.title = `Copy the imposed PDF into ${p.dir}`;
+    b.textContent = `Send to Printer ${p.name || '(unnamed)'}`;
+    host.appendChild(b);
+  });
+  host.hidden = !list.length;
+}
+if ($('prBtns')) $('prBtns').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-pid]'); if (!b || !st.out) return;
+  const p = prRead().find(x => x.id === b.dataset.pid); if (!p || !p.dir) { syncPrinters(); return; }
   const d = deskApi();
-  if (!d || !d.writeToDir) { toast('Sending to Fiery works in the Imposition Tool desktop app'); return; }
+  if (!d || !d.writeToDir) { toast('Sending to a printer works in the Imposition Tool desktop app'); return; }
   const bytes = st.lite ? (await fullOutput()).out : st.out; if (!bytes) return;
-  const r = await d.writeToDir(dir, st.outName, bytes);
-  if (r && r.ok) toast(`Sent ${st.outName} to the Fiery hot folder`);
+  const label = p.name || 'the printer';
+  const r = await d.writeToDir(p.dir, st.outName, bytes);
+  if (r && r.ok) toast(`Sent ${st.outName} to ${label}`);
   else {
-    toast((r && r.error) || 'Could not send to the Fiery hot folder');
-    if (r && r.missing) { try { localStorage.removeItem(FIERY_K); } catch (e) {} syncFiery(); }
+    toast((r && r.error) || `Could not send to ${label}`);
+    if (r && r.missing) { try { localStorage.setItem(PR_K, JSON.stringify(prRead().map(x => x.id === p.id ? { ...x, dir: '', on: false } : x))); } catch (e) {} syncPrinters(); }
   }
 });
-if ($('saveOut') && $('sendFiery')) new MutationObserver(syncFiery).observe($('saveOut'), { attributes: true, attributeFilter: ['disabled'] });
-window.addEventListener('storage', e => { if (e.key === FIERY_K || e.key === FIERY_ON_K) syncFiery(); if (e.key === FUJI_K || e.key === FUJI_ON_K) syncFuji(); });
-syncFiery();
-
-// Send to Fuji PrintStation: same pattern, its own hot folder and its own on/off switch in Settings > Direct Print
-const FUJI_K = 'p3i.fujiDir', FUJI_ON_K = 'p3i.fujiOn';
-const fujiDir = () => { try { return localStorage.getItem(FUJI_K) || ''; } catch (e) { return ''; } };
-const fujiOn = () => { try { return localStorage.getItem(FUJI_ON_K) === 'true'; } catch (e) { return false; } };
-function syncFuji() {
-  const b = $('sendFuji'); if (!b || !$('saveOut')) return;
-  b.style.display = fujiOn() ? '' : 'none';
-  const has = !!fujiDir();
-  b.disabled = $('saveOut').disabled || !has;
-  b.title = has ? `Copy the imposed PDF into ${fujiDir()}` : 'Set the Fuji PrintStation hot folder in Settings > Direct Print first';
-}
-if ($('sendFuji')) $('sendFuji').addEventListener('click', async () => {
-  if (!st.out) return;
-  const dir = fujiDir(); if (!dir) { syncFuji(); return; }
-  const d = deskApi();
-  if (!d || !d.writeToDir) { toast('Sending to Fuji PrintStation works in the Imposition Tool desktop app'); return; }
-  const bytes = st.lite ? (await fullOutput()).out : st.out; if (!bytes) return;
-  const r = await d.writeToDir(dir, st.outName, bytes);
-  if (r && r.ok) toast(`Sent ${st.outName} to the Fuji PrintStation hot folder`);
-  else {
-    toast((r && r.error) || 'Could not send to the Fuji PrintStation hot folder');
-    if (r && r.missing) { try { localStorage.removeItem(FUJI_K); } catch (e) {} syncFuji(); }
-  }
-});
-if ($('saveOut') && $('sendFuji')) new MutationObserver(syncFuji).observe($('saveOut'), { attributes: true, attributeFilter: ['disabled'] });
-syncFuji();
+if ($('saveOut') && $('prBtns')) new MutationObserver(syncPrinters).observe($('saveOut'), { attributes: true, attributeFilter: ['disabled'] });
+window.addEventListener('storage', e => { if (e.key === PR_K) syncPrinters(); });
+syncPrinters();
 $('saveDesign').addEventListener('click', async () => { if (!st.files.length) return; const b = await designBytes(); saveFile(st.designName, b); });
 
 let tt; function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hide'), 3200); }
@@ -3559,8 +3550,7 @@ const HELP = {
   prepDoc: ['Document prep', 'Makes a new document from the pages you choose: folded cards, side-by-side spreads or single pages. Download it, or use it in the job.'],
   imgBefore: ['Before and after', 'Shows the original and the result.'],
   imgReset: ['Reset', 'Resets all settings.'],
-  sendFiery: ['Send to Fiery', 'Copies the finished imposed PDF into the Fiery hot folder, which the Fiery server watches. Shown only when it is switched on in Settings → Direct Print, and it needs a folder there.'],
-  sendFuji: ['Send to Fuji PrintStation', 'Copies the finished imposed PDF into the Fujifilm PrintStation hot folder for a GX, GP or Revoria press. Shown only when it is switched on in Settings → Direct Print, and it needs a folder there.'],
+  sendPrinter: ['Send to Printer', 'Copies the finished imposed PDF into that printer’s hot folder. Printers are set up in Settings → Direct Print: type a name, choose the hot folder and tick Show button.'],
   gapSwap: ['Swap gaps', 'Lets the tool use the vertical gap between columns and the horizontal gap between rows when that fits more pieces.'],
   trimBack: ['Trim marks on both sides', 'Prints the trim marks on the back of double-sided sheets too. Turn it off to keep the back clean (the marks still print on the front).'],
   minMargin: ['Smallest margin', 'The least space kept between the pieces and the paper edge, for the trim marks.'],

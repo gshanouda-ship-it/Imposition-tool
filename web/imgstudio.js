@@ -446,7 +446,7 @@ function exportInit() {
     const hs = $('saveDesign') && $('saveDesign').previousElementSibling;
     if (hs && hs.classList.contains('hsep')) hs.remove();
     const pb = $('printBtn'); if (pb) pb.classList.remove('hide');   // shown again inside the Export section
-    move(box, ['savePreset', 'saveDesign', 'saveCover', 'saveOut', 'sendFiery', 'sendFuji', 'printBtn']);   // 7.5.3: Print is one of the export options
+    move(box, ['savePreset', 'saveDesign', 'saveCover', 'saveOut', 'prBtns', 'printBtn']);   // 7.5.3: Print is one of the export options
     mainT.appendChild(s);
   }
   const cutT = document.querySelector('#cutApp > aside.ticket');

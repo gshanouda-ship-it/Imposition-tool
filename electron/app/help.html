@@ -324,13 +324,14 @@ const TOPICS = [
         'Click Confirm to keep the change, or Cancel to undo it.',
         'To change the order, choose a sort in Sort modules: Custom order (then move modules up or down with the arrows), Name A to Z, or Name Z to A.'],
       tips: ['At least one module has to stay on.', 'The order you set is used on the start screen and in the New tab menu.'] },
-    { id: 'direct', ico: '⇪', title: 'Direct Print: Fiery and Fuji PrintStation', lead: 'Send the finished PDF straight to a printer’s hot folder. Send to Fiery goes to the Xerox Fiery Command WorkStation. Send to Fuji PrintStation goes to the Fujifilm PrintStation for a GX, GP or Revoria press.',
+    { id: 'direct', ico: '⇪', title: 'Direct Print: your printers', lead: 'Send the finished PDF straight to a printer’s hot folder. You add each printer yourself, with a name you choose, so any brand can be used, and as many printers as you need.',
       steps: [
         'Choose File > Preferences… (Ctrl+,), then click Direct Print.',
-        'Under Xerox Fiery Command WorkStation or Fujifilm PrintStation, click Choose… and pick the hot folder that the printer’s server watches.',
-        'Tick Show the Send to Fiery button or Show the Send to Fuji PrintStation button, then click Confirm. Ticking a button needs its folder.',
-        'Make a sheet, then click the Send button in the Export section to copy the PDF into the folder.'],
-      tips: ['A send button is hidden until it is switched on, and stays disabled until a sheet is ready.', 'Clear removes a folder. A button that is switched on cannot be confirmed without its folder.'] },
+        'Click + Add printer. Type the name you want to see, for example Xerox Iridesse 1 or Monica Minolta.',
+        'Click Choose… and pick the hot folder that the printer’s software watches.',
+        'Tick Show button, then click Confirm. A printer with its button on needs a name and a folder.',
+        'Make a sheet, then click the Send to Printer button for that printer in the Export section to copy the PDF into its folder.'],
+      tips: ['Each printer that is shown gets its own button, named Send to Printer followed by its name. Buttons stay disabled until a sheet is ready.', 'Remove deletes a printer from the list. Untick Show button to hide a printer’s button without deleting it.'] },
   ]},
   { group: 'Presets', items: [
     { id: 'presets', ico: '▦', title: 'Presets', lead: 'A preset saves the whole setup of a job under a name, so you can use it again. Presets are shared by every tab. The tool includes built-in presets for common 12 × 18, 11 × 17 and booklet jobs.',
@@ -436,7 +437,7 @@ const TOPICS = [
         'Layout, Data Merge and Mailings: click Save imposed PDF in the Export section.',
         'Contour: click Save cut-ready PDF to save the artwork and cut lines on separate layers, or Save print-ready design to save only the artwork with its bleed.',
         'Use Cut lines only to save the cut lines without the artwork, and Download as image or High-quality image to save a picture of the sheet.',
-        'Send to Fiery and Send to Fuji PrintStation copy the imposed PDF into a printer’s hot folder. Both are described in Direct Print.',
+        'Send to Printer copies the imposed PDF into the hot folder of a printer you added in Direct Print. Each printer has its own button.',
         'Before the PDF is saved, the “Before you save” box shows your cutter offset. Click Save PDF to continue or Cancel to go back.'] },
     { id: 'print', ico: '⎙', title: 'Printing', lead: 'Print sends the current sheet to a printer. The print settings are saved as your defaults.',
       steps: [
@@ -491,7 +492,7 @@ const TOPICS = [
       steps: [
         'Converter (ruler icon in the header): converts measurements between inches, centimetres and millimetres. Type in either box and the other box updates.',
         'Presets (in the header): saves the setup of a job under a name, so you can use it again.',
-        'Direct Print: sends the finished PDF to a Fiery or Fuji PrintStation folder, when those are set up in Preferences.',
+        'Direct Print: sends the finished PDF to the hot folder of each printer you add in Preferences, with one button per printer.',
         'Preferences (File > Preferences, Ctrl+,): chooses the appearance, the module tabs, the section rail, trim marks, cutter numbers, documents and the window, and the modules that are on.',
         'Help and About (Help menu): this guide, and the version and copyright of the program.'],
       tips: [] },

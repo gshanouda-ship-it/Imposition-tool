@@ -1185,6 +1185,7 @@ body .mrail.atend .mrb:not(.cue)[aria-pressed=true] .mi,body .mrail.atend .mrb:n
 html[data-ready=no] header{border-bottom-color:#d98880!important}
 html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 </style>
+<style id="prBtnsCss">.prbtns{display:flex;flex-direction:column;gap:8px}.prbtns[hidden]{display:none}</style>
 </head>
 <body>
 <header>
@@ -1211,8 +1212,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
   <button class="btn" id="saveDesign" disabled>Save print-ready design</button>
   <button class="btn hide" id="saveCover">Save cover PDF</button>
   <button class="btn pri" id="saveOut" disabled>Save imposed PDF</button>
-<button class="btn" id="sendFiery" disabled title="Copy the imposed PDF into the Fiery hot folder">Send to Fiery</button>
-<button class="btn" id="sendFuji" disabled title="Copy the imposed PDF into the Fuji PrintStation hot folder">Send to Fuji PrintStation</button>
+<div id="prBtns" class="prbtns" hidden></div>
   <button class="btn hide" id="printBtn" type="button" disabled title="Print this sheet to a printer">Print</button>
   </div>
 
@@ -2217,7 +2217,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Word editing:</b> a ribbon with formatting, superscript and subscript, line spacing, links, find and replace (not case-sensitive), print, and saving as a .docx file.</li>
         <li><b>PDF editing:</b> File, Edit, View, Comment and Pages menus. Add text, highlight, rectangles, whiteout, drawing and pictures; rotate pages, insert blank pages, delete pages, and jump to the first or last page. Undo covers page changes, and Save writes a new PDF.</li>
         <li><b>Modules:</b> Settings → Modules lets you switch on only the tools you use. The home cards and the New tab menu show only the modules that are on, at least one stays on, and Cancel reverts any change.</li>
-        <li><b>Direct Print:</b> Settings → Direct Print has a hot-folder setting for each printer. Send to Fiery (Xerox Fiery Command WorkStation) and Send to Fuji PrintStation (Fujifilm GX, GP or Revoria) copy the finished PDF into that folder. Each button is optional: it appears in the Export section only when it is switched on, and switching it on needs its folder. Without a sheet to send, the button stays disabled.</li>
+        <li><b>Direct Print:</b> Settings → Direct Print is a list of your printers. Add each one with a name you type and its hot folder. Each printer that is shown gets a button in the Export section, named Send to Printer followed by its name, and copies the finished PDF into that folder. Buttons stay disabled until a sheet is ready.</li>
+        <li><b>Printers (7.20.2):</b> any number of printers, of any brand, each with its own name and hot folder. Existing Fiery and Fuji folders are moved into the list the first time you open it; name them there.</li>
         <li><b>Cutter numbers:</b> set separately for horizontal cuts and vertical cuts, in File → Preferences → Cutter numbers. Horizontal cuts: Left or Right of the artwork, Above, Centred or Below the cutting line, and offsets. Vertical cuts: Above or Below the trim marks, Left, Centred or Right of the cutting line, and offsets. Horizontal-cut numbers can also turn automatically to run up the page when they do not fit across the margin. Each option has a short explanation under it, and the font size and colour are set there too.</li>
       </ul>
     </div>
