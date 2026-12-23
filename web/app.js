@@ -42,8 +42,8 @@ const GENERIC = { rotateBack: true, artRot: '0', layout: 'step', sides: 'double'
 const TEMPLATES = [
   ['Step & repeat, double-sided (any paper)', { ...GENERIC }],
   ['Step & repeat, single-sided (any paper)', { ...GENERIC, sides: 'single' }],
-  ['N-up, double-sided (any paper)', { ...GENERIC, layout: 'nup', arrange: 'nupOrder' }],
-  ['N-up, single-sided (any paper)', { ...GENERIC, layout: 'nup', sides: 'single', arrange: 'nupOrder' }],
+  ['N-up, double-sided (any paper)', { ...GENERIC, layout: 'nup', arrange: 'nupFill' }],
+  ['N-up, single-sided (any paper)', { ...GENERIC, layout: 'nup', sides: 'single', arrange: 'nupFill' }],
   ['Cards & tickets 12x18, double-sided', { ...GENERIC, paper: [12, 18], orient: 'landscape' }],
   ['Cards & tickets 12x18, single-sided', { ...GENERIC, paper: [12, 18], orient: 'landscape', sides: 'single' }],
   ['Cards & tickets 11x17, double-sided', { ...GENERIC, paper: [11, 17] }],
@@ -53,9 +53,9 @@ const TEMPLATES = [
   ['11x17 step & repeat, double-sided', { ...GENERIC, paper: [11, 17] }],
   ['11x17 step & repeat, single-sided', { ...GENERIC, paper: [11, 17], sides: 'single' }],
   ['12x18 N-up, double-sided', { ...GENERIC, paper: [12, 18], layout: 'nup' }],
-  ['12x18 N-up, single-sided', { ...GENERIC, paper: [12, 18], layout: 'nup', sides: 'single', arrange: 'nupOrder' }],
+  ['12x18 N-up, single-sided', { ...GENERIC, paper: [12, 18], layout: 'nup', sides: 'single', arrange: 'nupFill' }],
   ['11x17 N-up, double-sided', { ...GENERIC, paper: [11, 17], layout: 'nup' }],
-  ['11x17 N-up, single-sided', { ...GENERIC, paper: [11, 17], layout: 'nup', sides: 'single', arrange: 'nupOrder' }],
+  ['11x17 N-up, single-sided', { ...GENERIC, paper: [11, 17], layout: 'nup', sides: 'single', arrange: 'nupFill' }],
   ['Booklet 8.5x11 on 18x12 (trim, marks)', { ...GENERIC, paper: [12, 18], layout: 'booklet', binding: 'saddle', bookMode: 'trim', pageSize: '8.5x11', rotateBack: true }],
   ['Booklet 8.5x11 on 17x11 (fold & staple)', { ...GENERIC, paper: [11, 17], layout: 'booklet', binding: 'saddle', bookMode: 'fit', rotateBack: true }],
   ['Booklet 5.5x8.5 on 8.5x11 (fold & staple)', { ...GENERIC, paper: [8.5, 11], layout: 'booklet', binding: 'saddle', bookMode: 'fit', rotateBack: true }],
@@ -184,8 +184,8 @@ function segs() {
   $('ncrNumOrderF').classList.toggle('hide', val('ncrSize') !== 'half');
   $('numOpts').classList.toggle('hide', !val('numOn')); $('ncrNamesF').classList.toggle('hide', !val('ncrNamesOn'));
 }
-$('layoutSeg').addEventListener('change', e => { st.layout = e.target.value; if (e.target.value === 'nup') $('arrange').value = 'nupOrder'; segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
-$('sidesSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sides = b.dataset.v; printDefaults('sides'); segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
+$('layoutSeg').addEventListener('change', e => { st.layout = e.target.value; if (e.target.value === 'nup') $('arrange').value = 'nupFill'; segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
+$('sidesSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sides = b.dataset.v; if (st.layout === 'nup') $('arrange').value = 'nupFill'; printDefaults('sides'); segs(); schedule(); if (typeof paintMerge === 'function' && MG) paintMerge(); });
 // print defaults (7.19.3): double-sided turns on trim marks on both sides; a fold turns on fold marks and FOLD numbers
 // they are set when the choice is made and when the app opens, so a saved 'off' from an older job does not hide them
 function printDefaults(why) {
