@@ -365,7 +365,7 @@ function make(PDFLib, FK) {
     const posOf = (v, map, old) => map[v] || (['near', 'center', 'far'].includes(old) ? old : 'near');
     // vertical cuts have their own offsets (vhOff along the cut, vvOff outward); older settings fall back to hOff / vOff
     return { hOff: num(c.hOff, 0, -1, 1), vOff: num(c.vOff, 0, -1, 1), vhOff: num(c.vhOff !== undefined ? c.vhOff : c.hOff, 0, -1, 1), vvOff: num(c.vvOff !== undefined ? c.vvOff : c.vOff, 0, -1, 1), size: num(c.size, 8, 5, 14), col: c.color === 'reg' ? REG : BLACK,
-      rel: c.relative !== false, side: pick(c.side, ['left', 'right'], 'left'), top: pick(c.top, ['top', 'bottom'], 'top'),
+      rel: c.relative !== false, side: pick(c.side, ['left', 'right', 'both'], 'left'), top: pick(c.top, ['top', 'bottom', 'both'], 'top'),
       orientH: pick(c.orientH, ['auto', 'horizontal', 'vertical'], 'auto'),   // numbers beside horizontal cuts: across, turned, or automatic
       alignH: posOf(c.posH, { above: 'far', center: 'center', below: 'near' }, c.align),   // numbers beside horizontal cuts: above / centred / below the line
       alignV: posOf(c.posV, { left: 'far', center: 'center', right: 'near' }, c.align),   // numbers beside vertical cuts: left / centred / right of the line
@@ -477,10 +477,12 @@ function make(PDFLib, FK) {
     const gapsV = C.vcuts.slice(1).map((v, i) => v - C.vcuts[i]), gapMin = gapsV.length ? Math.min(...gapsV) : 99;
     // the vertical numbers are turned, so they only need room across the sheet for their height; they keep the chosen size unless two cut lines are closer than that
     const fst = gapMin >= capIn(fs) + 0.03 ? fs : fs*0.8125;
-    C.hcuts.forEach(y => {
+    // Location "Both sides" (7.20.11, opt-in): numbers go on each side the setting names, so every corner of the sheet gets its numbers
+    const sidesH = cc.side === 'both' ? ['left', 'right'] : [cc.side], tops = cc.top === 'both' ? ['top', 'bottom'] : [cc.top];
+    C.hcuts.forEach(y => sidesH.forEach(side => {
       const t = C.labH(y), w = wFn(t, fs), cap = capIn(fs);
       // across the margin (the usual way): the text reads left to right beside the cut
-      const x = cc.side === 'left' ? L - g0 - cc.hOff - w : R + g0 + cc.hOff;
+      const x = side === 'left' ? L - g0 - cc.hOff - w : R + g0 + cc.hOff;
       let base = cc.alignH === 'near' ? y + cap : cc.alignH === 'far' ? y : y + cap/2;
       base -= cc.vOff;
       const across = x >= 0.02 && x + w <= sw - 0.02 && base - cap >= 0.02 && base <= sh - 0.02;
@@ -490,20 +492,20 @@ function make(PDFLib, FK) {
         return;
       }
       // turned (automatic, when there is no room across, or always turned): the text runs up the page in the side margin
-      const colB = cc.side === 'left' ? L - g0 - cc.hOff : R + g0 + cc.hOff + cap;   // baseline; the glyphs sit to its left
+      const colB = side === 'left' ? L - g0 - cc.hOff : R + g0 + cc.hOff + cap;   // baseline; the glyphs sit to its left
       const origin = (cc.alignH === 'near' ? y + w : cc.alignH === 'far' ? y : y + w/2) - cc.vOff;   // bottom end of the text
       const fitsTurned = colB - cap >= 0.02 && colB <= sw - 0.02 && origin - w >= 0.02 && origin <= sh - 0.02;
       if (!fitsTurned) return note('cutter numbers beside the horizontal cuts do not fit on the sheet; reduce the offset or the margin');
       out.push({ kind: 'side', rot: true, text: t, x: colB - cap, y: origin - w, size: fs, yCut: y, pdfX: colB * IN, pdfY: (sh - origin) * IN });
-    });
+    }));
     // numbers beside vertical cuts run up the page along the cut mark (rotated 90 degrees, reading upward)
-    C.vcuts.forEach(xv => {
+    C.vcuts.forEach(xv => tops.forEach(top => {
       const t = C.labV(xv), w = wFn(t, fst), cap = capIn(fst);
       const b = xv + cc.vhOff + (cc.alignV === 'near' ? cap : cc.alignV === 'far' ? 0 : cap/2);   // baseline across the page; near = glyphs right of the cut, far = left
-      const origin = cc.top === 'bottom' ? B + g0 + cc.vvOff + w : T - g0 - cc.vvOff;          // bottom end of the text
+      const origin = top === 'bottom' ? B + g0 + cc.vvOff + w : T - g0 - cc.vvOff;          // bottom end of the text
       if (b - cap < 0.02 || b > sw - 0.02 || origin - w < 0.02 || origin > sh - 0.02) return note('cutter numbers beside the vertical cuts do not fit on the sheet; reduce the offset or the margin');
       out.push({ kind: 'cross', rot: true, text: t, x: b - cap, y: origin - w, size: fst, xCut: xv, pdfX: b * IN, pdfY: (sh - origin) * IN });
-    });
+    }));
     out.forEach(s => { if (s.pdfX === undefined) { s.pdfX = s.x * IN; s.pdfY = (sh - s.y) * IN; } });
     return out;
   }
