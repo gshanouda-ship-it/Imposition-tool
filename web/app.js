@@ -278,7 +278,8 @@ function fillBinding() {
   sel.innerHTML = BIND_OPTS[key].map(([v, t]) => `<option value="${v}">${BIND_ICON[v] || ''}  ${t}</option>`).join('');
   sel.value = BIND_OPTS[key].some(([v]) => v === cur) ? cur : BIND_OPTS[key][0][0];
 }
-const isLeaves = () => st.layout === 'booklet' && ['perfectFlat', 'coil'].includes(val('binding'));
+// 7.20.15: coil booklets use the spread order like saddle stitch (sheet 1 front = last | first, back = 2 | second-last); only perfect bound flat stays on single leaves
+const isLeaves = () => st.layout === 'booklet' && val('binding') === 'perfectFlat';
 function bindInfo() {
   const b = val('binding'); if (['ncr', 'tickets', 'tent', 'place', 'mail'].includes(st.layout) || !['perfectFlat', 'coil'].includes(b)) return null;
   return { type: b, edge: val('bindEdge'), glue: val('glueW') * IN, pitch: +val('coilPitch') * IN, dia: val('coilDia') * IN, dist: val('coilDist') * IN };
