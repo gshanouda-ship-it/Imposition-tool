@@ -805,6 +805,13 @@ function make(PDFLib, FK) {
           if (o.cutter && (side === 'FRONT' || cutCfg().both)) {
             const trimHere = !!(o.trimMarks && !(side === 'BACK' && o.trimBack === false));
             const CB = cutPlanFrom([x0 / IN, R / IN], [y0 / IN, Tp / IN], o.cutterOffset);
+            // 7.20.3: a saddle booklet's cutter numbers read the finished page: its width (8.5) on one side, and its height (11)
+            // and the space up to the sheet's far margin (11.5) on the other two. The cutter offset is added to each number.
+            { const co = o.cutterOffset || 0, cl = v => uq(Math.floor((v + co)*100 + 0.5 + 1e-9) / 100);
+              const pwI = PW/IN, phI = PH/IN, y0I = y0/IN, TpI = Tp/IN;
+              CB.vcuts = [x0 / IN]; CB.labV = () => cl(pwI);
+              CB.hcuts = [y0I, TpI]; CB.labH = y => cl(Math.abs(y - y0I) < 0.002 ? phI : TpI);
+              CB.top = [CB.fmt(TpI), CB.fmt(phI)]; CB.left = [CB.fmt(pwI)]; }
             drawCutterC(job, page, CB, SWp, SHp, o.cutterOffset, cutNotes, trimHere, false);
             if (side === 'FRONT') info.cut = cutSpotsForC(CB, SWp, SHp, trimHere, [], (s, f) => s.length * 0.58 * f / 72);
           }
