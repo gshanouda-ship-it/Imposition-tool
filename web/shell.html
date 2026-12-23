@@ -587,9 +587,12 @@ paint();
   }
   function open(){ modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); prPend=prCopy(prRead()); $('prNote').textContent=''; renderPr(); render(); $('setM').hidden=false; $('setOk').focus(); }
   function cancel(){ themePend=read(THK,THEMES,'system'); applyTheme(themePend); previewFrames(saved.look,saved.layout); modPend=curMods(); modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); prPend=prCopy(prRead()); $('prNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
-  function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){} const prErr=prCheck(); if(prErr){ $('prNote').textContent=prErr; return; }
-    try{ localStorage.setItem(PRK,JSON.stringify(prPend.map(p=>({...p,name:(p.name||'').trim()})))); }catch(e){}
-    try{ localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); }catch(e){} try{ localStorage.setItem(ORDK,JSON.stringify(modOrderPend)); if(sortPend==='custom') localStorage.removeItem(SORTK); else localStorage.setItem(SORTK,sortPend); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs}; $('setM').hidden=true; }
+  function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){}
+    /* 7.20.6: a printer still missing its name or folder is saved as off, so OK always closes the window */
+    try{ localStorage.setItem(PRK,JSON.stringify(prPend.map(p=>{ const name=(p.name||'').trim(); return {...p,name,on:!!(p.on&&name&&p.dir)}; }))); }catch(e){}
+    try{ localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); }catch(e){} try{ localStorage.setItem(ORDK,JSON.stringify(modOrderPend)); if(sortPend==='custom') localStorage.removeItem(SORTK); else localStorage.setItem(SORTK,sortPend); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs};
+    /* 7.20.6: every setting is saved and the window closes; an incomplete printer is saved as off */
+    $('setM').hidden=true; }
   // called by File > Settings in the desktop app
   window.p3iOpenSettings=open;
   $('layOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-layout]'); if(!b) return; pend.layout=b.dataset.layout; applyBoth(pend.look,pend.layout,pend.tabs); render(); });
