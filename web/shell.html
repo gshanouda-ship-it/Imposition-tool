@@ -493,6 +493,10 @@ paint();
 <div id="prList" aria-live="polite"></div>
 <button type="button" class="prtag" id="prAdd">+ Add printer</button>
 <p class="modnote" id="prNote" role="status"></p></section>
+<section><h3>Pre-file Checkbox</h3>
+<p class="pfhint">What happens to PDF files with trim marks when they are added.</p>
+<label class="pfchk"><input type="checkbox" id="trimAuto"> Split artwork by trim marks automatically<small>On: each box inside the marks becomes its own piece as soon as the file is added. Off: the file is kept as it is, and Page menu › Split artwork by trim marks does the split when you choose.</small></label>
+</section>
 <section><h3>Window</h3>
 <label class="pfchk"><input type="checkbox" id="pfFull"> Open in full screen mode</label>
 <label class="pfchk"><input type="checkbox" id="pfCenter"> Center window on screen<small>Applies when the window is not maximized.</small></label>
@@ -514,6 +518,8 @@ paint();
 <script>
 (function(){
   const LK='p3i.look', YK='p3i.layout', TK='p3i.tabs', RK='p3i.railLab';
+  const TAK='p3i.trimAuto'; let trimPend=localStorage.getItem(TAK)==='true';
+  document.getElementById('trimAuto').addEventListener('change',e=>{ trimPend=e.target.checked; });
   const LOOKS=['classic','soft','studio','flat'], LAYS=['canvas','sidebar','steps'], TABS=['a','b','c','d'];
   const THK='p3i.theme', THEMES=['system','light','dark']; let themePend='system';
   function applyTheme(v){ if(v==='light'||v==='dark') document.documentElement.dataset.theme=v; else document.documentElement.removeAttribute('data-theme');  if(window.p3iDesktop&&typeof window.p3iDesktop.setTheme==='function') window.p3iDesktop.setTheme(v); document.querySelectorAll('#frames iframe').forEach(f=>{ try{ f.contentWindow.postMessage({p3iTheme:v},'*'); }catch(e){} }); }
@@ -585,9 +591,9 @@ paint();
     document.querySelectorAll('#lookOpts [data-look]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.look===pend.look)));
     document.querySelectorAll('#tabOpts [data-tabs]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.tabs===pend.tabs)));
   }
-  function open(){ modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); prPend=prCopy(prRead()); $('prNote').textContent=''; renderPr(); render(); $('setM').hidden=false; $('setOk').focus(); }
+  function open(){ trimPend=localStorage.getItem(TAK)==='true'; $('trimAuto').checked=trimPend; modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); themePend=read(THK,THEMES,'system'); saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}; pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; railPend=read(RK,['text','icons','none'],'text'); modPend=curMods(); $('modNote').textContent=''; renderMods(); prPend=prCopy(prRead()); $('prNote').textContent=''; renderPr(); render(); $('setM').hidden=false; $('setOk').focus(); }
   function cancel(){ themePend=read(THK,THEMES,'system'); applyTheme(themePend); previewFrames(saved.look,saved.layout); modPend=curMods(); modOrderPend=modOrderRead(); sortPend=modSortRead(); renderOrder(); prPend=prCopy(prRead()); $('prNote').textContent=''; $('modNote').textContent=''; railPend=read(RK,['text','icons','none'],'text'); applyBoth(saved.look,saved.layout,saved.tabs); pend={look:saved.look,layout:saved.layout,tabs:saved.tabs}; $('setM').hidden=true; }
-  function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){}
+  function confirm(){ try{ localStorage.setItem(THK,themePend); }catch(e){} try{ localStorage.setItem(TAK,String(trimPend)); }catch(e){}
     /* 7.20.6: a printer still missing its name or folder is saved as off, so OK always closes the window */
     try{ localStorage.setItem(PRK,JSON.stringify(prPend.map(p=>{ const name=(p.name||'').trim(); return {...p,name,on:!!(p.on&&name&&p.dir)}; }))); }catch(e){}
     try{ localStorage.setItem(OFFK,JSON.stringify(MODS.filter(k=>!modPend.includes(k)))); }catch(e){} try{ localStorage.setItem(ORDK,JSON.stringify(modOrderPend)); if(sortPend==='custom') localStorage.removeItem(SORTK); else localStorage.setItem(SORTK,sortPend); }catch(e){} if(window.p3iApplyMods) window.p3iApplyMods(); try{ localStorage.setItem(RK,railPend); localStorage.setItem(LK,pend.look); localStorage.setItem(YK,pend.layout); localStorage.setItem(TK,pend.tabs); }catch(e){} saved={look:pend.look,layout:pend.layout,tabs:pend.tabs};

@@ -1103,16 +1103,20 @@ function make(PDFLib, FK) {
     rects.sort((p, q) => (q[3] - p[3]) || (p[0] - q[0]));
     return rects;
   }
+  // the trim boxes of one page (MediaBox coordinates, lower-left origin); none for a page with a real TrimBox, a rotated page or no marks
+  function trimBoxesOf(pg) {
+    const mb = pg.getMediaBox(), tb = rawBox(pg, 'TrimBox');
+    const whole = !tb || (tb[2] - tb[0] >= mb.width - 1 && tb[3] - tb[1] >= mb.height - 1);
+    if (!whole || ((pg.getRotation().angle || 0) % 360)) return [];
+    const inBox = r => r[0] >= mb.x - 0.5 && r[1] >= mb.y - 0.5 && r[2] <= mb.x + mb.width + 0.5 && r[3] <= mb.y + mb.height + 0.5
+      && (r[2] - r[0] < mb.width - 1 || r[3] - r[1] < mb.height - 1);
+    return trimMarkBoxes(pg).filter(inBox);
+  }
+  // how many pages of a document carry trim marks (used for the hint in Edit document)
+  function trimPageCount(doc) { return doc.getPages().filter(pg => trimBoxesOf(pg).length).length; }
   // returns a new PDFDocument with the split pages, or null when no page has trim marks
   async function splitTrimPages(doc) {
-    const plan = doc.getPages().map(pg => {
-      const mb = pg.getMediaBox(), tb = rawBox(pg, 'TrimBox');
-      const whole = !tb || (tb[2] - tb[0] >= mb.width - 1 && tb[3] - tb[1] >= mb.height - 1);
-      if (!whole || ((pg.getRotation().angle || 0) % 360)) return { mb, rects: [] };
-      const inBox = r => r[0] >= mb.x - 0.5 && r[1] >= mb.y - 0.5 && r[2] <= mb.x + mb.width + 0.5 && r[3] <= mb.y + mb.height + 0.5
-        && (r[2] - r[0] < mb.width - 1 || r[3] - r[1] < mb.height - 1);
-      return { mb, rects: trimMarkBoxes(pg).filter(inBox) };
-    });
+    const plan = doc.getPages().map(pg => ({ mb: pg.getMediaBox(), rects: trimBoxesOf(pg) }));
     if (!plan.some(p => p.rects.length)) return null;
     const out = await PDFLib.PDFDocument.create();
     for (let i = 0; i < plan.length; i++) {
@@ -1126,7 +1130,7 @@ function make(PDFLib, FK) {
     return out;
   }
 
-  return { Job, geom, splitTrimPages, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
+  return { Job, geom, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
 }
 
 root.P3IEngine = { make, IN, STANDARD };

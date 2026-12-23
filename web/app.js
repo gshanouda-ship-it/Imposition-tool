@@ -513,11 +513,12 @@ async function addFiles(list) {
     if (isPdf) {
       try {
         let doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }), data = bytes;
-        const split = await E.splitTrimPages(doc);   // 7.20.8: crop marks found, so each marked box becomes its own page
+        const auto = localStorage.getItem('p3i.trimAuto') === 'true';   // Settings > Pre-file Checkbox: split on add, or leave it to Edit document
+        const split = auto ? await E.splitTrimPages(doc) : null;   // 7.20.8: crop marks found, so each marked box becomes its own page
         if (split) { data = await split.save(); doc = await PDFLib.PDFDocument.load(data, { ignoreEncryption: true, updateMetadata: false });
           toast(`${f.name}: trim marks found, ${doc.getPageCount()} pieces taken from the marks`); }
         const info = doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; });
-        st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info });
+        st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info, trimFound: auto ? 0 : E.trimPageCount(doc) });
       } catch (e) { toast(`Could not read ${f.name}: ${e.message}`); }
     } else if (/^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name)) {
       try { const bmp = await createImageBitmap(new Blob([bytes], { type: f.type || 'image/jpeg' })); st.files.push({ name: f.name, kind: 'img', bytes, bmp, cache: {} }); }
@@ -2462,6 +2463,9 @@ function paintOrg() {
   $('orgUndo').disabled = !ORG.hist.length; $('orgOrig').disabled = !f.orig;
   const sp = w.filter(p => canSplit(p) && visDims(p)[0] > visDims(p)[1] * 1.05).length;
   $('orgHint').classList.toggle('hide', !sp); $('orgHintT').textContent = sp === w.length ? `All ${sp} pages look like booklet spreads (two pages side by side).` : `${sp} page${sp > 1 ? 's look' : ' looks'} like a booklet spread (two pages side by side).`;
+  const tr = f.trimFound || 0;   // 7.20.9: trim marks found in the original file (not split automatically)
+  if (!sp && tr) { $('orgHint').classList.remove('hide'); $('orgHintT').textContent = `Trim marks found on ${tr} page${tr > 1 ? 's' : ''}. Use ☰ Page menu › Split artwork by trim marks to make each marked box a page.`; }
+  $('orgTrim').disabled = !tr; $('orgTrim').title = tr ? 'Each trim-marked box becomes its own page' : 'No trim marks in this file';
   $('orgGrid').innerHTML = w.map((p, i) => {
     const hn = p.half == null ? '' : p.ax === 'h' ? (p.half ? ' right' : ' left') : (p.half ? ' bottom' : ' top');
     const cn = p.crop ? ` · ${E.un(visDims(p)[0] / IN)} × ${E.uq(visDims(p)[1] / IN)}` : '';
@@ -2661,6 +2665,20 @@ function crTargets() {   // the pages a crop change touches: one page, or every 
   return ORG.work.map((p, i) => i).filter(i => (all || i === crIdx()) && !ORG.work[i].blank);   // split halves can be cropped too
 }
 $('orgCrop').addEventListener('click', openCrop);
+$('orgTrim').addEventListener('click', () => openTrimSplit());
+async function openTrimSplit() {   // Page menu: the trim-marked boxes of the chosen page, shown as pieces in the extract window
+  const i = ORG.sel.size ? Math.min(...ORG.sel) : 0, p = ORG.work[i];
+  if (!p || p.blank) { toast('Choose a page with artwork first.'); return; }
+  const rec = orgSrc(p.s), boxes = E.trimBoxesOf(rec.doc.getPage(p.i));
+  if (!boxes.length) { toast('No trim marks found on this page.'); return; }
+  await openExt(i);
+  const vp = (await (await pjs(rec)).getPage(p.i + 1)).getViewport({ scale: 1, rotation: EX.rot });
+  EX.boxes = boxes.map(r => {   // PDF points to fractions of the page as drawn (top-left origin), the same as the extract window uses
+    const a = vp.convertToViewportPoint(r[0], r[1]), b = vp.convertToViewportPoint(r[2], r[3]);
+    return [Math.min(a[0], b[0]) / vp.width, Math.min(a[1], b[1]) / vp.height, Math.max(a[0], b[0]) / vp.width, Math.max(a[1], b[1]) / vp.height]; });
+  EX.sel = 0; paintExt();
+  $('extFound').textContent = `Trim marks: ${EX.boxes.length} piece${EX.boxes.length > 1 ? 's' : ''} found on this page. Choose one, or every piece as its own page.`;
+}
 $('crPage').addEventListener('change', crLoad);
 ['crX', 'crY', 'crW', 'crH'].forEach(id => $(id).addEventListener('input', crDraw));
 /* ---------- Crop by drawing: drag on the page to draw the box, drag inside to move it, drag a corner to resize ---------- */
