@@ -489,16 +489,18 @@ function make(PDFLib, FK) {
       base -= cc.vOff;
       const across = x >= 0.02 && x + w <= sw - 0.02 && base - cap >= 0.02 && base <= sh - 0.02;
       if (cc.orientH !== 'vertical' && (across || cc.orientH === 'horizontal')) {
-        if (!across) return note('cutter numbers beside the horizontal cuts do not fit on the sheet; reduce the offset or the margin');
-        out.push({ kind: 'side', text: t, x, y: base, size: fs, yCut: y, bb: [x, base - cap, x + w, base] });
+        // 7.20.13: a number that would fall off the sheet is moved back onto it (as the Help says), so it is never left out
+        const xc = Math.min(Math.max(x, 0.02), sw - 0.02 - w), bc = Math.min(Math.max(base, cap + 0.02), sh - 0.02);
+        out.push({ kind: 'side', text: t, x: xc, y: bc, size: fs, yCut: y, bb: [xc, bc - cap, xc + w, bc] });
         return;
       }
       // turned (automatic, when there is no room across, or always turned): the text runs up the page in the side margin
       const colB = side === 'left' ? L - g0 - cc.hOff : R + g0 + cc.hOff + cap;   // baseline; the glyphs sit to its left
       const origin = (cc.alignH === 'near' ? y + w : cc.alignH === 'far' ? y : y + w/2) - cc.vOff;   // bottom end of the text
       const fitsTurned = colB - cap >= 0.02 && colB <= sw - 0.02 && origin - w >= 0.02 && origin <= sh - 0.02;
-      if (!fitsTurned) return note('cutter numbers beside the horizontal cuts do not fit on the sheet; reduce the offset or the margin');
-      out.push({ kind: 'side', rot: true, text: t, x: colB - cap, y: origin - w, size: fs, yCut: y, pdfX: colB * IN, pdfY: (sh - origin) * IN });
+      // not fitting turned either: moved back onto the sheet, so the number is still printed
+      const cb = Math.min(Math.max(colB, cap + 0.02), sw - 0.02), og = Math.min(Math.max(origin, w + 0.02), sh - 0.02);
+      out.push({ kind: 'side', rot: true, text: t, x: cb - cap, y: og - w, size: fs, yCut: y, pdfX: cb * IN, pdfY: (sh - og) * IN });
     }));
     // numbers beside vertical cuts run up the page along the cut mark (rotated 90 degrees, reading upward)
     C.vcuts.forEach(xv => tops.forEach(top => {
@@ -521,7 +523,9 @@ function make(PDFLib, FK) {
           out.push({ kind: 'cross', text: t, x: xa, y: base, size: fst, xCut: xv, bb }); return;
         }
       }
-      note('cutter numbers beside the vertical cuts do not fit on the sheet; reduce the offset or the margin');
+      // no room for it at this distance: moved back onto the sheet, so it is still printed
+      const xc = Math.min(Math.max(xv + cc.vhOff + 0.02, 0.02), sw - 0.02 - w), bc = Math.min(Math.max(base, cap + 0.02), sh - 0.02);
+      out.push({ kind: 'cross', text: t, x: xc, y: bc, size: fst, xCut: xv, bb: [xc, bc - cap, xc + w, bc] });
     }));
     out.forEach(s => { if (s.pdfX === undefined) { s.pdfX = s.x * IN; s.pdfY = (sh - s.y) * IN; } });
     return out;
