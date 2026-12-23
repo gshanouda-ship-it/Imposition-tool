@@ -488,7 +488,7 @@ function make(PDFLib, FK) {
       const across = x >= 0.02 && x + w <= sw - 0.02 && base - cap >= 0.02 && base <= sh - 0.02;
       if (cc.orientH !== 'vertical' && (across || cc.orientH === 'horizontal')) {
         if (!across) return note('cutter numbers beside the horizontal cuts do not fit on the sheet; reduce the offset or the margin');
-        out.push({ kind: 'side', text: t, x, y: base, size: fs, yCut: y });
+        out.push({ kind: 'side', text: t, x, y: base, size: fs, yCut: y, bb: [x, base - cap, x + w, base] });
         return;
       }
       // turned (automatic, when there is no room across, or always turned): the text runs up the page in the side margin
@@ -503,8 +503,23 @@ function make(PDFLib, FK) {
       const t = C.labV(xv), w = wFn(t, fst), cap = capIn(fst);
       const b = xv + cc.vhOff + (cc.alignV === 'near' ? cap : cc.alignV === 'far' ? 0 : cap/2);   // baseline across the page; near = glyphs right of the cut, far = left
       const origin = top === 'bottom' ? B + g0 + cc.vvOff + w : T - g0 - cc.vvOff;          // bottom end of the text
-      if (b - cap < 0.02 || b > sw - 0.02 || origin - w < 0.02 || origin > sh - 0.02) return note('cutter numbers beside the vertical cuts do not fit on the sheet; reduce the offset or the margin');
-      out.push({ kind: 'cross', rot: true, text: t, x: b - cap, y: origin - w, size: fst, xCut: xv, pdfX: b * IN, pdfY: (sh - origin) * IN });
+      if (!(b - cap < 0.02 || b > sw - 0.02 || origin - w < 0.02 || origin > sh - 0.02)) {
+        out.push({ kind: 'cross', rot: true, text: t, x: b - cap, y: origin - w, size: fst, xCut: xv, pdfX: b * IN, pdfY: (sh - origin) * IN, bb: [b - cap, origin - w, b, origin] });
+        return;
+      }
+      // 7.20.11: the turned number has no room along a short margin (0.25 in). Print it across instead, when its height fits between the sheet edge and the trim marks.
+      // the across text tries near, then far, and is never printed over a number already placed (a corner is shared with the horizontal numbers)
+      const base = top === 'bottom' ? B + g0 + cc.vvOff + cap : T - g0 - cc.vvOff;              // baseline; the glyphs rise above it
+      const clash = bb => out.some(o => o.bb && !(bb[2] + 0.02 <= o.bb[0] || bb[0] >= o.bb[2] + 0.02 || bb[3] + 0.02 <= o.bb[1] || bb[1] >= o.bb[3] + 0.02));
+      const starts = [cc.alignV === 'far' ? 'far' : 'near', cc.alignV === 'far' ? 'near' : 'far'];
+      for (const al of starts) {
+        const xa = xv + cc.vhOff + (al === 'near' ? 0.02 : -w - 0.02);   // text start, left to right: near = right of the cut, far = left of it
+        const bb = [xa, base - cap, xa + w, base];
+        if (xa >= 0.02 && xa + w <= sw - 0.02 && base - cap >= 0.02 && base <= sh - 0.02 && !clash(bb)) {
+          out.push({ kind: 'cross', text: t, x: xa, y: base, size: fst, xCut: xv, bb }); return;
+        }
+      }
+      note('cutter numbers beside the vertical cuts do not fit on the sheet; reduce the offset or the margin');
     }));
     out.forEach(s => { if (s.pdfX === undefined) { s.pdfX = s.x * IN; s.pdfY = (sh - s.y) * IN; } });
     return out;
