@@ -375,8 +375,11 @@ function make(PDFLib, FK) {
     const { OFF, LEN, W, col } = markCfg();
     const blockW = G.cols*G.cw + (G.cols-1)*G.gx, blockH = G.rows*G.ch + (G.rows-1)*G.gy;
     const x0 = (SW-blockW)/2, y0 = (SH-blockH)/2 + (G.dy || 0), top = y0+blockH, right = x0+blockW;
-    const offv = Math.min(OFF, G.by + 1.5), lenv = Math.min(LEN, y0 - offv - 0.05*IN);
-    const offh = Math.min(OFF, G.bx + 1.5), lenh = Math.min(LEN, x0 - offh - 0.05*IN);
+    // 7.20.8: on a tight sheet the marks share the room left between the trim and the sheet edge, so they stay visible
+    const markRoom = (room, off, len) => { const total = room - 0.05*IN; if (total <= 1) return { off, len: 0 };
+      const o = Math.min(off, total * 0.4); return { off: o, len: Math.min(len, total - o) }; };
+    const vr = markRoom(y0, Math.min(OFF, G.by + 1.5), LEN), hr = markRoom(x0, Math.min(OFF, G.bx + 1.5), LEN);
+    const offv = vr.off, lenv = vr.len, offh = hr.off, lenh = hr.len;
     const L = (a, b, c, d) => page.drawLine({ start: { x: a, y: b }, end: { x: c, y: d }, thickness: W, color: col });
     for (let c = 0; c < G.cols; c++) for (const xx of [x0 + c*(G.cw+G.gx), x0 + c*(G.cw+G.gx) + G.cw]) {
       if (lenv > 1) { L(xx, top+offv, xx, top+offv+lenv); L(xx, y0-offv, xx, y0-offv-lenv); } }
