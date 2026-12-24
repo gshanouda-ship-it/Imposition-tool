@@ -1505,16 +1505,16 @@ function drawBook() {
   $('zhint').textContent = 'Click a page or use ← → to turn · Ctrl + scroll to zoom';
   const hl = $('holes'), bi = st.bind;
   hl.innerHTML = ''; hl.removeAttribute('style');
+  { const coilBooklet = !!(bi && bi.type === 'coil' && st.layout === 'booklet'), sp = bk.querySelector('.spine'); if (sp) sp.style.display = coilBooklet ? 'none' : ''; }
   if (bi && bi.type === 'coil' && st.layout === 'booklet') {
     // the chosen bound edge of each page of the spread
     const pw = r.PW * css, ph = r.PH * css, d = Math.max(3, bi.dia * css), dist = bi.dist * css;
     hl.style.cssText = `left:0;top:0;bottom:auto;width:${2 * pw}px;height:${ph}px;background:none`;
     const dot = (x, y) => { const e = document.createElement('div');
       e.style.cssText = `position:absolute;left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;border:1px solid #2a2a2a`; hl.appendChild(e); };
-    for (const pg of [0, 1]) {
-      if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? pg * pw + dist : (pg + 1) * pw - dist; for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
-      else { const yy = bi.edge === 't' ? dist : ph - dist; for (const x of holeCenters(r.PW, bi)) dot(pg * pw + x * css, yy); }
-    }
+    // one column in the middle of the spread, on the side of the spine the bound edge names; no fold line
+    if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? pw - dist : pw + dist; for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
+    else { const yy = bi.edge === 't' ? dist : ph - dist; for (const x of holeCenters(2 * r.PW, bi)) dot(x * css, yy); }
     hl.classList.remove('hide');
   } else if (bi && bi.type === 'coil' && (bi.edge === 'l' || bi.edge === 'r')) {
     const cs = holeCenters(r.PH, bi);
