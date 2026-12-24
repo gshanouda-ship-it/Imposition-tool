@@ -792,7 +792,10 @@ function make(PDFLib, FK) {
     n = all.length;
     const order = bookletOrder(n, o.binding);
     const bpages = [], cutNotes = [];
-    const x0 = (SWp - 2*PW)/2, y0 = (SHp - PH)/2;
+    // coil: the gap set under Spacing (Horizontal gap) separates the two pages of each spread
+    const sp = o.binding === 'coil' && o.gaps ? Math.max(0, +o.gaps[0] || 0) * IN : 0;
+    if (2*PW + sp + 0.5*IN > SWp + 1e-6) throw new Error(`The spread with the ${uq(sp/IN)}" gap needs ${uq((2*PW + sp)/IN)}" plus margins: it does not fit ${uq(SWp/IN)}" paper.`);
+    const x0 = (SWp - 2*PW - sp)/2, y0 = (SHp - PH)/2;
     const rotBack = fitMode ? o.rotateBackFit : o.rotateBack;
     const flipTxt = fitMode ? (rotBack ? 'LONG' : 'SHORT') : (rotBack ? 'SHORT' : 'LONG');
     const Lb = (pg, a, bb, c, d, dash) => pg.drawLine({ start: { x: a, y: bb }, end: { x: c, y: d }, thickness: 0.25, color: REG, dashArray: dash });
@@ -808,23 +811,29 @@ function make(PDFLib, FK) {
         [0, 1].forEach(k => {
           const pc = all[pair[k]];
           const left = k === 0;
-          const px = (left ? x0 + creep : x0 + PW - creep);
+          const px = (left ? x0 + creep : x0 + PW + sp - creep);
           const m = T(px - b, y0 - b);
-          const clipS = left ? [x0 - b, y0 - b, PW + b, PH + 2*b] : [x0 + PW, y0 - b, PW + b, PH + 2*b];
+          const clipS = left ? [x0 - b, y0 - b, PW + b, PH + 2*b] : [x0 + PW + sp, y0 - b, PW + b, PH + 2*b];
           job.place(page, pc, m, null, clipS);
           { const l = px, bb = y0; let r = [l, bb, l + PW, bb + PH];
             if (rot) r = [SWp - r[2], SHp - r[3], SWp - r[0], SHp - r[1]];
-            info.slots.push({ r, label: pc === blank ? 'Blank' : pc === padPiece ? `Page ${pair[k] + 1} · extra` : 'Page ' + (pair[k] + 1) }); }
+            // coil: the holes go on the chosen edge of each page; 'o' is the outer edge (away from the spine), seen on the sheet
+            let eg = null;
+            if (o.binding === 'coil' && o.bindEdge) {
+              eg = o.bindEdge === 'o' ? (left !== rot ? 'l' : 'r') : o.bindEdge;
+              if (rot && (eg === 't' || eg === 'b')) eg = eg === 't' ? 'b' : 't';
+            }
+            info.slots.push({ r, edge: eg, label: pc === blank ? 'Blank' : pc === padPiece ? `Page ${pair[k] + 1} · extra` : 'Page ' + (pair[k] + 1) }); }
         });
         info.fold = [SWp / 2];
-        if (!fitMode) { info.v = [x0, x0 + 2*PW].map(x => ({ x, label: '' })); info.h = [y0 + PH, y0].map(y => ({ y, label: '' })); }
+        if (!fitMode) { info.v = [x0, x0 + 2*PW + sp].map(x => ({ x, label: '' })); info.h = [y0 + PH, y0].map(y => ({ y, label: '' })); }
         if (!fitMode) {
           const off = Math.min(markCfg().OFF, b + 1.5), len = Math.min(markCfg().LEN, y0 - off - 0.05*IN), lenh = Math.min(markCfg().LEN, x0 - off - 0.05*IN);
-          const R = x0 + 2*PW, Tp = y0 + PH;
+          const R = x0 + 2*PW + sp, Tp = y0 + PH;
           if (o.trimMarks && !(side === 'BACK' && o.trimBack === false)) {
             // 7.20.1: marks at the outer edges and at the centre, so each page shows its own finish size (PW x PH) on both sides
             const fx = x0 + PW;
-            for (const xx of [x0, fx, R]) { Lb(page, xx, Tp+off, xx, Tp+off+len); Lb(page, xx, y0-off, xx, y0-off-len); }
+            for (const xx of [x0, fx, fx + sp, R]) { Lb(page, xx, Tp+off, xx, Tp+off+len); Lb(page, xx, y0-off, xx, y0-off-len); }
             for (const yy of [y0, Tp]) { Lb(page, x0-off, yy, x0-off-lenh, yy); Lb(page, R+off, yy, R+off+lenh, yy); }
           }
           // cutter numbers: the outer trims (head, foot, fore edges); the spine fold is not cut. Back printed only when Print on = both sides.
@@ -847,7 +856,7 @@ function make(PDFLib, FK) {
             const left = [`SHEET ${s+1} of ${order.length} ${side}`, `Pages ${lab(pair[0])} | ${lab(pair[1])}`, `Page size: ${inch(PW)} x ${inch(PH)}`, `Sheet: ${inch(SWp)} x ${inch(SHp)}`];
             const right = [`Bleed: ${inch(b)}`, 'Centre marks = fold and page edge', rotBack ? 'Back rotated 180°' : 'Back not rotated', `Print: 100%, flip on ${flipTxt} edge`, xeroxFeed(flipTxt === 'LONG')];
             if (o.note) right.push(o.note);
-            infoBar(job, page, [left.join('   |   '), right.join('   |   ')], [x0, x0 + PW], PW, y0);
+            infoBar(job, page, [left.join('   |   '), right.join('   |   ')], [x0, x0 + PW + sp], PW, y0);
           }
         }
         if (rot) page.pushOperators(popGraphicsState());

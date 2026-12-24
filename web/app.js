@@ -681,7 +681,7 @@ async function build() {
       cutterOffset: val('cutterOffset'), rotateBack: val('rotateBack'), rotateBackFit: val('rotateBack'), regMarks: val('regMarks'),
       sizeName: (val('sizeName') || '').trim() || 'Finish size', note: noteText(), finQty: ['ncr', 'tickets', 'mail', 'booklet'].includes(st.layout) ? 0 : Math.max(0, Math.round(val('finQty'))), bookletMode: val('bookMode'), binding: val('binding'),
       padOff: !val('padOn'), padWhere: val('padWhere'), padColor: null,
-      bindEdge: bindInfo() ? (val('bindEdge') === 'o' ? 'l' : val('bindEdge')) : null, foldMarks: val('foldMarks'), foldTurn: val('fold') === 'french' ? 'w' : val('foldAxis'),
+      bindEdge: bindInfo() ? val('bindEdge') : null, foldMarks: val('foldMarks'), foldTurn: val('fold') === 'french' ? 'w' : val('foldAxis'),
       bindText: bindInfo() ? `${val('binding') === 'coil' ? 'Coil bound' : 'Perfect bound'}: ${EDGE_NAME[val('bindEdge')]} edge` : '',
       pageSize: parseWH(val('pageSize')), creep: val('creep'), enlarge: val('enlarge'), printMargin: val('printMargin'),
     };
