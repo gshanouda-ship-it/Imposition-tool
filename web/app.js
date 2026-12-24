@@ -1517,7 +1517,9 @@ function drawBook() {
     for (const pg of [0, 1]) {
       if (pg === 0 && bk.classList.contains('cover')) continue;
       if (pg === 1 && bk.classList.contains('backc')) continue;
-      if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? pg * pw + dist : (pg + 1) * pw - dist; for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
+      // Left: the holes sit at the spine, on the right-hand side of the left page and the left-hand side of the right page;
+      // Right: the holes sit on the outer side of each page
+      if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? (pg === 0 ? pw - dist : pw + dist) : (pg === 0 ? dist : 2 * pw - dist); for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
       else { const yy = bi.edge === 't' ? dist : ph - dist; for (const x of holeCenters(r.PW, bi)) dot(pg * pw + x * css, yy); }
     }
     hl.classList.remove('hide');
