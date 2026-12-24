@@ -1512,9 +1512,14 @@ function drawBook() {
     hl.style.cssText = `left:0;top:0;bottom:auto;width:${2 * pw}px;height:${ph}px;background:none`;
     const dot = (x, y) => { const e = document.createElement('div');
       e.style.cssText = `position:absolute;left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;border:1px solid #2a2a2a`; hl.appendChild(e); };
-    // one column in the middle of the spread, on the side of the spine the bound edge names; no fold line
-    if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? pw - dist : pw + dist; for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
-    else { const yy = bi.edge === 't' ? dist : ph - dist; for (const x of holeCenters(2 * r.PW, bi)) dot(x * css, yy); }
+    // the bound edge of each page, as the book will look: the left page on the left half, the right page on the right half (no fold line);
+    // the cover and back cover show the one page that is there
+    for (const pg of [0, 1]) {
+      if (pg === 0 && bk.classList.contains('cover')) continue;
+      if (pg === 1 && bk.classList.contains('backc')) continue;
+      if (bi.edge === 'l' || bi.edge === 'r') { const xx = bi.edge === 'l' ? pg * pw + dist : (pg + 1) * pw - dist; for (const y of holeCenters(r.PH, bi)) dot(xx, y * css); }
+      else { const yy = bi.edge === 't' ? dist : ph - dist; for (const x of holeCenters(r.PW, bi)) dot(pg * pw + x * css, yy); }
+    }
     hl.classList.remove('hide');
   } else if (bi && bi.type === 'coil' && (bi.edge === 'l' || bi.edge === 'r')) {
     const cs = holeCenters(r.PH, bi);
