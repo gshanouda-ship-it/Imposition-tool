@@ -507,26 +507,52 @@ function askLayout() {
   });
   box.querySelector('button').focus();
 }
-// Next step for a booklet: the binding is chosen in a pop-up, not picked silently
-let lastLayoutForBinding;
-function askBinding() {
-  if (document.getElementById('nextStep') || !st.files.length) return;
+// Guided steps: a pop-up for each choice, one after the other. Booklet: binding, then paper. Step & repeat or N-up: sides, then paper.
+// Any way of closing a pop-up (an option, Choose later, Escape, the backdrop) moves on to the next step.
+function askChoice({ title, text, opts, pick, next }) {
+  if (!st.files.length || document.getElementById('nextStep')) return;
   const box = document.createElement('div'); box.id = 'nextStep';
-  box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Next step: choose a binding</h2><p>Booklet is chosen. Pick how it is bound, and the preview and output will follow.</p><div class="nxt-opts">' +
-    BIND_OPTS.booklet.map(([v, t]) => `<button type="button" data-v="${v}">${BIND_ICON[v] || ''} ${t}</button>`).join('') +
+  box.innerHTML = `<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">${title}</h2><p>${text}</p><div class="nxt-opts">` +
+    opts.map(([v, t, ic]) => `<button type="button" data-v="${v}">${ic || ''} ${t}</button>`).join('') +
     '</div><div class="nxt-foot"><button type="button" id="nxtLater">Choose later</button></div></div>';
   document.body.appendChild(box);
-  const close = () => { box.remove(); document.removeEventListener('keydown', esc); };
-  const esc = e => { if (e.key === 'Escape') close(); };
+  const done = v => {
+    box.remove(); document.removeEventListener('keydown', esc);
+    if (v !== undefined) pick(v);
+    if (next) setTimeout(next, 0);
+  };
+  const esc = e => { if (e.key === 'Escape') done(); };
   document.addEventListener('keydown', esc);
   box.addEventListener('click', e => {
     const b = e.target.closest('button[data-v]');
-    if (b) { $('binding').value = b.dataset.v; $('binding').dispatchEvent(new Event('change')); close(); }
-    else if (e.target === box || e.target.id === 'nxtLater') close();
+    if (b) done(b.dataset.v);
+    else if (e.target === box || e.target.id === 'nxtLater') done();
   });
   box.querySelector('button').focus();
 }
-$('layoutSeg').addEventListener('change', e => { const was = lastLayoutForBinding; lastLayoutForBinding = e.target.value; if (e.target.value === 'booklet' && was !== 'booklet') setTimeout(askBinding, 0); });
+function askPaperStep() {
+  if (st.paper) return;   // a paper already chosen for this job
+  askChoice({ title: 'Next step: choose the paper', text: 'Pick the sheet you will print on. You can change it later.',
+    opts: PAPERS.map(p => { const k = p.join('x'); return [k, `${E.un(p[0])} x ${E.un(p[1])} ${E.us()}${PAPER_NAME[k] ? ' · ' + PAPER_NAME[k] : ''}`]; }),
+    pick: v => { $('paperSel').value = v; $('paperSel').dispatchEvent(new Event('change')); } });
+}
+function askSidesStep() {
+  askChoice({ title: 'Next step: single or double-sided', text: 'Single-sided prints one side. Double-sided treats pages in pairs: front and back.',
+    opts: [['single', 'Single-sided'], ['double', 'Double-sided']],
+    pick: v => $('sidesSeg').querySelector(`button[data-v="${v}"]`).click(), next: askPaperStep });
+}
+function askBindingStep() {
+  askChoice({ title: 'Next step: choose a binding', text: 'Booklet is chosen. Pick how it is bound, and the preview and output will follow.',
+    opts: BIND_OPTS.booklet.map(([v, t]) => [v, t, BIND_ICON[v] || '']),
+    pick: v => { $('binding').value = v; $('binding').dispatchEvent(new Event('change')); }, next: askPaperStep });
+}
+let lastLayoutForBinding;
+$('layoutSeg').addEventListener('change', e => {
+  const v = e.target.value, was = lastLayoutForBinding; lastLayoutForBinding = v;
+  if (v === was) return;
+  if (v === 'booklet') setTimeout(askBindingStep, 0);
+  else if (v === 'step' || v === 'nup') setTimeout(askSidesStep, 0);
+});
 async function addFiles(list) {
   if (list && list.length) rememberFolder(list[0]);
   for (const f of list) {
