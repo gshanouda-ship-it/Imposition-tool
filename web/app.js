@@ -117,6 +117,7 @@ function segs() {
   const bnd = val('binding'), flat = bnd === 'perfectFlat' || bnd === 'coil';
   $('creepF').classList.toggle('hide', !(book && bnd === 'saddle'));
   $('bindEdgeF').classList.toggle('hide', !flat); $('glueF').classList.toggle('hide', bnd !== 'perfectFlat');
+  setBindEdgeChoices(book && bnd === 'coil' && st.layout === 'booklet');
   ['coilPitchF', 'coilDiaF', 'coilDistF'].forEach(i => $(i).classList.toggle('hide', bnd !== 'coil'));
   $('bindT').classList.toggle('hide', !flat);
   const sm = val('sizeMode');
@@ -195,6 +196,7 @@ function printDefaults(why) {
 
 document.querySelector('.ticket').addEventListener('input', e => { if (e.target.id !== 'pw' && e.target.id !== 'ph' && e.target.id !== 'layoutSeg') { segs(); schedule(); remember(); } });
 document.querySelector('.ticket').addEventListener('change', () => { segs(); schedule(); remember(); });
+$('binding').addEventListener('change', () => segs());
 
 // Fit on page: no marks, info bar, cutter or fold numbers; those boxes are unticked and locked while it is on
 const EDGE_OFF = ['trimMarks', 'trimBack', 'infoBar', 'cutter', 'foldMarks', 'regMarks'];
@@ -284,13 +286,21 @@ function bindInfo() {
   const b = val('binding'); if (['ncr', 'tickets', 'tent', 'place', 'mail'].includes(st.layout) || !['perfectFlat', 'coil'].includes(b)) return null;
   return { type: b, edge: val('bindEdge'), glue: val('glueW') * IN, pitch: +val('coilPitch') * IN, dia: val('coilDia') * IN, dist: val('coilDist') * IN };
 }
+// booklet + coil: the holes sit on the outer edge of each page (or top/bottom); single leaves keep left/top/right/bottom
+function setBindEdgeChoices(outer) {
+  const sel = $('bindEdge'), key = outer ? 'outer' : 'std', cur = sel.value;
+  if (sel.dataset.set === key) return; sel.dataset.set = key;
+  const want = outer ? [['o', 'Outer edge of each page'], ['t', 'Top'], ['b', 'Bottom']] : [['l', 'Left'], ['t', 'Top'], ['r', 'Right'], ['b', 'Bottom']];
+  sel.innerHTML = want.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  sel.value = want.some(w => w[0] === cur) ? cur : (outer ? 'o' : 'l');
+}
 function holeCenters(len, bi) {
   const end = Math.max(0.2 * IN, bi.dia);
   const n = Math.max(1, Math.floor((len - 2 * end) / bi.pitch + 1e-6) + 1);
   const start = (len - (n - 1) * bi.pitch) / 2;
   return Array.from({ length: n }, (_, i) => start + i * bi.pitch);
 }
-const EDGE_NAME = { l: 'left', r: 'right', t: 'top', b: 'bottom' };
+const EDGE_NAME = { l: 'left', r: 'right', t: 'top', b: 'bottom', o: 'outer' };
 
 /* ---------- presets: built-in ones and your own (shared by every tab), with a manager to use, rename, update, duplicate or delete ---------- */
 const LAYOUT_NAME = { '': 'Select layout type', step: 'Step & repeat', nup: 'N-up', cutstack: 'Cut & stack', booklet: 'Booklet', ncr: 'NCR forms', tickets: 'Event tickets', tent: 'Table tents', place: 'Place cards', mail: 'Mailings' };
@@ -671,7 +681,7 @@ async function build() {
       cutterOffset: val('cutterOffset'), rotateBack: val('rotateBack'), rotateBackFit: val('rotateBack'), regMarks: val('regMarks'),
       sizeName: (val('sizeName') || '').trim() || 'Finish size', note: noteText(), finQty: ['ncr', 'tickets', 'mail', 'booklet'].includes(st.layout) ? 0 : Math.max(0, Math.round(val('finQty'))), bookletMode: val('bookMode'), binding: val('binding'),
       padOff: !val('padOn'), padWhere: val('padWhere'), padColor: null,
-      bindEdge: bindInfo() ? val('bindEdge') : null, foldMarks: val('foldMarks'), foldTurn: val('fold') === 'french' ? 'w' : val('foldAxis'),
+      bindEdge: bindInfo() ? (val('bindEdge') === 'o' ? 'l' : val('bindEdge')) : null, foldMarks: val('foldMarks'), foldTurn: val('fold') === 'french' ? 'w' : val('foldAxis'),
       bindText: bindInfo() ? `${val('binding') === 'coil' ? 'Coil bound' : 'Perfect bound'}: ${EDGE_NAME[val('bindEdge')]} edge` : '',
       pageSize: parseWH(val('pageSize')), creep: val('creep'), enlarge: val('enlarge'), printMargin: val('printMargin'),
     };
@@ -1503,7 +1513,17 @@ function drawBook() {
   $('cv').classList.add('hide'); $('empty').classList.add('hide'); bk.classList.remove('hide'); $('zhint').classList.remove('hide');
   $('zhint').textContent = 'Click a page or use ← → to turn · Ctrl + scroll to zoom';
   const hl = $('holes'), bi = st.bind;
-  if (bi && bi.type === 'coil' && (bi.edge === 'l' || bi.edge === 'r')) {
+  hl.innerHTML = ''; hl.removeAttribute('style');
+  if (bi && bi.type === 'coil' && st.layout === 'booklet') {
+    // holes on the outer edge of each page of the spread (the spine stays clear), or along the top / bottom
+    const pw = r.PW * css, ph = r.PH * css, d = Math.max(3, bi.dia * css), dist = bi.dist * css;
+    hl.style.cssText = `left:0;top:0;bottom:auto;width:${2 * pw}px;height:${ph}px;background:none`;
+    const dot = (x, y) => { const e = document.createElement('div');
+      e.style.cssText = `position:absolute;left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;border:1px solid #2a2a2a`; hl.appendChild(e); };
+    if (bi.edge === 'o') { for (const y of holeCenters(r.PH, bi)) { dot(dist, y * css); dot(2 * pw - dist, y * css); } }
+    else { const yy = bi.edge === 't' ? dist : ph - dist; for (const pg of [0, 1]) for (const x of holeCenters(r.PW, bi)) dot(pg * pw + x * css, yy); }
+    hl.classList.remove('hide');
+  } else if (bi && bi.type === 'coil' && (bi.edge === 'l' || bi.edge === 'r')) {
     const cs = holeCenters(r.PH, bi);
     bk.style.setProperty('--hd', Math.max(3, bi.dia * css) + 'px'); bk.style.setProperty('--hx', (bi.dist * css) + 'px'); bk.style.setProperty('--hp', (bi.pitch * css) + 'px');
     hl.style.top = ((r.PH - cs[cs.length - 1] - bi.pitch / 2) * css) + 'px'; hl.style.height = (cs.length * bi.pitch * css) + 'px'; hl.style.bottom = 'auto';
@@ -3331,7 +3351,9 @@ function renderCards(r, pieces, o) {
   }
   if (+val('artRot') && r.G) warn.push(`Artwork turned ${val('artRot')}°: pieces are placed exactly that way (automatic sideways turning is off).`);
   if (st.bind) { const bi = st.bind, e = EDGE_NAME[bi.edge];
-    if (bi.type === 'coil') { const sl = r.pages && r.pages[0] && r.pages[0].slots.find(x => x.edge);
+    if (bi.type === 'coil' && st.layout === 'booklet') { const len = bi.edge === 'o' ? r.PH : r.PW;
+      warn.push(`Coil binding on the ${bi.edge === 'o' ? 'outer edge of each page' : e + ' edge of each page'}: ${holeCenters(len, bi).length} holes per page, ${E.uq(bi.pitch / IN)} apart, ${E.uq(bi.dia / IN)} holes centred ${E.uq(bi.dist / IN)} from the edge. Keep text and logos at least ${E.uq((bi.dist + bi.dia / 2) / IN + 0.125)} from that edge.`); }
+    else if (bi.type === 'coil') { const sl = r.pages && r.pages[0] && r.pages[0].slots.find(x => x.edge);
       const len = sl ? ((sl.edge === 'l' || sl.edge === 'r') ? sl.r[3] - sl.r[1] : sl.r[2] - sl.r[0]) : 0;
       warn.push(`Coil binding on the ${e} edge: ${len ? holeCenters(len, bi).length + ' holes per page, ' : ''}${E.uq(bi.pitch / IN)} apart, ${E.uq(bi.dia / IN)} holes centred ${E.uq(bi.dist / IN)} from the edge. Keep text and logos at least ${E.uq((bi.dist + bi.dia / 2) / IN + 0.125)} from that edge.`); }
     else warn.push(`Perfect bound on the ${e} edge: the first ${E.uq(bi.glue / IN)} is ground off and glued. Keep text at least ${E.uq(bi.glue / IN + 0.125)} from that edge.`); }
