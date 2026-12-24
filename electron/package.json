@@ -1,6 +1,6 @@
 {
   "name": "print-three-imposition-tool",
-  "version": "8.1.2",
+  "version": "8.1.3",
   "description": "Print imposition: step & repeat, n-up, cut & stack, booklets, EBA 550 cutter numbers",
   "main": "main.js",
   "author": "George Shanouda",

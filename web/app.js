@@ -507,6 +507,26 @@ function askLayout() {
   });
   box.querySelector('button').focus();
 }
+// Next step for a booklet: the binding is chosen in a pop-up, not picked silently
+let lastLayoutForBinding;
+function askBinding() {
+  if (document.getElementById('nextStep') || !st.files.length) return;
+  const box = document.createElement('div'); box.id = 'nextStep';
+  box.innerHTML = '<div class="nxt" role="dialog" aria-modal="true" aria-labelledby="nxtT"><h2 id="nxtT">Next step: choose a binding</h2><p>Booklet is chosen. Pick how it is bound, and the preview and output will follow.</p><div class="nxt-opts">' +
+    BIND_OPTS.booklet.map(([v, t]) => `<button type="button" data-v="${v}">${BIND_ICON[v] || ''} ${t}</button>`).join('') +
+    '</div><div class="nxt-foot"><button type="button" id="nxtLater">Choose later</button></div></div>';
+  document.body.appendChild(box);
+  const close = () => { box.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (b) { $('binding').value = b.dataset.v; $('binding').dispatchEvent(new Event('change')); close(); }
+    else if (e.target === box || e.target.id === 'nxtLater') close();
+  });
+  box.querySelector('button').focus();
+}
+$('layoutSeg').addEventListener('change', e => { const was = lastLayoutForBinding; lastLayoutForBinding = e.target.value; if (e.target.value === 'booklet' && was !== 'booklet') setTimeout(askBinding, 0); });
 async function addFiles(list) {
   if (list && list.length) rememberFolder(list[0]);
   for (const f of list) {
