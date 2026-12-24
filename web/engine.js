@@ -817,15 +817,15 @@ function make(PDFLib, FK) {
           job.place(page, pc, m, null, clipS);
           { const l = px, bb = y0; let r = [l, bb, l + PW, bb + PH];
             if (rot) r = [SWp - r[2], SHp - r[3], SWp - r[0], SHp - r[1]];
-            // coil: the holes go on the chosen edge of each page; 'o' is the outer edge (away from the spine), seen on the sheet
+            // coil: the holes go on the chosen bound edge of each page, as seen on the sheet
             let eg = null;
             if (o.binding === 'coil' && o.bindEdge) {
-              eg = o.bindEdge === 'o' ? (left !== rot ? 'l' : 'r') : o.bindEdge;
-              if (rot && (eg === 't' || eg === 'b')) eg = eg === 't' ? 'b' : 't';
+              eg = o.bindEdge;   // the chosen edge of each page; on a turned back it is the opposite side on the sheet
+              if (rot) eg = { l: 'r', r: 'l', t: 'b', b: 't' }[eg];
             }
             info.slots.push({ r, edge: eg, label: pc === blank ? 'Blank' : pc === padPiece ? `Page ${pair[k] + 1} · extra` : 'Page ' + (pair[k] + 1) }); }
         });
-        info.fold = [SWp / 2];
+        info.fold = o.binding === 'coil' ? [] : [SWp / 2];   // coil: no fold line on the sheet
         if (!fitMode) { info.v = [x0, x0 + 2*PW + sp].map(x => ({ x, label: '' })); info.h = [y0 + PH, y0].map(y => ({ y, label: '' })); }
         if (!fitMode) {
           const off = Math.min(markCfg().OFF, b + 1.5), len = Math.min(markCfg().LEN, y0 - off - 0.05*IN), lenh = Math.min(markCfg().LEN, x0 - off - 0.05*IN);
