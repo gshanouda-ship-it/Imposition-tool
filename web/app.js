@@ -1454,6 +1454,7 @@ function setView(m) {
 }
 $('viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
 function redraw(anchor) {
+  st.bind = bindInfo();   // the binding marks always follow the current Binding setting, even when a preview finishes later
   if (typeof paintShare === 'function') setTimeout(paintShare, 0);
   if (viewMode !== 'fold') { $('fold3d').classList.add('hide'); $('fbar').classList.add('hide'); }
   if (viewMode === 'cover' && st.cover && !MG.editing) { $('scrollSeg').classList.add('hide'); paintShare(); return drawCover(); }
