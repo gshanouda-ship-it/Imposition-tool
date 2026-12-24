@@ -551,7 +551,8 @@ $('layoutSeg').addEventListener('change', e => {
   const v = e.target.value, was = lastLayoutForBinding; lastLayoutForBinding = v;
   if (v === was) return;
   if (v === 'booklet') setTimeout(askBindingStep, 0);
-  else if (v === 'step' || v === 'nup') setTimeout(askSidesStep, 0);
+  else if (['step', 'nup', 'cutstack', 'tickets'].includes(v)) setTimeout(askSidesStep, 0);   // single or double-sided, then paper
+  else if (v === 'place') setTimeout(askPaperStep, 0);   // place cards have no sides control: paper only
 });
 async function addFiles(list) {
   if (list && list.length) rememberFolder(list[0]);
