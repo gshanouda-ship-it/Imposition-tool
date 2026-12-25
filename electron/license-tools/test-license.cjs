@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { verify, status, canonical, PRODUCT, TRIAL_DAYS } = require('../license.js');
+const { verify, status, canonical, parseGuid, formatId, PRODUCT, TRIAL_DAYS } = require('../license.js');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lic-'));
 const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
@@ -78,6 +78,26 @@ ok('a bad license file with an expired trial reports why', () => {
   assert.strictEqual(s.state, 'expired'); assert.match(s.reason, /signature/);
 });
 
+ok('a machine-bound license passes on that machine, in any spelling of the ID', () => {
+  const d = Object.assign({}, base, { machine: 'AB12-CD34-EF56-7890' });
+  assert.strictEqual(verify(make(d), { publicKey: pub, now, machineId: 'AB12CD34EF567890' }).ok, true);
+  assert.strictEqual(verify(make(d), { publicKey: pub, now, machineId: 'ab12-cd34-ef56-7890' }).ok, true);
+});
+ok('a machine-bound license is refused on another computer', () => {
+  const d = Object.assign({}, base, { machine: 'AB12-CD34-EF56-7890' });
+  const r = verify(make(d), { publicKey: pub, now, machineId: '1111-2222-3333-4444' });
+  assert.strictEqual(r.ok, false); assert.match(r.reason, /another computer/);
+});
+ok('a license with no machine works anywhere', () => {
+  assert.strictEqual(verify(make(base), { publicKey: pub, now, machineId: '1111-2222-3333-4444' }).ok, true);
+});
+ok('the registry output is read for the MachineGuid', () => {
+  const sample = '\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\r\n    MachineGuid    REG_SZ    3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f\r\n';
+  assert.strictEqual(parseGuid(sample), '3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f');
+  assert.strictEqual(parseGuid('no guid here'), '');
+  assert.match(formatId('ab12cd34ef567890ffff0000aaaabbbb'), /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+});
+
 // end to end through the real tools, with a key folder of our own
 const keys = path.join(tmp, 'keys');
 const tools = path.join(__dirname);
@@ -86,12 +106,14 @@ assert.throws(() => execFileSync(process.execPath, [path.join(tools, 'keygen.mjs
 ok('keygen refuses to overwrite an existing key', () => {});
 const priv = crypto.createPrivateKey(fs.readFileSync(path.join(keys, 'private.pem'), 'utf8'));
 const pubB64 = crypto.createPublicKey(priv).export({ type: 'spki', format: 'der' }).toString('base64');
-execFileSync(process.execPath, [path.join(tools, 'issue.mjs'), '--name', 'Demo Print', '--id', 'D-9', '--expires', '2027-12-31', '--key', path.join(keys, 'private.pem'), '--out', tmp], { stdio: 'pipe' });
+execFileSync(process.execPath, [path.join(tools, 'issue.mjs'), '--name', 'Demo Print', '--id', 'D-9', '--expires', '2027-12-31', '--machine', 'AB12-CD34-EF56-7890', '--key', path.join(keys, 'private.pem'), '--out', tmp], { stdio: 'pipe' });
 ok('a license issued by the tools verifies with the matching public key', () => {
   const text = fs.readFileSync(path.join(tmp, 'license-D-9.json'), 'utf8');
-  const r = verify(text, { publicKey: pubB64, now });
+  const r = verify(text, { publicKey: pubB64, now, machineId: 'AB12CD34EF567890' });
   assert.strictEqual(r.ok, true); assert.strictEqual(r.data.expires, '2027-12-31');
   assert.strictEqual(verify(text, { publicKey: otherPub, now }).ok, false);
+  assert.strictEqual(verify(text, { publicKey: pubB64, now, machineId: 'AB12-CD34-EF56-7890' }).ok, true);
+  assert.strictEqual(verify(text, { publicKey: pubB64, now, machineId: '0000-0000-0000-0000' }).ok, false);
 });
 
 console.log('\n' + n + ' checks passed');
