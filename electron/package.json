@@ -1,6 +1,6 @@
 {
   "name": "imposition-tool",
-  "version": "8.1.7",
+  "version": "8.1.8",
   "description": "Print imposition: step & repeat, n-up, cut & stack, booklets, EBA 550 cutter numbers",
   "main": "main.js",
   "author": "George Shanouda",
@@ -12,6 +12,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "license.js",
       "convert.js",
       "convert.ps1",
       "app/**"

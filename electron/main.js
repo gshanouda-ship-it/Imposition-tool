@@ -5,6 +5,8 @@ app.disableHardwareAcceleration();
 { const p = require('path'), f = require('fs'), was = p.join(app.getPath('appData'), 'Print Three Imposition Tool'); try { if (f.existsSync(was)) app.setPath('userData', was); } catch (e) {} }
 const path = require('path');
 const fs = require('fs');
+// the offline license check (8.1.8): see license.js
+const lic = require('./license');
 
 // the folder the artwork was opened from, per window: Save dialogs start there
 const saveDirs = new Map();
@@ -185,10 +187,52 @@ function openHelp() {
   helpWin.loadFile(path.join(__dirname, 'app', 'help.html'), { query: { v: app.getVersion() } });
   helpWin.on('closed', () => { helpWin = null; });
 }
+// License (8.1.8). A signed license file unlocks the program; without one, a 30-day trial runs from the first start.
+const licenseFile = () => path.join(app.getPath('userData'), 'license.json');
+const trialFile = () => path.join(app.getPath('userData'), 'trial.json');
+function licenseState() { return lic.status({ licenseFile: licenseFile(), trialFile: trialFile() }); }
+async function installLicense() {
+  const r = await dialog.showOpenDialog(win && !win.isDestroyed() ? win : null, { title: 'Choose the license file', filters: [{ name: 'License file', extensions: ['json'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return false;
+  let text = '';
+  try { text = fs.readFileSync(r.filePaths[0], 'utf8'); } catch (e) { text = ''; }
+  const v = lic.verify(text);
+  if (!v.ok) { await themedMsg({ type: 'error', title: 'License', message: 'This license file cannot be used.', detail: v.reason, buttons: ['OK'] }); return false; }
+  try {
+    fs.mkdirSync(app.getPath('userData'), { recursive: true });
+    fs.writeFileSync(licenseFile(), text);
+  } catch (e) {
+    await themedMsg({ type: 'error', title: 'License', message: 'The license could not be saved.', detail: String(e && e.message || e), buttons: ['OK'] });
+    return false;
+  }
+  await themedMsg({ type: 'info', title: 'License', message: 'Licensed to ' + v.data.licensee, detail: v.data.expires ? 'Valid until ' + v.data.expires + '.' : 'No end date.', buttons: ['OK'] });
+  return true;
+}
+async function checkLicense() {
+  const st = licenseState();
+  if (st.state === 'unenforced' || st.state === 'licensed') return;
+  if (st.state === 'trial') {
+    if (st.daysLeft <= 7) themedMsg({ type: 'info', title: 'Trial', message: 'Trial: ' + st.daysLeft + (st.daysLeft === 1 ? ' day' : ' days') + ' left.', detail: 'Help > Install license file unlocks the program.', buttons: ['OK'] });
+    return;
+  }
+  const r = await themedMsg({ type: 'warning', title: 'License', message: 'Imposition Tool needs a license.', detail: st.reason + '\n\nChoose Install license to load the license file you were sent.', buttons: ['Install license…', 'Exit'], defaultId: 0, cancelId: 1 });
+  if (r === 0 && await installLicense()) return;
+  app.quit();
+}
+function showLicenseStatus() {
+  const st = licenseState();
+  let message, detail = '';
+  if (st.state === 'unenforced') message = 'This build has no license check.';
+  else if (st.state === 'licensed') { message = 'Licensed to ' + st.licensee; detail = st.expires ? 'Valid until ' + st.expires + '.' : 'No end date.'; }
+  else if (st.state === 'trial') message = 'Trial: ' + st.daysLeft + (st.daysLeft === 1 ? ' day' : ' days') + ' left.';
+  else { message = 'Not licensed.'; detail = st.reason; }
+  themedMsg({ type: 'info', title: 'License', message, detail, buttons: ['OK'] });
+}
+
 const menu = Menu.buildFromTemplate([
   { label: 'File', submenu: [{ label: 'New window', accelerator: 'Ctrl+N', click: create }, { label: 'Print…', accelerator: 'Ctrl+P', click: printFromMenu }, { type: 'separator' }, { label: 'Preferences…', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
   { label: 'View', submenu: [{ role: 'reload' }, { type: 'separator' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
-  { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }] },
+  { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }, { type: 'separator' }, { label: 'License status…', click: showLicenseStatus }, { label: 'Install license file…', click: installLicense }] },
 ]);
 
 // Updates: the app checks GitHub for a newer version each time it opens. If one is found, it downloads,
@@ -278,6 +322,6 @@ function checkForUpdatesNow() {
   manualCheck = true;
   updater.checkForUpdates().catch(err => { manualCheck = false; showUpdateError(err); });
 }
-app.whenReady().then(() => { Menu.setApplicationMenu(menu); create(); setupUpdates(); });
+app.whenReady().then(() => { Menu.setApplicationMenu(menu); create(); win.webContents.once('did-finish-load', () => setTimeout(() => checkLicense().catch(() => {}), 600)); setupUpdates(); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

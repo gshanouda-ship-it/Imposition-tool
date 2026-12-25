@@ -238,6 +238,10 @@ const TOPICS = [
         'Choose the order: merge then lay out, lay out then merge, or merge only.',
         'Check the preview and save.'],
       tips: ['Choose the sheet in your spreadsheet and save it as CSV if the tool asks for one.'] },
+    { id: 'license', ico: '⚿', title: 'License', lead: 'The tool runs on a 30-day trial from the first time it opens. To keep using it after the trial, install the license file you were sent. A license file is a .json file, and it works without an internet connection.',
+      steps: ['Save the license file you were sent to a folder on this PC.', 'Choose Help > Install license file…, then pick that file.', 'A message confirms the name the license is issued to. The tool then opens as usual.', 'To check the status at any time, choose Help > License status….'],
+      tips: ['When the trial is nearly over, a message shows the days left. If the trial ends without a license, the tool asks for the license file when it opens, and Exit closes it.', 'A license file that has been edited, or that is for another product, is rejected with a reason. Ask for a new file rather than editing the old one.', 'Some licenses end on a set date. The status shows that date. Ask for a renewed file before it ends.'] },
+
     { id: 'updates', ico: '⟳', title: 'Updates', lead: 'Imposition Tool checks for a new version each time it opens. If one is found, it downloads and installs, and the app restarts with the new version. To check now, choose Help > Check for Updates. If you are already up to date, a message says so. If you have unsaved work when an update is ready, the app warns you first. Save your work, then choose Restart to install, or choose Later to install the next time you quit. When an update is ready, a pop-up lists what is new from your version up to the new one. Choose Install and restart, or Later to keep working. The update installs only after the app has closed, so you can save first.',
       steps: ['Open the app as usual. No installer is needed for updates.', 'If a new version is found, it installs and the app restarts.', 'To check at any time, choose Help > Check for Updates.'], tips: ['The Update ready window lists what is new. If there are many notes, scroll inside the window with the bar at its side; the buttons stay at the bottom.'] },
     { id: 'mail', ico: '✉', title: 'Mailings tab: labels and envelopes', lead: 'Mail merge onto Avery-style label sheets, or onto North American envelopes with a return address and a logo. Every new job starts with nothing selected: a pop-up asks you to choose Labels or Envelopes, and the template stays empty until you pick one. The choice is red until you make it. The background artwork is optional and stays black.',
@@ -458,7 +462,9 @@ const TOPICS = [
         ['File > Preferences…', 'Opens the Preferences window (Ctrl+,).'],
         ['File > Exit', 'Closes the tool.'],
         ['View', 'Reload, zoom in, zoom out, reset zoom, and full screen.'],
-        ['Help > About', 'Shows this help window, with the version and the list of features.']] },
+        ['Help > About', 'Shows this help window, with the version and the list of features.'],
+        ['Help > License status…', 'Shows whether the tool is licensed, or how many trial days are left.'],
+        ['Help > Install license file…', 'Loads the license file you were sent.']] },
     { id: 'keys', ico: '⌨', title: 'Keyboard shortcuts', lead: 'Shortcuts work in the preview when no text box has the focus.',
       steps: [], tips: [],
       keys: [
