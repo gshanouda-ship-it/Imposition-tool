@@ -7,7 +7,7 @@ Imposition Tool
 A desktop app (Windows, Electron) and a web app (PWA, installable on Android tablets and foldables) that prepares print-ready sheets. It takes artwork (PDF, images, Office files) and lays it out on press sheets with bleed, trim marks, cutter lines and an information bar, then exports print-ready PDFs.
 
 ## Who it is for
-Print production staff at small print and signage shops. Typical users run jobs every day, know print terms (imposition, step and repeat, bleed, cutter offset), and want to get a job onto the press correctly with the fewest clicks. Built by George Shanouda for Print Three, and used there.
+Print production staff at small print and signage shops. Typical users run jobs every day, know print terms (imposition, step and repeat, bleed, cutter offset), and want to get a job onto the press correctly with the fewest clicks. Built by George Shanouda for his own print shops.
 
 ## Modules
 - **Layout**: step and repeat, N-up, cut and stack, booklets, NCR forms, event tickets, table tents, place cards. Finished-piece quantity converts to copies to print.
@@ -37,5 +37,5 @@ Plain, professional, and exact. It is a working tool, not a marketing piece. No 
 Not a design tool. Does not edit artwork beyond the Image Studio tools.
 
 ## Open questions
-- Who else will use it outside Print Three, if anyone?
+- Who else will use it outside the author's own shops, if anyone?
 - Which screen sizes are the priority for tablet use?

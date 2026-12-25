@@ -63,12 +63,67 @@ jobs:
         run: |
           EXE=$(ls dist/win-unpacked/*.exe | grep -v -i uninstall | head -1)
           node setres.mjs "$EXE" build/icon.ico "$VER"
+      - name: Check for signing secrets
+        id: signon
+        env:
+          ES_USERNAME: ${{ secrets.ES_USERNAME }}
+        run: |
+          if [ -n "$ES_USERNAME" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; echo "Signing is on."; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "No signing secrets set: this build is unsigned."; fi
+      - name: Find the program file
+        id: exe
+        working-directory: electron
+        run: echo "path=$(ls dist/win-unpacked/*.exe | grep -v -i uninstall | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Sign the program file
+        if: steps.signon.outputs.on == 'true'
+        uses: sslcom/actions-codesigner@develop
+        with:
+          command: sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          file_path: ${{ github.workspace }}/electron/${{ steps.exe.outputs.path }}
+          output_path: ${{ github.workspace }}/signed-exe
+      - name: Put the signed program file back and check it
+        if: steps.signon.outputs.on == 'true'
+        shell: pwsh
+        run: |
+          $exe = "electron/${{ steps.exe.outputs.path }}"
+          Move-Item -Force -LiteralPath (Join-Path "signed-exe" (Split-Path -Leaf $exe)) -Destination $exe
+          $s = Get-AuthenticodeSignature -LiteralPath $exe
+          Write-Host "Program file signature: $($s.Status)"
+          if ($s.Status -ne 'Valid') { throw "Program file is not signed" }
       - name: Build the installer
         working-directory: electron
         run: |
           MK=$(find "/c/Program Files (x86)" "/c/Program Files" "/c/ProgramData/chocolatey" -iname makensis.exe 2>/dev/null | head -1)
           echo "Using $MK"
           "$MK" installer.nsi
+      - name: Find the installer
+        if: steps.signon.outputs.on == 'true'
+        id: setup
+        working-directory: electron/dist
+        run: echo "path=$(ls Imposition-Tool-Setup-*.exe | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Sign the installer
+        if: steps.signon.outputs.on == 'true'
+        uses: sslcom/actions-codesigner@develop
+        with:
+          command: sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          file_path: ${{ github.workspace }}/electron/dist/${{ steps.setup.outputs.path }}
+          output_path: ${{ github.workspace }}/signed-installer
+      - name: Put the signed installer back and check it
+        if: steps.signon.outputs.on == 'true'
+        shell: pwsh
+        run: |
+          $setup = "electron/dist/${{ steps.setup.outputs.path }}"
+          Move-Item -Force -LiteralPath (Join-Path "signed-installer" (Split-Path -Leaf $setup)) -Destination $setup
+          $s = Get-AuthenticodeSignature -LiteralPath $setup
+          Write-Host "Installer signature: $($s.Status)"
+          if ($s.Status -ne 'Valid') { throw "Installer is not signed" }
       - name: Write the update index
         working-directory: electron/dist
         run: node ../make-latest.mjs "$VER" "Imposition-Tool-Setup-$(echo $VER | tr . _).exe"
