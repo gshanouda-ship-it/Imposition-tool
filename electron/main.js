@@ -12,6 +12,7 @@ const lic = require('./license');
 const saveDirs = new Map();
 // documents the page cannot read itself are converted with Office / LibreOffice / Ghostscript on this PC
 const { convert, toCSV } = require('./convert');
+require('./pdf-tools');
 ipcMain.handle('p3i-convert', async (e, filePath) => {
   const script = path.join(process.resourcesPath || __dirname, 'convert.ps1');
   const s = fs.existsSync(script) ? script : path.join(__dirname, 'convert.ps1');
