@@ -7,9 +7,9 @@ description = "Merge, split, reorder and compress PDFs (built on the PdfCraft en
 
 
 [dependencies]
-pdfcraft-cos = { path = "../../../pdfcraft-src/crates/cos" }
-pdfcraft-organize = { path = "../../../pdfcraft-src/crates/organize" }
-pdfcraft-optimize = { path = "../../../pdfcraft-src/crates/optimize" }
+pdfcraft-cos = { workspace = true }
+pdfcraft-organize = { workspace = true }
+pdfcraft-optimize = { workspace = true }
 
 [lib]
 name = "pdf_engine"
