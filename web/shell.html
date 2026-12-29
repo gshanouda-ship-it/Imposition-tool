@@ -40,8 +40,6 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(200px,260px));gap:18px}
 [data-k=image]{--kc:#7b6fa3;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#5f5483,#cbc3ee)}
 .tab[data-k=image]{box-shadow:inset 0 3px 0 var(--kc)}
-[data-k=docs]{--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:light-dark(#7A3B80,#dcc2e2)}
-.tab[data-k=docs]{box-shadow:inset 0 3px 0 var(--kc)}
 .card .scis{width:38px;height:38px;fill:none;stroke:var(--kc);stroke-width:1.8;stroke-linecap:round}
 @media (max-width:1180px){.cards{grid-template-columns:repeat(2,minmax(220px,300px))}}
 .card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:22px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
@@ -209,7 +207,6 @@ body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
       <button class="card" data-k="mail"><span class="big">✉</span><b>Mailings</b><span>Address labels on Avery sheets and envelopes in North American sizes, from an address list or typed by hand.</span><span class="open">New Mailings tab →</span></button>
       <button class="card" data-k="contour"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><b>Contour</b><span>Cut lines for Roland VersaWorks: trace the outline of a picture or PDF, or a rectangle or circle, as CutContour or PerfCutContour.</span><span class="open">New Contour tab →</span></button>
       <button class="card" data-k="image"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg><b>Image Studio</b><span>Resize, sharpen and upscale any picture or PDF page for print, change its colours, remove the background, and download as PNG, JPEG, WebP or a print-ready PDF.</span><span class="open">New Image Studio tab →</span></button>
-      <button class="card" data-k="docs"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h5"/></svg><b>Document / PDF</b><span>Write and format Word documents with a Word-style ribbon, open and save Word, text and web page files, or open a PDF to add text, highlights, boxes, whiteout and ink, rotate or delete pages, and save it.</span><span class="open">New Document / PDF tab →</span></button>
       <button class="card" data-k="box"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><b>Box Maker</b><span>Design a die-cut box or tray: enter the size, choose cup holes or grip slots, drop artwork on each face, see it in 3D, and export the flat die-line PDF with cut and fold lines on your paper size.</span></button>
     </div>
   </main>
@@ -217,8 +214,8 @@ body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
 <div id="menu" hidden></div>
 <script>
 const IMG_ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg>';
-const KINDS = { layout: { name: 'Layout', ico: '▦' }, merge: { name: 'Data Merge', ico: '⊞' }, mail: { name: 'Mailings', ico: '✉' }, contour: { name: 'Contour', ico: '✂' }, image: { name: 'Image Studio', ico: IMG_ICO }, box: { name: 'Box Maker', ico: '▣' }, docs: { name: 'Document / PDF', ico: '≡' } };
-const ORDER = ['layout', 'merge', 'mail', 'contour', 'image', 'docs', 'box'], MAX = 12;
+const KINDS = { layout: { name: 'Layout', ico: '▦' }, merge: { name: 'Data Merge', ico: '⊞' }, mail: { name: 'Mailings', ico: '✉' }, contour: { name: 'Contour', ico: '✂' }, image: { name: 'Image Studio', ico: IMG_ICO }, box: { name: 'Box Maker', ico: '▣' } };
+const ORDER = ['layout', 'merge', 'mail', 'contour', 'image', 'box'], MAX = 12;
 // Modules chosen in Settings > Modules. Nothing stored means all are on.
 const MODK = 'p3i.modules', OFFK = 'p3i.modulesOff';
 // Stores the modules turned OFF; anything not listed is on, so new modules (Box Maker) show up.
@@ -226,7 +223,7 @@ const MODK = 'p3i.modules', OFFK = 'p3i.modulesOff';
 function modsOffRead() {
   let v = null; try { v = JSON.parse(localStorage.getItem(OFFK) || 'null'); } catch (e) {}
   if (Array.isArray(v)) return v;
-  try { const old = JSON.parse(localStorage.getItem(MODK) || 'null'); if (Array.isArray(old)) return ['layout', 'merge', 'mail', 'contour', 'image', 'docs'].filter(k => !old.includes(k)); } catch (e) {}
+  try { const old = JSON.parse(localStorage.getItem(MODK) || 'null'); if (Array.isArray(old)) return ['layout', 'merge', 'mail', 'contour', 'image'].filter(k => !old.includes(k)); } catch (e) {}
   return [];
 }
 // 7.19.7: order and sort of the modules on the home screen and in the New tab menu (set in Settings > Modules)
@@ -260,9 +257,8 @@ window.p3iApplyMods = applyHome;
 // Image Studio has one fixed brown theme
 const IMG_BROWN = '#7b6fa3';
 function styleFor() { return '--kc:#7b6fa3;--kink:#fff;--kicon:#fff;--ktxt:#5f5483'; }
-function styleDocs() { return '--kc:#7A3B80;--kink:#fff;--kicon:#fff;--ktxt:#7A3B80'; }
 function styleBox() { return '--kc:#D2C895;--kink:#1b1a1a;--kicon:#1b1a1a;--ktxt:#6b6135'; }
-const styleKind = k => k === 'docs' ? styleDocs() : k === 'box' ? styleBox() : styleFor();
+const styleKind = k => k === 'box' ? styleBox() : styleFor();
 function sendColour(f) { try { f.contentWindow.postMessage({ p3iColour: IMG_BROWN }, '*'); } catch (e) {} }
 const tabs = [];   // { id, kind, n, frame }
 let cur = null, seq = 0;
@@ -270,7 +266,7 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const label = t => t.file ? `${t.file} - ${KINDS[t.kind].name}` : KINDS[t.kind].name + (t.n > 1 ? ' ' + t.n : '');
 function paint() {
-  $('tabs').innerHTML = tabs.map(t => `<div class="tab" role="tab" tabindex="0" aria-selected="${t.id === cur}" data-id="${t.id}" data-k="${t.kind}"${t.kind === 'image' || t.kind === 'docs' || t.kind === 'box' ? ` style="${styleKind(t.kind)}"` : ''} title="${esc(label(t))}"><span class="ico">${KINDS[t.kind].ico}</span><span class="nm">${esc(label(t))}</span><span class="x" role="button" title="Close ${esc(label(t))}" aria-label="Close ${esc(label(t))}" data-close="${t.id}">×</span></div>`).join('');
+  $('tabs').innerHTML = tabs.map(t => `<div class="tab" role="tab" tabindex="0" aria-selected="${t.id === cur}" data-id="${t.id}" data-k="${t.kind}"${t.kind === 'image' || t.kind === 'box' ? ` style="${styleKind(t.kind)}"` : ''} title="${esc(label(t))}"><span class="ico">${KINDS[t.kind].ico}</span><span class="nm">${esc(label(t))}</span><span class="x" role="button" title="Close ${esc(label(t))}" aria-label="Close ${esc(label(t))}" data-close="${t.id}">×</span></div>`).join('');
   for (const t of tabs) t.frame.classList.toggle('off', t.id !== cur);
   $('home').hidden = !!cur; if (cur) $('homeB').removeAttribute('aria-current'); else $('homeB').setAttribute('aria-current', 'page');
   const c = tabs.find(t => t.id === cur); document.title = c ? `${label(c)} · Imposition Tool` : 'Imposition Tool';
@@ -392,7 +388,6 @@ if (window.p3iDesktop && typeof window.p3iDesktop.onCloseRequest === 'function')
 addEventListener('message', e => { const d = e.data; if (!d || typeof d.p3iTab !== 'string') return;
   const t = tabs.find(x => x.frame.contentWindow === e.source); if (!t) return; t.file = d.p3iTab.slice(0, 120); paint(); });
 document.querySelectorAll('.card[data-k=image]').forEach(c => c.setAttribute('style', styleFor()));
-document.querySelectorAll('.card[data-k=docs]').forEach(c => c.setAttribute('style', styleDocs()));
 document.querySelectorAll('.card[data-k=box]').forEach(c => c.setAttribute('style', styleBox()));
 paint();
 </script><div class="setm" id="setM" hidden role="presentation">
@@ -481,7 +476,6 @@ paint();
 <label class="pfchk"><input type="checkbox" data-mod="mail"> Mailings</label>
 <label class="pfchk"><input type="checkbox" data-mod="contour"> Contour</label>
 <label class="pfchk"><input type="checkbox" data-mod="image"> Image Studio</label>
-<label class="pfchk"><input type="checkbox" data-mod="docs"> Document / PDF</label>
 <label class="pfchk"><input type="checkbox" data-mod="box"> Box Maker</label>
 </div>
 <p class="modnote" id="modNote" role="status"></p>
@@ -535,7 +529,7 @@ paint();
   function applyBoth(look,layout,tabs){ applyLook(look); applyLayout(layout); applyTabs(tabs,layout); applyRail(railPend); previewFrames(look,layout); }
   let saved={look:read(LK,LOOKS,'classic'),layout:read(YK,LAYS,'canvas'),tabs:read(TK,TABS,'a')}, pend={look:saved.look,layout:saved.layout,tabs:saved.tabs};
   let railPend=read(RK,['text','icons','none'],'text');
-  const MODS=['layout','merge','mail','contour','image','docs','box'];
+  const MODS=['layout','merge','mail','contour','image','box'];
   const curMods=()=>{ const off=modsOffRead(); const on=MODS.filter(k=>!off.includes(k)); return on.length?on:MODS.slice(); };
   let modPend=curMods();
   let modOrderPend=modOrderRead(), sortPend=modSortRead();

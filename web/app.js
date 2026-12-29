@@ -4,7 +4,7 @@ const IN = 72;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // which tab this copy of the tool is: layout, merge or mail (opened from the start menu); 'all' when opened on its own
-const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['layout', 'merge', 'mail', 'contour', 'image', 'docs', 'box'].includes(m) ? m : 'all'; })();
+const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['layout', 'merge', 'mail', 'contour', 'image', 'box'].includes(m) ? m : 'all'; })();
 const cutMode = () => document.body.classList.contains('cutmode');   // the Contour screen is showing
 // a preview that is redrawn before the last one finished is cancelled on purpose: not an error
 addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'RenderingCancelledException') e.preventDefault(); });
@@ -12,7 +12,7 @@ const SHARED_KEYS = ['p3i.presets', 'p3i.sysfonts', 'p3i.fs1', 'p3i.tplHidden', 
 // the Windows app's file bridge: in a tab it lives on the start page around it
 const deskApi = () => { try { return window.p3iDesktop || (window.parent !== window && window.parent.p3iDesktop) || null; } catch (e) { return null; } };
 // a tab is named after its artwork: "card - Layout"; the start page around it shows the same name
-const TAB_KIND = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio', docs: 'Document / PDF' };
+const TAB_KIND = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio' };
 let tabNameNow = null;
 function nameTab(file) {
   if (MODE === 'all') return;
@@ -3741,7 +3741,7 @@ if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
 document.body.dataset.mode = MODE;
 // 7.5.3: no browser autofill or form restore on the fields (they kept the last job's text)
 document.querySelectorAll('input, textarea').forEach(el => el.setAttribute('autocomplete', 'off'));
-if (MODE !== 'all') { const tn = +new URLSearchParams(location.search).get('n') || 1, t = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio', docs: 'Document / PDF' }[MODE] + (tn > 1 ? ' ' + tn : ''); document.title = `${t} · Imposition Tool`; const lg = document.querySelector('header .logo'); if (lg && lg.lastChild && lg.lastChild.nodeType === 3) lg.lastChild.textContent = t; const h = $('secLayout').querySelector('h2'); if (h && MODE === 'mail') h.firstChild.textContent = 'Mailings '; }
+if (MODE !== 'all') { const tn = +new URLSearchParams(location.search).get('n') || 1, t = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio' }[MODE] + (tn > 1 ? ' ' + tn : ''); document.title = `${t} · Imposition Tool`; const lg = document.querySelector('header .logo'); if (lg && lg.lastChild && lg.lastChild.nodeType === 3) lg.lastChild.textContent = t; const h = $('secLayout').querySelector('h2'); if (h && MODE === 'mail') h.firstChild.textContent = 'Mailings '; }
 paintPresets(); paintPaper(); segs(); paintRot(); showWH(); showEmpty(); paintMerge(); paintEditDoc();
 if (store.get('p3i.sysfonts')) loadSysFonts(true);
 if (MODE === 'mail') { $('layoutSeg').value = 'mail'; $('layoutSeg').dispatchEvent(new Event('change')); }   // the Mailings tab starts in Mailings

@@ -79,8 +79,7 @@ const TOPICS = [
         'Click Data Merge to print names, numbers or addresses from a CSV or Excel file onto your artwork.',
         'Click Mailings for address labels on Avery sheets or envelopes in North American sizes.',
         'Click Contour to add Roland VersaWorks cut lines to a picture or PDF.',
-        'Click Image Studio to resize, sharpen, recolour or remove the background from a picture or PDF page, then save it.',
-        'Click Document / PDF to edit a Word document or a PDF.'],
+        'Click Image Studio to resize, sharpen, recolour or remove the background from a picture or PDF page, then save it.'],
       tips: ['Use the ＋ button at the end of the tab bar to open a new tab from this screen at any time.', 'Click Imposition Tool at the left of the tab bar to return to the start screen.'] },
     { id: 'empty', ico: '▭', title: 'The empty job screen', lead: 'A new Layout, Data Merge or Mailings tab starts with the message “Lay out a print job”. Until you add artwork and choose a paper, the preview shows a prompt to finish each step.',
       steps: [
@@ -298,30 +297,6 @@ const TOPICS = [
         'Choose a Blend mode under Selected layer, such as Multiply or Screen, to combine a layer with the layers below it.'],
       tips: ['Undo and redo cover brush strokes, masks and adjustments, but the history keeps only the most recent steps to save memory.', 'The PDF export saves the whole page as one picture when a layer has a blend mode. PNG and JPEG keep the blend exactly.', 'Brush edges are sharp, with no soft feathering. Clone and healing tools are not included.', 'A dashed circle shows the brush size under the pointer. Press Escape to cancel an adjustment that has not been applied.'] },
   ]},
-  { group: 'Document and PDF', items: [
-    { id: 'docs', ico: '≡', title: 'Document / PDF tab', lead: 'The Document / PDF tab edits Word-style documents and PDF files. It has its own purple colour (#7A3B80) on the tab and the header.',
-      steps: [
-        'Click Document / PDF on the start screen, or use the ＋ menu at the end of the tab bar.',
-        'Choose File > Open PDF or Word… to open a PDF or a Word file.',
-        'Save a PDF from the File menu. A Word document is saved as a .docx file.'],
-      tips: ['Each tab keeps its own document, so you can work on several files at once.'] },
-    { id: 'docword', ico: 'W', title: 'Editing a Word document', lead: 'A Word document opens on a paper page, with a ribbon of Word-style tools for formatting, spacing and links.',
-      steps: [
-        'Type on the page, and use the ribbon to format the text.',
-        'Use superscript and subscript, and set the line spacing, from the ribbon.',
-        'Add a link to selected text from the ribbon.',
-        'Use Find and replace to change every match. Capitals are ignored when matching.',
-        'Use Print in the ribbon to print the page.'] },
-    { id: 'docpdf', ico: '▤', title: 'Editing a PDF', lead: 'A PDF opens with a menu bar: File, Edit, View, Comment and Pages.',
-      steps: [
-        'Comment: choose Add text, Highlight, Rectangle, Whiteout or Draw, then click or drag on the page.',
-        'Edit: choose Add picture… to place a picture on the page. Undo and Delete selected item are in the Edit menu.',
-        'Pages: rotate the page left or right, mirror the page, insert a blank page after the current one, or delete the page.',
-        'Pages > Mirror pages… flips several pages at once: type page numbers such as 2, 4-6, or all. Choosing it again turns the pages back.',
-        'View: zoom in, zoom out, go to actual size, or fit the page width.',
-        'File > Save PDF saves a new PDF and leaves the original unchanged. Undo also covers page changes.'],
-      tips: ['Use First page and Last page in the Pages menu to jump through a long PDF.', 'Mirror flips the whole page, including the pictures and marks on it. Text you add keeps its reading direction.'] },
-  ]},
   { group: 'Settings and printers', items: [
     { id: 'modules', ico: '☑', title: 'Choosing modules', lead: 'Turn on only the tools you use. The start screen and the New tab menu show only the modules that are on.',
       steps: [
@@ -486,15 +461,14 @@ const TOPICS = [
         ['Page Up and Page Down', 'Previous and next sheet'],
         ['Esc', 'Close a dialog or window']] },
   ]},
-  { group: 'The seven modules', items: [
-    { id: 'mod-overview', ico: '☷', title: 'The seven modules', lead: 'Each module is a tool for one kind of print job. The start screen and the New tab menu show the modules that are turned on in Preferences > Modules. The module names below match the cards on the start screen.',
+  { group: 'The six modules', items: [
+    { id: 'mod-overview', ico: '☷', title: 'The six modules', lead: 'Each module is a tool for one kind of print job. The start screen and the New tab menu show the modules that are turned on in Preferences > Modules. The module names below match the cards on the start screen.',
       steps: [
         'Layout: places artwork on a sheet for printing (step & repeat, N-up, cut & stack, booklets, folding, cutter numbers, trim marks and the info bar). Open it from the Layout card to print business cards, flyers, cards and booklets on a press sheet.',
         'Data Merge: fills a template with a row of a CSV file for each piece, so every card or ticket gets its own name, number or text. Use it for name badges, numbered tickets and personalised cards.',
         'Mailings: mail merge onto label sheets (Avery-style) or envelopes, from a CSV address list.',
         'Contour: makes the cut lines for a Roland VersaWorks printer (CutContour and PerfCutContour), by tracing a picture or PDF, or drawing a rectangle or circle.',
         'Image Studio: prepares any picture or PDF page for print. It resizes, sharpens and upscales it, changes its colours, removes a background, and builds pages from layers of pictures and drawn shapes. It exports PNG, JPEG, WebP or a print-ready PDF.',
-        'Document / PDF: edits Word-style documents and PDF files. Word and text files open on a paper page with a ribbon; PDFs get text, highlights, boxes, whiteout and ink, page rotation and page deletion, then save back as PDF.',
         'Box Maker: designs die-cut boxes, trays, drink caddies, sleeves, envelopes and mug caddies from the size you enter. It shows the box folded in 3D, takes artwork on each face, and exports the flat die-line as PDF, SVG, DXF or PNG, with cut and fold lines, and can put two boxes on one sheet.'],
       tips: ['Turn a module off in Preferences > Modules if you do not use it. The modules stay in the program; they only leave the start screen and menu.', 'The additional tools (Converter, Presets, Direct Print, Preferences) are in the header and the menus, and are described under Settings and printers and Preferences.'] },
     { id: 'mod-extra', ico: '＋', title: 'Additional tools', lead: 'These tools work with any module.',
@@ -539,7 +513,6 @@ const HELP_SECTIONS = [
   { name: 'Mailings', ids: ['mail'] },
   { name: 'Contour', ids: ['contour'] },
   { name: 'Image Studio', ids: ['imgstudio', 'imglayers', 'imgdraw', 'imgdesign', 'imgphoto'] },
-  { name: 'Document / PDF', ids: ['docs', 'docword', 'docpdf'] },
   { name: 'Box Maker', ids: ['boxmaker'] },
 ];
 function renderList() {

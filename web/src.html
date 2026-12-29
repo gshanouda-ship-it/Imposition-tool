@@ -598,106 +598,6 @@ body:not([data-mode=box]) #boxRoot{display:none!important}
 #boxRoot .bxp-lab{background:var(--panel);color:var(--ink)}
 #boxRoot .bx-hint{color:var(--mute)}
 
-/* ---- Document / PDF module: colour #7A3B80 (a 50/50 blend of red and blue) ---- */
-body[data-mode=docs]{--dc:#7A3B80;--dcd:#5E2B64;--dcl:#F4ECF6;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-body[data-mode=docs] > :not(header):not(#docRoot):not(#toast):not(script){display:none!important}
-body[data-mode=docs] > header{display:none!important}
-
-#docRoot{display:flex;flex-direction:column;flex:1;min-height:0;font:13px/1.35 "Segoe UI",system-ui,sans-serif;color:#201f1e;background:#e1dfdd}
-#docRoot [hidden]{display:none!important}
-body:not([data-mode=docs]) #docRoot{display:none!important}
-@media print{body[data-mode=docs] *{visibility:hidden!important}body[data-mode=docs] #dcPage,body[data-mode=docs] #dcPage *{visibility:visible!important}body[data-mode=docs] #dcPage{position:absolute;left:0;top:0;margin:0;box-shadow:none;zoom:1!important;min-height:0;background-image:none!important}}
-#docRoot button,#docRoot select,#docRoot input{font:inherit;color:inherit}
-#docRoot .dc-top{display:flex;align-items:center;gap:10px;background:#7A3B80;color:#fff;padding:6px 12px;min-height:40px;flex:none}
-#docRoot .dc-logo{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
-#docRoot .dc-mk{width:24px;height:24px;border-radius:5px;background:#fff;color:#7A3B80;display:flex;align-items:center;justify-content:center;font-weight:700}
-#docRoot .dc-seg{display:flex;background:#5E2B64;border-radius:6px;padding:2px}
-#docRoot .dc-seg button{border:0;background:transparent;color:#ead8ef;padding:5px 12px;border-radius:5px;cursor:pointer}
-#docRoot .dc-seg button[aria-selected=true]{background:#fff;color:#7A3B80;font-weight:600}
-#docRoot .dc-name{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;outline:none}
-#docRoot .dc-grow{flex:1}
-#docRoot .dc-btn{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
-#docRoot .dc-btn:hover{background:#5E2B64}
-#docRoot .dc-btn.pri{background:#fff;color:#7A3B80;border-color:#fff;font-weight:600}
-#docRoot .dc-sel{border-radius:6px;padding:4px 6px;border:1px solid rgba(255,255,255,.5);background:#5E2B64;color:#fff}
-#docRoot .dc-sel option{color:#201f1e}
-#docRoot .dc-word{display:flex;flex-direction:column;flex:1;min-height:0}
-#docRoot .dc-tabs{display:flex;gap:2px;background:#fff;border-bottom:1px solid #d2d0ce;padding:0 10px;flex:none}
-#docRoot .dc-tabs button{border:0;background:transparent;padding:8px 12px;cursor:pointer;color:#424242;border-bottom:3px solid transparent}
-#docRoot .dc-tabs button[aria-selected=true]{color:#7A3B80;border-bottom-color:#7A3B80;font-weight:600}
-#docRoot .dc-ribbon{background:#f3f2f1;border-bottom:1px solid #d2d0ce;padding:8px 10px;min-height:84px;flex:none;user-select:none}
-#docRoot .dc-rp{display:flex;flex-wrap:wrap;gap:0;align-items:stretch}
-#docRoot .dc-g{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #d2d0ce;padding:0 12px 0 0;margin-right:12px}
-#docRoot .dc-gl{font-size:11px;color:#605e5c;text-align:center;margin-top:4px}
-#docRoot .dc-gb{display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:2px 0}
-#docRoot .dc-gb button,#docRoot .dc-gb label.dc-col{border:1px solid transparent;background:transparent;border-radius:4px;padding:3px 7px;cursor:pointer;min-width:26px}
-#docRoot .dc-gb button:hover,#docRoot .dc-gb label.dc-col:hover{border-color:#c8c6c4;background:#fff}
-#docRoot .dc-gb select,#docRoot .dc-gb input[type=number]{padding:3px 4px;border:1px solid #c8c6c4;border-radius:4px;background:#fff;color:#201f1e}
-#docRoot .dc-gb input[type=number]{width:52px}
-#docRoot .dc-b{font-weight:700}#docRoot .dc-i{font-style:italic}#docRoot .dc-u{text-decoration:underline}
-#docRoot .dc-col input{width:22px;height:20px;border:0;padding:0;background:none;vertical-align:middle;cursor:pointer}
-#docRoot .dc-work{flex:1;overflow:auto;background:#e1dfdd;padding:24px 0;display:flex;justify-content:center;min-height:0}
-#docRoot .dc-page{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);box-sizing:border-box;min-height:1056px;outline:none;font-family:Calibri,Carlito,Arial,sans-serif;font-size:11pt;line-height:1.15;color:#201f1e;flex:none;margin-bottom:24px}
-#docRoot .dc-page p{margin:0 0 8pt}
-#docRoot .dc-page h1{font-size:20pt;font-weight:600;color:#2f5496;margin:12pt 0 4pt}
-#docRoot .dc-page h2{font-size:16pt;font-weight:600;color:#2f5496;margin:10pt 0 4pt}
-#docRoot .dc-page h3{font-size:13pt;font-weight:600;color:#1f3763;margin:8pt 0 2pt}
-#docRoot .dc-page blockquote{margin:8pt 36px;color:#444;border-left:3px solid #c8c6c4;padding-left:10px;font-style:italic}
-#docRoot .dc-page ul,#docRoot .dc-page ol{margin:0 0 8pt;padding-left:28px}
-#docRoot .dc-page table.dc-tbl{border-collapse:collapse;width:100%;margin:8pt 0}
-#docRoot .dc-page table.dc-tbl td{border:1px solid #888;padding:4px 6px;min-width:40px;height:22px}
-#docRoot .dc-page img{max-width:100%}
-#docRoot .dc-page .dc-pb{border-top:1px dashed #999;margin:12pt 0;position:relative;height:0}
-#docRoot .dc-page .dc-pb::after{content:'Page break';position:absolute;right:0;top:-9px;background:#fff;padding:0 6px;font-size:9pt;color:#888}
-#docRoot .dc-page hr{border:0;border-top:1px solid #999;margin:8pt 0}
-#docRoot .dc-status{display:flex;gap:18px;align-items:center;background:#f3f2f1;border-top:1px solid #d2d0ce;padding:4px 12px;color:#605e5c;font-size:12px;flex:none}
-#docRoot .dc-pdf{display:flex;flex-direction:column;flex:1;min-height:0;background:#525659}
-#docRoot .dc-pmenu{display:flex;gap:4px;background:#323639;color:#e8e8e8;padding:4px 10px;font-size:12px;flex:none}
-#docRoot .dc-pdf{position:relative}
-#docRoot .dc-mn{border:0;background:transparent;color:#e8e8e8;padding:3px 8px;border-radius:3px;cursor:pointer;font:inherit}
-#docRoot .dc-mn:hover,#docRoot .dc-mn[aria-expanded=true]{background:#4a4d50;color:#fff}
-#docRoot .dc-dd{position:absolute;z-index:50;background:#fff;border:1px solid #c8c8c8;box-shadow:0 4px 12px rgba(0,0,0,.35);border-radius:4px;min-width:220px;padding:4px 0;display:flex;flex-direction:column}
-#docRoot .dc-dd[hidden]{display:none}
-#docRoot .dc-mi{text-align:left;border:0;background:none;padding:7px 16px;cursor:pointer;color:#201f1e;font-size:13px}
-#docRoot .dc-mi:hover{background:#F4ECF6;color:#7A3B80}
-#docRoot .dc-ask{position:absolute;z-index:60;top:44px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #c8c8c8;box-shadow:0 4px 12px rgba(0,0,0,.35);border-radius:6px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:13px;color:#201f1e}
-#docRoot .dc-ask[hidden]{display:none}
-#docRoot .dc-ask input{width:200px;padding:6px 8px;border:1px solid #c8c8c8;border-radius:4px;font:inherit}
-#docRoot .dc-ask .dc-mi{border:1px solid #c8c8c8;border-radius:4px}
-#docRoot .dc-ptools{display:flex;gap:4px;align-items:center;background:#f7f7f7;border-bottom:1px solid #d0d0d0;padding:6px 10px;flex-wrap:wrap;flex:none}
-#docRoot .dc-ptools button{border:1px solid #c8c8c8;background:#fff;border-radius:5px;padding:5px 9px;cursor:pointer;color:#201f1e}
-#docRoot .dc-ptools button:hover{border-color:#7A3B80}
-#docRoot .dc-ptools button[aria-pressed=true]{background:#7A3B80;border-color:#7A3B80;color:#fff}
-#docRoot .dc-ptools select,#docRoot .dc-ptools input[type=color]{border:1px solid #c8c8c8;border-radius:5px;background:#fff;padding:3px;width:auto;flex:none}
-#docRoot .dc-ptools select{padding:4px 6px}
-#docRoot .dc-ptools input[type=color]{width:34px;height:28px;cursor:pointer}
-#docRoot .dc-sep{width:1px;height:22px;background:#c8c8c8;margin:0 4px}
-#docRoot .dc-pbody{display:flex;flex:1;min-height:0}
-#docRoot .dc-thumbs{width:150px;overflow:auto;background:#3b3e41;padding:10px;display:flex;flex-direction:column;gap:12px;align-items:center;flex:none}
-#docRoot .dc-thumbs .th{cursor:pointer;color:#ddd;font-size:11px;text-align:center}
-#docRoot .dc-thumbs .th canvas{display:block;box-shadow:0 1px 3px rgba(0,0,0,.5);max-width:120px;background:#fff;margin:0 auto 4px}
-#docRoot .dc-thumbs .th.on canvas{outline:2px solid #c99bd6;outline-offset:2px}
-#docRoot .dc-pview{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px;min-width:0}
-#docRoot .dc-pg{position:relative;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.45);flex:none}
-#docRoot .dc-pg canvas{width:100%;height:100%;display:block}
-#docRoot .dc-pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#777;font-size:12px}
-#docRoot .dc-ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#docRoot .dc-ov [data-id]{pointer-events:visiblePainted;cursor:move}
-#docRoot .dc-tx{position:absolute;min-width:24px;outline:1px dashed #7A3B80;background:rgba(255,255,255,.7);padding:0 2px;white-space:pre;font-family:Helvetica,Arial,sans-serif;line-height:1.2;z-index:2;cursor:text}
-/* Document module follows the look and theme, so its fields and menus are readable in every look (7.17.5) */
-#docRoot{color:var(--ink);background:var(--bg)}
-#docRoot .dc-ribbon,#docRoot .dc-tabs,#docRoot .dc-status,#docRoot .dc-ptools{background:var(--soft);color:var(--ink);border-color:var(--line)}
-#docRoot .dc-tabs button{color:var(--mute)}
-#docRoot .dc-tabs button[aria-selected=true]{color:var(--magtxt)}
-#docRoot .dc-gl,#docRoot .dc-status{color:var(--mute)}
-#docRoot .dc-gb button:hover,#docRoot .dc-gb label.dc-col:hover{background:var(--panel);border-color:var(--line);color:var(--ink)}
-#docRoot .dc-gb button{color:var(--ink)}
-#docRoot select,#docRoot input:not([type=checkbox]):not([type=color]):not([type=range]),#docRoot .dc-gb select,#docRoot .dc-gb input[type=number]{background:var(--panel);color:var(--ink);border-color:var(--line)}
-#docRoot .dc-ptools button{background:var(--panel);color:var(--ink);border-color:var(--line)}
-#docRoot .dc-dd,#docRoot .dc-ask{background:var(--panel);color:var(--ink);border-color:var(--line)}
-#docRoot .dc-mi{color:var(--ink)}
-#docRoot .dc-mi:hover{background:var(--soft);color:var(--magtxt)}
-#docRoot #dcSize,#docRoot #dcFont{color:var(--ink)}
 body[data-mode=image]{--img:#7b6fa3;--imgink:#fff;--mag:var(--img);--magd:#5f5483;--onmag:#fff;--magtxt:#7b6fa3;--hd:#7b6fa3;--hdink:#fff;--hdline:#5f5483;--hdpri:#fff;--hdprink:#7b6fa3;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 body[data-mode=image] > :not(header):not(#imgRoot):not(#toast):not(script){display:none!important}
 body[data-mode=image] header > :not(.logo){display:none!important}
@@ -1149,10 +1049,6 @@ option{background-color:var(--menubg);color:var(--menuink)}
 .orgmenu-list h4{color:var(--menumute)}
 .orgmenu-list button:hover{background:var(--menuhover)}
 .orgmenu-list input,.orgmenu-list select{background:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
-#docRoot .dc-dd,#docRoot .dc-ask{background:var(--menubg);color:var(--menuink);border-color:var(--menuline);color-scheme:var(--schm,light dark)}
-#docRoot .dc-dd button:hover,#docRoot .dc-ask button:hover{background:var(--menuhover)}
-#docRoot .dc-ptools,#docRoot .dc-ptools button,#docRoot .dc-ptools select,#docRoot .dc-gb select,#docRoot .dc-gb input[type=number]{background-color:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
-#docRoot .dc-ptools,#docRoot .dc-status{background:var(--soft,var(--panel))}
 .comp-full-bar select{background-color:var(--menubg);color:var(--menuink);border-color:var(--menuline)}
 /* 7.18.9: hint and warning strips follow the theme; their text stays readable in Dark */
 :root{--warnbg:light-dark(#fff4d6,#3a3118);--warnline:light-dark(#ecd9a0,#6b5a22);--warnink:light-dark(#4a3b0a,#f5e6ad)}
@@ -2131,6 +2027,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Document / PDF removed (8.2.0):</b> the Document / PDF tab is no longer in the tool. Word and PDF editing are taken out. Layout, Data Merge, Mailings, Contour, Image Studio and Box Maker are unchanged.</li>
         <li><b>Activation by computer (8.1.9):</b> Help &gt; Machine ID for activation shows this computer's Machine ID. A license made for that ID works only on this computer.</li>
         <li><b>Licensing (8.1.8):</b> the tool has a 30-day trial from first use. After that, Help &gt; Install license file loads the license file you were sent. The check works offline. Help &gt; License status shows the state of the license.</li>
         <li><b>Signed release and neutral name (8.1.7):</b> the program and installer are set up for Windows code signing, so the publisher shows as George Shanouda once the signing certificate is in place. The package and installer no longer carry a company name other than the author's.</li>
@@ -2331,138 +2228,6 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
   void enh; void pulls;
 })();
 </script>
-<div id="docRoot">
-  <header class="dc-top">
-    <div class="dc-logo"><span class="dc-mk" aria-hidden="true">D</span><span>Document / PDF</span></div>
-    <div class="dc-seg" role="tablist" aria-label="Editor">
-      <button type="button" id="dcTabWord" role="tab" aria-selected="true">Word document</button>
-      <button type="button" id="dcTabPdf" role="tab" aria-selected="false">PDF editor</button>
-    </div>
-    <span class="dc-name" id="dcName" contenteditable="true" spellcheck="false" title="Document name">Document1</span>
-    <span class="dc-grow"></span>
-    <button type="button" class="dc-btn" id="dcNew">New</button>
-    <button type="button" class="dc-btn" id="dcOpen">Open</button>
-    <select class="dc-sel" id="dcExport" aria-label="Save as">
-      <option value="docx">Word (.docx)</option><option value="html">Web page (.html)</option><option value="txt">Plain text (.txt)</option>
-    </select>
-    <button type="button" class="dc-btn pri" id="dcSave">Save</button>
-  </header>
-  <div class="dc-word" id="dcWord">
-    <nav class="dc-tabs" role="tablist" aria-label="Ribbon">
-      <button type="button" role="tab" data-rt="home" aria-selected="true">Home</button>
-      <button type="button" role="tab" data-rt="insert" aria-selected="false">Insert</button>
-      <button type="button" role="tab" data-rt="layout" aria-selected="false">Layout</button>
-      <button type="button" role="tab" data-rt="view" aria-selected="false">View</button>
-    </nav>
-    <div class="dc-ribbon">
-      <div class="dc-rp" data-rp="home">
-        <div class="dc-g"><div class="dc-gb"><button type="button" data-cmd="copy">Copy</button><button type="button" data-cmd="cut">Cut</button><button type="button" id="dcPrint" title="Print">Print</button></div><span class="dc-gl">Clipboard</span></div>
-        <div class="dc-g"><div class="dc-gb">
-          <select id="dcFont" aria-label="Font">
-            <option>Calibri</option><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Cambria</option><option>Verdana</option><option>Courier New</option><option>Garamond</option>
-          </select>
-          <select id="dcSize" aria-label="Font size">
-            <option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option>
-          </select>
-          <button type="button" class="dc-b" data-cmd="bold" title="Bold (Ctrl+B)">B</button>
-          <button type="button" class="dc-i" data-cmd="italic" title="Italic (Ctrl+I)">I</button>
-          <button type="button" class="dc-u" data-cmd="underline" title="Underline (Ctrl+U)">U</button>
-          <button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
-          <button type="button" data-cmd="superscript" title="Superscript">x²</button>
-          <button type="button" data-cmd="subscript" title="Subscript">x₂</button>
-          <label class="dc-col" title="Font colour"><span style="font-weight:700;border-bottom:3px solid #c00">A</span><input type="color" id="dcColor" value="#1b1a1a" aria-label="Font colour"></label>
-          <label class="dc-col" title="Highlight colour"><span style="background:#ff0;padding:0 2px">ab</span><input type="color" id="dcHi" value="#ffff00" aria-label="Highlight colour"></label>
-          <button type="button" data-cmd="removeFormat" title="Clear formatting">Clear</button>
-        </div><span class="dc-gl">Font</span></div>
-        <div class="dc-g"><div class="dc-gb">
-          <button type="button" data-cmd="insertUnorderedList" title="Bullets">• List</button>
-          <button type="button" data-cmd="insertOrderedList" title="Numbering">1. List</button>
-          <button type="button" data-cmd="outdent">Outdent</button>
-          <button type="button" data-cmd="indent">Indent</button>
-          <button type="button" data-cmd="justifyLeft">Left</button>
-          <button type="button" data-cmd="justifyCenter">Centre</button>
-          <button type="button" data-cmd="justifyRight">Right</button>
-          <button type="button" data-cmd="justifyFull">Justify</button>
-          <select id="dcSpacing" aria-label="Line spacing"><option value="">Spacing</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select>
-        </div><span class="dc-gl">Paragraph</span></div>
-        <div class="dc-g"><div class="dc-gb">
-          <input type="text" id="dcFind" placeholder="Find" aria-label="Find text" style="width:110px">
-          <input type="text" id="dcRepl" placeholder="Replace with" aria-label="Replace with" style="width:110px">
-          <button type="button" id="dcFindNext">Find next</button>
-          <button type="button" id="dcReplAll">Replace all</button>
-        </div><span class="dc-gl">Editing</span></div>
-        <div class="dc-g"><div class="dc-gb">
-          <select id="dcStyle" aria-label="Style">
-            <option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option>
-          </select>
-        </div><span class="dc-gl">Styles</span></div>
-        <div class="dc-g"><div class="dc-gb"><button type="button" data-cmd="undo" title="Undo (Ctrl+Z)">Undo</button><button type="button" data-cmd="redo" title="Redo (Ctrl+Y)">Redo</button></div><span class="dc-gl">Undo</span></div>
-      </div>
-      <div class="dc-rp" data-rp="insert" hidden>
-        <div class="dc-g"><div class="dc-gb">
-          <label class="dc-gl" style="margin:0">Rows <input type="number" id="dcTRows" value="3" min="1" max="20"></label>
-          <label class="dc-gl" style="margin:0">Columns <input type="number" id="dcTCols" value="3" min="1" max="10"></label>
-          <button type="button" id="dcTable">Table</button>
-        </div><span class="dc-gl">Table</span></div>
-        <div class="dc-g"><div class="dc-gb"><button type="button" id="dcPic">Picture</button></div><span class="dc-gl">Illustrations</span></div>
-        <div class="dc-g"><div class="dc-gb">
-          <input type="text" id="dcLinkUrl" placeholder="https://" aria-label="Web address" style="width:170px">
-          <button type="button" id="dcLink">Add link</button>
-        </div><span class="dc-gl">Links</span></div>
-        <div class="dc-g"><div class="dc-gb"><button type="button" id="dcBreak">Page break</button><button type="button" id="dcHr">Line</button><button type="button" id="dcDate">Date</button></div><span class="dc-gl">Pages and text</span></div>
-      </div>
-      <div class="dc-rp" data-rp="layout" hidden>
-        <div class="dc-g"><div class="dc-gb">
-          <select id="dcPaper" aria-label="Paper size">
-            <option value="8.5x11">Letter</option><option value="8.27x11.69">A4</option><option value="8.5x14">Legal</option>
-          </select>
-          <select id="dcOrient" aria-label="Orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
-          <select id="dcMargin" aria-label="Margins"><option value="0.5">Narrow</option><option value="1" selected>Normal</option><option value="1.5">Wide</option></select>
-        </div><span class="dc-gl">Page setup</span></div>
-      </div>
-      <div class="dc-rp" data-rp="view" hidden>
-        <div class="dc-g"><div class="dc-gb">
-          <button type="button" id="dcZoomOut">Zoom −</button><button type="button" id="dcZoom100">100%</button><button type="button" id="dcZoomIn">Zoom +</button><button type="button" id="dcFit">Page width</button>
-        </div><span class="dc-gl">Zoom</span></div>
-      </div>
-    </div>
-    <div class="dc-work" id="dcWork"><div class="dc-page" id="dcPage" contenteditable="true" spellcheck="true" aria-label="Document page"></div></div>
-    <footer class="dc-status"><span id="dcSt1">Page 1 of 1</span><span id="dcSt2">0 words</span><span class="dc-grow"></span><span id="dcSt3">100%</span></footer>
-  </div>
-  <div class="dc-pdf" id="dcPdf" hidden>
-    <nav class="dc-pmenu" aria-label="PDF menu"><button type="button" class="dc-mn" data-menu="file" aria-haspopup="true" aria-expanded="false">File</button><button type="button" class="dc-mn" data-menu="edit" aria-haspopup="true" aria-expanded="false">Edit</button><button type="button" class="dc-mn" data-menu="view" aria-haspopup="true" aria-expanded="false">View</button><button type="button" class="dc-mn" data-menu="comment" aria-haspopup="true" aria-expanded="false">Comment</button><button type="button" class="dc-mn" data-menu="pages" aria-haspopup="true" aria-expanded="false">Pages</button></nav>
-    <div class="dc-dd" id="dcDD" role="menu" hidden></div>
-    <div class="dc-ptools" role="toolbar" aria-label="PDF tools">
-      <button type="button" data-pt="select" aria-pressed="true" title="Select and move">Select</button>
-      <button type="button" data-pt="text" aria-pressed="false" title="Add text">Add text</button>
-      <button type="button" data-pt="hl" aria-pressed="false" title="Highlight">Highlight</button>
-      <button type="button" data-pt="rect" aria-pressed="false" title="Rectangle">Rectangle</button>
-      <button type="button" data-pt="white" aria-pressed="false" title="Whiteout">Whiteout</button>
-      <button type="button" data-pt="ink" aria-pressed="false" title="Draw">Draw</button>
-      <span class="dc-sep"></span>
-      <input type="color" id="dcPColor" value="#1b1a1a" aria-label="Colour">
-      <select id="dcPSize" aria-label="Text size"><option>8</option><option>10</option><option selected>12</option><option>14</option><option>18</option><option>24</option><option>36</option></select>
-      <button type="button" id="dcPPic" title="Insert a picture">Picture</button>
-      <span class="dc-sep"></span>
-      <button type="button" id="dcRotL" title="Rotate left">Rotate left</button>
-      <button type="button" id="dcRotR" title="Rotate right">Rotate right</button>
-      <button type="button" id="dcDelPg" title="Delete this page">Delete page</button>
-      <span class="dc-sep"></span>
-      <button type="button" id="dcPUndo" title="Undo (Ctrl+Z)">Undo</button>
-      <button type="button" id="dcPDel" title="Delete the selected annotation (Delete)">Delete</button>
-      <span class="dc-grow"></span>
-      <button type="button" id="dcPZo" aria-label="Zoom out">−</button><span id="dcPZv" style="min-width:44px;text-align:center;color:#201f1e">100%</span><button type="button" id="dcPZi" aria-label="Zoom in">+</button>
-    </div>
-    <div class="dc-pbody">
-      <aside class="dc-thumbs" id="dcThumbs" aria-label="Pages"></aside>
-      <main class="dc-pview" id="dcPView" aria-label="PDF pages"></main>
-    </div>
-    <footer class="dc-status"><span id="dcPSt">No PDF open</span><span class="dc-grow"></span><span id="dcPHint"></span></footer>
-  </div>
-  <input type="file" id="dcIn" hidden accept=".docx,.txt,.html,.htm,.pdf,.png,.jpg,.jpeg,.webp">
-  <input type="file" id="dcPicIn" hidden accept="image/*">
-  <input type="file" id="dcPImgIn" hidden accept="image/*">
-</div>
 <div id="boxRoot">
   <header class="bx-top">
     <div class="bx-logo"><span class="bx-mk" aria-hidden="true">B</span><span>Box Maker</span></div>
