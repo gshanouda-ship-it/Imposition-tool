@@ -1294,7 +1294,39 @@ function make(PDFLib, FK) {
     return { text, base, spots: sp, intent, kinds: [...kinds] };
   }
 
-  return { Job, geom, colourInfo, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
+  /* 8.2.4: preview only. Every spot colour (Separation or DeviceN) is changed to a yellow highlight, so the
+     artwork that uses a spot colour shows up. Process colours are not changed. Works on the loaded document. */
+  function highlightSpots(doc) {
+    const ctx = doc.context, seen = new Set(), fns = new Map();
+    let n = 0;
+    const L = v => (v instanceof PDFLib.PDFRef ? ctx.lookup(v) : v);
+    const fnFor = k => {
+      if (!fns.has(k)) {
+        const dom = []; for (let i = 0; i < k; i++) dom.push(0, 1);
+        const st = ctx.flateStream('{ ' + 'pop '.repeat(k) + '1 0.9 0 }', { FunctionType: 4, Domain: dom, Range: [0, 1, 0, 1, 0, 1] });
+        fns.set(k, ctx.register(st));
+      }
+      return fns.get(k);
+    };
+    const walk = o0 => {
+      const o = L(o0);
+      if (!o || typeof o !== 'object' || seen.has(o)) return;
+      seen.add(o);
+      if (o instanceof PDFArray) {
+        const a = o.asArray(), t = a.length ? String(L(a[0])) : '';
+        if (t === '/Separation' || t === '/DeviceN') {
+          const k = t === '/Separation' ? 1 : (L(a[1]) && L(a[1]).asArray ? L(a[1]).asArray().length : 1);
+          o.set(2, PDFName.of('DeviceRGB')); o.set(3, fnFor(k)); n++;
+        }
+        a.forEach(walk);
+      } else if (o instanceof PDFLib.PDFDict) { for (const [, v] of o.entries()) walk(v); }
+      else if (o instanceof PDFLib.PDFRawStream) walk(o.dict);
+    };
+    walk(doc.catalog);
+    return n;
+  }
+
+  return { Job, geom, colourInfo, highlightSpots, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
 }
 
 root.P3IEngine = { make, IN, STANDARD };

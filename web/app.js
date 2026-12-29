@@ -594,11 +594,15 @@ function paintFiles() {
     if (f.kind === 'pdf') {
       const sizes = [...new Set(f.info.map(p => `${E.un(p.TW / IN)} x ${E.uq(p.TH / IN)}`))];
       const bl = [...new Set(f.info.map(p => p.e >= 9 - 0.1 ? 'has bleed' : p.e > 0.1 ? `${E.uq(p.e / IN)} bleed` : 'no bleed'))];
-      const c = f.colour, cs = c && c.base ? [`<span class="fpill">${esc(c.base)}</span>`] : [];
-      if (c && c.spots && c.spots.length) cs.push(`<span class="fcol">spot colour:</span> ${c.spots.map(n => `<span class="fspot">${esc(n.name)}${n.approx ? ' · about ' + esc(n.approx) : ''}</span>`).join(' ')}`);
-      else if (c && c.kinds && c.kinds.includes('Spot')) cs.push('<span class="fcol">spot colour</span>');
-      if (c && c.intent) cs.push(`<span class="fcol">output intent ${esc(c.intent)}</span>`);
-      d = `${f.info.length} page${f.info.length > 1 ? 's' : ''} · ${sizes.join(', ')} · ${bl.join(', ')}${cs.length ? ' · ' + cs.join(' · ') : ''}`;
+      const c = f.colour, pills = [];   // 8.2.4: every piece of PDF information is a filled label, like the selected buttons
+      pills.push(`${f.info.length} page${f.info.length > 1 ? 's' : ''}`);
+      sizes.forEach(t => pills.push(t));
+      bl.forEach(t => pills.push(t));
+      if (c && c.base) pills.push(esc(c.base));
+      if (c && c.spots && c.spots.length) c.spots.forEach(n => pills.push(`spot colour: ${esc(n.name)}${n.approx ? ' (about ' + esc(n.approx) + ')' : ''}`));
+      else if (c && c.kinds && c.kinds.includes('Spot')) pills.push('spot colour');
+      if (c && c.intent) pills.push(`output intent ${esc(c.intent)}`);
+      d = pills.map(t => `<span class="fpill">${t}</span>`).join(' ');
     } else d = `image · ${f.bmp.width} x ${f.bmp.height} px`;
     if (f.orig) d += ' · edited';
     return `<li><b title="${esc(f.name)}">${esc(f.name)}</b><button class="x" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button><small${f.kind === 'pdf' ? ' class="pdfinfo"' : ''}>${f.kind === 'pdf' ? d : esc(d)}</small></li>`;
@@ -1254,10 +1258,20 @@ function showEmpty() {
 }
 async function showPdf(bytes, noDraw) {
   try { if (st.pdf) st.pdf.destroy(); } catch (e) {}
+  if (st.spotView) bytes = await spotBytes(bytes);   // 8.2.4: preview only, the saved file is not changed
   st.pdf = await pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
   st.page = Math.min(st.page, st.pdf.numPages) || 1;
   if (!noDraw) await drawPage();
 }
+/* 8.2.4: spot colours highlighted on the preview */
+st.spotView = false;
+async function spotBytes(bytes) {
+  try { const d = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }); E.highlightSpots(d); return new Uint8Array(await d.save()); }
+  catch (e) { return bytes; }
+}
+function paintSpot() { $('spotT').setAttribute('aria-pressed', st.spotView); }
+$('spotT').addEventListener('click', async () => { st.spotView = !st.spotView; paintSpot(); if (st.out) { await showPdf(st.out, false); redraw(); } });
+paintSpot();
 /* zoom: 'fit' | 'w' | number (1 = actual size) */
 let zoom = 'fit', renderTask = null, lastCss = 1;
 const ZSTEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
@@ -3706,6 +3720,7 @@ const HELP = {
   z100: ['Actual size', 'Shows the sheet at 100% (1 key).'],
   pgT: ['Page numbers', 'Shows which page or record is in each slot (P key). Preview only, never printed.'],
   cutT: ['Cut lines', 'Shows the cut lines with their back-gauge numbers (C key). Preview only.'],
+  spotT: ['Spot colours', 'Highlights the artwork that uses a spot colour, in yellow, on the preview. Preview only; the saved file is not changed.'],
   bindT: ['Binding marks', 'Shows coil holes or the glue strip on every piece (H key). Preview only.'],
   infoT: ['Job details', 'Opens the job details sidebar: layout, cut program, bleed check and notes (I key).'],
 };

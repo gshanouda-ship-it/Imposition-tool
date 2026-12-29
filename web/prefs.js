@@ -109,7 +109,7 @@ function p3iAskUI(msg, ok, cancel) {
 })();
 
 // Find tools and commands (Ctrl+K in the window): runs one of the job's own buttons
-const CMD_IDS = ['printBtn', 'zIn', 'zOut', 'zFit', 'z100', 'next', 'prev', 'infoT', 'pgT', 'cutT', 'newJob', 'tplB', 'savePreset', 'cutB', 'saveOut', 'saveDesign'];
+const CMD_IDS = ['printBtn', 'zIn', 'zOut', 'zFit', 'z100', 'next', 'prev', 'infoT', 'pgT', 'cutT', 'spotT', 'newJob', 'tplB', 'savePreset', 'cutB', 'saveOut', 'saveDesign'];
 addEventListener('message', e => { if (e.data && CMD_IDS.includes(e.data.p3iCmd)) { const b = document.getElementById(e.data.p3iCmd); if (b && !b.disabled) b.click(); } });
 
 
@@ -141,6 +141,7 @@ addEventListener('message', e => { if (e.data && CMD_IDS.includes(e.data.p3iCmd)
     zFit: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
     z100: '<text x="8" y="11.5" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="Segoe UI,sans-serif">1:1</text>',
     pgT: '<path d="M6 2.5L5 13.5M11 2.5L10 13.5M3 6h10.5M2.5 10H13"/>',
+    spotT: '<circle cx="6" cy="6.5" r="3.5"/><circle cx="11" cy="10" r="3.5"/>',
     cutT: '<circle cx="4.5" cy="4.5" r="2"/><circle cx="4.5" cy="11.5" r="2"/><path d="M6 6l7 6.5M6 10l7-6.5"/>',
     foldT: '<path d="M2.5 3v10M13.5 3v10M2.5 8h11" stroke-dasharray="2 1.5"/>',
     bindT: '<circle cx="8" cy="4" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12" r="1.3"/>',
