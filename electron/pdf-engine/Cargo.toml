@@ -1,0 +1,32 @@
+[package]
+name = "pdf-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Merge, split, reorder and compress PDFs (built on the PdfCraft engine crates)"
+
+
+[dependencies]
+pdfcraft-cos = { path = "../../../pdfcraft-src/crates/cos" }
+pdfcraft-organize = { path = "../../../pdfcraft-src/crates/organize" }
+pdfcraft-optimize = { path = "../../../pdfcraft-src/crates/optimize" }
+
+[lib]
+name = "pdf_engine"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[build-dependencies]
+napi-build = "2"
+
+[dependencies.napi]
+version = "2"
+default-features = false
+features = ["napi4", "tokio_rt"]
+
+[dependencies.napi-derive]
+version = "2"
+
+[dependencies.tokio]
+version = "1"
+features = ["rt-multi-thread"]

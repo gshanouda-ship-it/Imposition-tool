@@ -12,6 +12,8 @@ const lic = require('./license');
 const saveDirs = new Map();
 // documents the page cannot read itself are converted with Office / LibreOffice / Ghostscript on this PC
 const { convert, toCSV } = require('./convert');
+const pdfTools = require('./pdf-tools');
+const pdf = pdfTools.makeTools({ getWindow: () => win, message: (o) => themedMsg(o) });
 ipcMain.handle('p3i-convert', async (e, filePath) => {
   const script = path.join(process.resourcesPath || __dirname, 'convert.ps1');
   const s = fs.existsSync(script) ? script : path.join(__dirname, 'convert.ps1');
@@ -237,7 +239,7 @@ function showLicenseStatus() {
 }
 
 const menu = Menu.buildFromTemplate([
-  { label: 'File', submenu: [{ label: 'New window', accelerator: 'Ctrl+N', click: create }, { label: 'Print…', accelerator: 'Ctrl+P', click: printFromMenu }, { type: 'separator' }, { label: 'Preferences…', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
+  { label: 'File', submenu: [{ label: 'New window', accelerator: 'Ctrl+N', click: create }, { label: 'Print…', accelerator: 'Ctrl+P', click: printFromMenu }, { type: 'separator' }, { label: 'PDF tools', submenu: [{ label: 'Merge PDFs…', click: pdf.merge }, { label: 'Split PDF…', click: pdf.split }, { label: 'Reorder pages…', click: pdf.reorder }, { label: 'Compress PDF…', click: pdf.compress }] }, { type: 'separator' }, { label: 'Preferences…', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
   { label: 'View', submenu: [{ role: 'reload' }, { type: 'separator' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
   { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }, { type: 'separator' }, { label: 'License status…', click: showLicenseStatus }, { label: 'Install license file…', click: installLicense }, { label: 'Machine ID for activation…', click: showMachineId }] },
 ]);

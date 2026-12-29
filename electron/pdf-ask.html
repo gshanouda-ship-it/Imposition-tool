@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  body { font: 13px "Segoe UI", system-ui, sans-serif; margin: 16px; color: #1d1d1f; background: #f6f6f7; }
+  label { display: block; margin-bottom: 8px; line-height: 1.35; }
+  input { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+  .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  button { padding: 5px 16px; font: inherit; }
+</style>
+</head>
+<body>
+<form id="f">
+  <label id="label" for="v"></label>
+  <input id="v" type="text" autocomplete="off">
+  <div class="row">
+    <button type="button" id="cancel">Cancel</button>
+    <button type="submit" id="ok">OK</button>
+  </div>
+</form>
+<script>
+  window.pdfAskSetup = function (o) {
+    document.title = o.title || '';
+    document.getElementById('label').textContent = o.label || '';
+    var v = document.getElementById('v');
+    v.value = o.value || '';
+    v.focus();
+  };
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    window.pdfAsk.submit(document.getElementById('v').value);
+  });
+  document.getElementById('cancel').addEventListener('click', function () { window.pdfAsk.cancel(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') window.pdfAsk.cancel(); });
+</script>
+</body>
+</html>
