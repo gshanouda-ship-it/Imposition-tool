@@ -80,6 +80,8 @@ html body input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .files li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .files li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .files li small{grid-column:1/-1;color:var(--mute)}
+.files li small.pdfinfo{color:var(--magtxt);font-weight:600}
+.files li small .fspot{background:var(--magtxt);color:var(--panel);border-radius:4px;padding:0 6px;font-weight:700}
 .x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1;min-width:28px}
 .hide{display:none!important}
 .stage{padding:14px max(1.4vw,12px) 30px;display:grid;gap:12px;align-content:start;overflow:auto;height:100%;}
@@ -2027,7 +2029,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
-        <li><b>PDF colour profile (8.2.1):</b> when a PDF is added to Layout, its file line shows whether it is CMYK, RGB, greyscale or mixed, and any output intent in the file.</li>
+        <li><b>PDF colour profile in the module colour (8.2.2):</b> when a PDF is added to Layout, its file line shows whether it is CMYK, RGB, greyscale or mixed, the names of any spot colours (highlighted), and any output intent in the file.</li>
         <li><b>Document / PDF removed (8.2.0):</b> the Document / PDF tab is no longer in the tool. Word and PDF editing are taken out. Layout, Data Merge, Mailings, Contour, Image Studio and Box Maker are unchanged.</li>
         <li><b>Activation by computer (8.1.9):</b> Help &gt; Machine ID for activation shows this computer's Machine ID. A license made for that ID works only on this computer.</li>
         <li><b>Licensing (8.1.8):</b> the tool has a 30-day trial from first use. After that, Help &gt; Install license file loads the license file you were sent. The check works offline. Help &gt; License status shows the state of the license.</li>

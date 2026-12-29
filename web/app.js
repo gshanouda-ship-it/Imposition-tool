@@ -554,6 +554,9 @@ $('layoutSeg').addEventListener('change', e => {
   else if (['step', 'nup', 'cutstack', 'tickets'].includes(v)) setTimeout(askSidesStep, 0);   // single or double-sided, then paper
   else if (v === 'place') setTimeout(askPaperStep, 0);   // place cards have no sides control: paper only
 });
+function pdfColour(doc) {   // 8.2.3: colour profile of a PDF: base colour, spot colour names, output intent
+  try { return E.colourInfo(doc); } catch (e) { return { text: 'colour not read', base: 'colour not read', spots: [], intent: '' }; }
+}
 async function addFiles(list) {
   if (list && list.length) rememberFolder(list[0]);
   for (const f of list) {
@@ -567,7 +570,7 @@ async function addFiles(list) {
         if (split) { data = await split.save(); doc = await PDFLib.PDFDocument.load(data, { ignoreEncryption: true, updateMetadata: false });
           toast(`${f.name}: trim marks found, ${doc.getPageCount()} pieces taken from the marks`); }
         const info = doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; });
-        let colour = ''; try { colour = E.colourInfo(doc).text; } catch (e) { colour = 'colour not read'; }
+        const colour = pdfColour(doc);
         st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info, colour, trimFound: auto ? 0 : E.trimPageCount(doc) });
       } catch (e) { toast(`Could not read ${f.name}: ${e.message}`); }
     } else if (/^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name)) {
@@ -591,10 +594,14 @@ function paintFiles() {
     if (f.kind === 'pdf') {
       const sizes = [...new Set(f.info.map(p => `${E.un(p.TW / IN)} x ${E.uq(p.TH / IN)}`))];
       const bl = [...new Set(f.info.map(p => p.e >= 9 - 0.1 ? 'has bleed' : p.e > 0.1 ? `${E.uq(p.e / IN)} bleed` : 'no bleed'))];
-      d = `${f.info.length} page${f.info.length > 1 ? 's' : ''} · ${sizes.join(', ')} · ${bl.join(', ')}${f.colour ? ' · ' + f.colour : ''}`;
+      const c = f.colour, cs = c ? [`<span class="fcol">${esc(c.base)}</span>`] : [];
+      if (c && c.spots && c.spots.length) cs.push(`<span class="fcol">spot colour:</span> ${c.spots.map(n => `<span class="fspot">${esc(n.name)}${n.approx ? ' · about ' + esc(n.approx) : ''}</span>`).join(' ')}`);
+      else if (c && c.kinds && c.kinds.includes('Spot')) cs.push('<span class="fcol">spot colour</span>');
+      if (c && c.intent) cs.push(`<span class="fcol">output intent ${esc(c.intent)}</span>`);
+      d = `${f.info.length} page${f.info.length > 1 ? 's' : ''} · ${sizes.join(', ')} · ${bl.join(', ')}${cs.length ? ' · ' + cs.join(' · ') : ''}`;
     } else d = `image · ${f.bmp.width} x ${f.bmp.height} px`;
     if (f.orig) d += ' · edited';
-    return `<li><b title="${esc(f.name)}">${esc(f.name)}</b><button class="x" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button><small>${esc(d)}</small></li>`;
+    return `<li><b title="${esc(f.name)}">${esc(f.name)}</b><button class="x" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button><small${f.kind === 'pdf' ? ' class="pdfinfo"' : ''}>${f.kind === 'pdf' ? d : esc(d)}</small></li>`;
   }).join('');
 }
 $('files').addEventListener('click', e => { const b = e.target.closest('.x'); if (!b) return; st.files.splice(+b.dataset.i, 1); paintFiles(); paintEditDoc(); schedule(); });
@@ -2840,7 +2847,7 @@ $('orgOrig').addEventListener('click', async () => {
 });
 async function replaceFile(f, bytes, restore) {   // put the edited (or original) PDF in place of the loaded file
   const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-  const nf = { name: f.kind === 'pdf' ? f.name : f.name.replace(/\.[^.]+$/, '') + '.pdf', kind: 'pdf', bytes, doc, info: doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; }), colour: (() => { try { return E.colourInfo(doc).text; } catch (e) { return ''; } })() };
+  const nf = { name: f.kind === 'pdf' ? f.name : f.name.replace(/\.[^.]+$/, '') + '.pdf', kind: 'pdf', bytes, doc, info: doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; }), colour: pdfColour(doc) };
   if (!restore) { nf.orig = f.orig || f.bytes; nf.origFile = f.origFile || f; }
   st.files[st.files.indexOf(f)] = nf;
   paintFiles(); paintEditDoc(); if (val('sizeMode') === 'custom') prefillWH(); paintSizeHint(); schedule();

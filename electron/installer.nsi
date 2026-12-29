@@ -1,11 +1,11 @@
 Unicode true
 !define APP "Imposition Tool"
-!define VER "8.2.1"
+!define VER "8.2.2"
 !define EXE "Imposition Tool.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ImpositionTool"
 !include "MUI2.nsh"
 Name "${APP}"
-OutFile "dist\Imposition-Tool-Setup-8_2_1.exe"
+OutFile "dist\Imposition-Tool-Setup-8_2_2.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "${UNKEY}" "InstallLocation"
 RequestExecutionLevel user

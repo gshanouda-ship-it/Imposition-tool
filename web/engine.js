@@ -1166,7 +1166,30 @@ function make(PDFLib, FK) {
      g/G = grey, cs/CS with a named space), colour spaces of the images (ICC profiles by component count), and the
      output intent of the file. Reads what the file says; it does not convert or re-check the colours. */
   function colourInfo(doc) {
-    const ctx = doc.context, N = s => PDFName.of(s), kinds = new Set();
+    const ctx = doc.context, N = s => PDFName.of(s), kinds = new Set(), spots = new Map();
+    /* 8.2.3: plain colour name for a spot colour, from its alternate colour at full tint (approximate) */
+    const colourName = ([r, g, b]) => {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+      if (d < 0.08) return l < 0.15 ? 'black' : l < 0.4 ? 'dark grey' : l < 0.75 ? 'grey' : l < 0.95 ? 'light grey' : 'white';
+      let h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+      if (h < 0) h += 360;
+      const hue = h < 15 || h >= 345 ? 'red' : h < 45 ? 'orange' : h < 70 ? 'yellow' : h < 165 ? 'green' : h < 200 ? 'teal' : h < 255 ? 'blue' : h < 300 ? 'purple' : 'pink';
+      if (hue === 'orange' && l < 0.4) return 'brown';
+      return (l < 0.3 ? 'dark ' : l > 0.75 ? 'light ' : '') + hue;
+    };
+    const approxSpot = a => {
+      try {
+        const altName = nameOf(look(a[2])) || (look(a[2]) && look(a[2]).asArray ? nameOf(look(look(a[2]).asArray()[0])) : '');
+        const fn = look(a[3]); if (!fn || !fn.dict) return null;
+        if (look(fn.dict.get(N('FunctionType'))) && look(fn.dict.get(N('FunctionType'))).asNumber() !== 2) return null;
+        const arr = k => { const x = look(fn.dict.get(N(k))); return x && x.asArray ? x.asArray().map(q => look(q).asNumber()) : null; };
+        const C1 = arr('C1') || [1];   // at full tint an exponential tint function gives C1
+        if (altName === 'DeviceCMYK' && C1.length === 4) { const [c, m, y, k] = C1; return colourName([(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)]); }
+        if (altName === 'DeviceRGB' && C1.length === 3) return colourName(C1);
+        if (altName === 'DeviceGray' && C1.length === 1) return colourName([C1[0], C1[0], C1[0]]);
+      } catch (e) { /* unknown tint function */ }
+      return null;
+    };
     const look = o => (o == null ? undefined : ctx.lookup(o));
     const nameOf = o => (o && o.toString ? o.toString().replace(/^\//, '') : '');
     const txtOf = s => {
@@ -1190,7 +1213,11 @@ function make(PDFLib, FK) {
           const s = look(a[1]), n = s && s.dict ? look(s.dict.get(N('N'))) : null, c = n && n.asNumber ? n.asNumber() : 0;
           return c === 4 ? 'CMYK' : c === 3 ? 'RGB' : c === 1 ? 'Gray' : null; }
         if (t === 'Indexed' || t === 'I') return spaceKind(a[1], res, d + 1);
-        if (t === 'Separation' || t === 'DeviceN') return 'Spot';
+        if (t === 'Separation' || t === 'DeviceN') {
+          const nm = look(a[1]), list = nm && nm.asArray ? nm.asArray() : [nm];
+          const single = list.length === 1 && t === 'Separation';
+          for (const x of list) { const o = look(x); const n = o && o.decodeText ? o.decodeText() : nameOf(o); if (n && n !== 'All' && n !== 'None') spots.set(n, single ? approxSpot(a) : null); }
+          return 'Spot'; }
         if (t === 'Lab') return 'Lab';
         if (t === 'CalRGB') return 'RGB';
         if (t === 'CalGray') return 'Gray';
@@ -1242,10 +1269,12 @@ function make(PDFLib, FK) {
       if (id) intent = id.decodeText ? id.decodeText() : String(id).replace(/^\(|\)$/g, '');
     } catch (e) { intent = ''; }
     const has = k => kinds.has(k), rgb = has('RGB') || has('Lab');
-    let text = has('CMYK') && rgb ? 'Mixed: CMYK and RGB' : has('CMYK') ? 'CMYK' : rgb ? 'RGB' : has('Gray') ? 'Greyscale' : 'No colour set';
-    if (has('Spot')) text += ' + spot colour';
+    const base = has('CMYK') && rgb ? 'Mixed: CMYK and RGB' : has('CMYK') ? 'CMYK' : rgb ? 'RGB' : has('Gray') ? 'Greyscale' : 'No colour set';
+    const sp = [...spots].map(([name, approx]) => ({ name, approx }));
+    let text = base;
+    if (has('Spot')) text += sp.length ? ' + spot colour: ' + sp.map(s => s.name + (s.approx ? ' (about ' + s.approx + ')' : '')).join(', ') : ' + spot colour';
     if (intent) text += ' · output intent ' + intent;
-    return { text, kinds: [...kinds], intent };
+    return { text, base, spots: sp, intent, kinds: [...kinds] };
   }
 
   return { Job, geom, colourInfo, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
