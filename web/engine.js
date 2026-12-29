@@ -1240,6 +1240,15 @@ function make(PDFLib, FK) {
     const scanRes = (resO, d) => {
       const r = look(resO);
       if (!r || !r.get || d > 6) return;
+      const pat = look(r.get(N('Pattern'))), shd = look(r.get(N('Shading')));
+      if (pat && pat.entries) for (const [, v] of pat.entries()) {   // tiling patterns (streams) and shading patterns (dicts)
+        const p = look(v); if (!p) continue;
+        if (p instanceof PDFLib.PDFRawStream) { const pr = p.dict.get(N('Resources')) || r; scanOps(txtOf(p), pr); scanRes(pr, d + 1); }
+        else if (p.get) { const sh = look(p.get(N('Shading'))); if (sh && sh.get) { const k = spaceKind(sh.get(N('ColorSpace')), r, 0); if (k) kinds.add(k); } }
+      }
+      if (shd && shd.entries) for (const [, v] of shd.entries()) {   // shadings in the resources
+        const sh = look(v); if (sh && sh.get) { const k = spaceKind(sh.get(N('ColorSpace')), r, 0); if (k) kinds.add(k); }
+      }
       const xo = look(r.get(N('XObject')));
       if (!xo || !xo.entries) return;
       for (const [, v] of xo.entries()) {
@@ -1256,7 +1265,13 @@ function make(PDFLib, FK) {
       }
     };
     for (const page of doc.getPages()) {
-      const res = page.node.Resources ? page.node.Resources() : page.node.get(N('Resources'));
+      let res = page.node.Resources ? page.node.Resources() : page.node.get(N('Resources'));
+      for (let up = page.node, g = 0; !res && g < 20; g++) {   // resources inherited from the parent page tree
+        const par = up.get && up.get(N('Parent')) ? look(up.get(N('Parent'))) : null;
+        if (!par || !par.get) break;
+        res = par.get(N('Resources')); up = par;
+      }
+      res = look(res) || res;
       scanRes(res, 0);
       const c = page.node.get(N('Contents')), top = look(c);
       const refs = !top ? [] : (top instanceof PDFArray ? top.asArray() : [c]);
@@ -1269,10 +1284,12 @@ function make(PDFLib, FK) {
       if (id) intent = id.decodeText ? id.decodeText() : String(id).replace(/^\(|\)$/g, '');
     } catch (e) { intent = ''; }
     const has = k => kinds.has(k), rgb = has('RGB') || has('Lab');
-    const base = has('CMYK') && rgb ? 'Mixed: CMYK and RGB' : has('CMYK') ? 'CMYK' : rgb ? 'RGB' : has('Gray') ? 'Greyscale' : 'No colour set';
+    const base = has('CMYK') && rgb ? 'Mixed: CMYK and RGB' : has('CMYK') ? 'CMYK' : rgb ? 'RGB' : has('Gray') ? 'Greyscale' : has('Spot') ? '' : 'No colour set';
     const sp = [...spots].map(([name, approx]) => ({ name, approx }));
-    let text = base;
-    if (has('Spot')) text += sp.length ? ' + spot colour: ' + sp.map(s => s.name + (s.approx ? ' (about ' + s.approx + ')' : '')).join(', ') : ' + spot colour';
+    const spotTxt = sp.map(s => s.name + (s.approx ? ' (about ' + s.approx + ')' : '')).join(', ');
+    let text = base ? base : 'Spot colour';
+    if (has('Spot') && base) text += sp.length ? ' + spot colour: ' + spotTxt : ' + spot colour';
+    else if (has('Spot') && sp.length) text += ': ' + spotTxt;
     if (intent) text += ' · output intent ' + intent;
     return { text, base, spots: sp, intent, kinds: [...kinds] };
   }

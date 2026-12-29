@@ -594,7 +594,7 @@ function paintFiles() {
     if (f.kind === 'pdf') {
       const sizes = [...new Set(f.info.map(p => `${E.un(p.TW / IN)} x ${E.uq(p.TH / IN)}`))];
       const bl = [...new Set(f.info.map(p => p.e >= 9 - 0.1 ? 'has bleed' : p.e > 0.1 ? `${E.uq(p.e / IN)} bleed` : 'no bleed'))];
-      const c = f.colour, cs = c ? [`<span class="fcol">${esc(c.base)}</span>`] : [];
+      const c = f.colour, cs = c && c.base ? [`<span class="fpill">${esc(c.base)}</span>`] : [];
       if (c && c.spots && c.spots.length) cs.push(`<span class="fcol">spot colour:</span> ${c.spots.map(n => `<span class="fspot">${esc(n.name)}${n.approx ? ' · about ' + esc(n.approx) : ''}</span>`).join(' ')}`);
       else if (c && c.kinds && c.kinds.includes('Spot')) cs.push('<span class="fcol">spot colour</span>');
       if (c && c.intent) cs.push(`<span class="fcol">output intent ${esc(c.intent)}</span>`);
