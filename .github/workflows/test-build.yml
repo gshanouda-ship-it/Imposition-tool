@@ -1,7 +1,9 @@
 name: Test build
-# Manual only. Builds the Windows app folder from this branch and uploads it as a downloadable
+# Runs on pushes to the pdf-tools-8.1.10 branch (or by hand once it is on the default branch). Builds the Windows app folder from this branch and uploads it as a downloadable
 # artifact. It does not sign, publish or create a release.
 on:
+  push:
+    branches: [pdf-tools-8.1.10]
   workflow_dispatch:
 jobs:
   build:
