@@ -567,7 +567,8 @@ async function addFiles(list) {
         if (split) { data = await split.save(); doc = await PDFLib.PDFDocument.load(data, { ignoreEncryption: true, updateMetadata: false });
           toast(`${f.name}: trim marks found, ${doc.getPageCount()} pieces taken from the marks`); }
         const info = doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; });
-        st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info, trimFound: auto ? 0 : E.trimPageCount(doc) });
+        let colour = ''; try { colour = E.colourInfo(doc).text; } catch (e) { colour = 'colour not read'; }
+        st.files.push({ name: f.name, kind: 'pdf', bytes: data, doc, info, colour, trimFound: auto ? 0 : E.trimPageCount(doc) });
       } catch (e) { toast(`Could not read ${f.name}: ${e.message}`); }
     } else if (/^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name)) {
       try { const bmp = await createImageBitmap(new Blob([bytes], { type: f.type || 'image/jpeg' })); st.files.push({ name: f.name, kind: 'img', bytes, bmp, cache: {} }); }
@@ -590,7 +591,7 @@ function paintFiles() {
     if (f.kind === 'pdf') {
       const sizes = [...new Set(f.info.map(p => `${E.un(p.TW / IN)} x ${E.uq(p.TH / IN)}`))];
       const bl = [...new Set(f.info.map(p => p.e >= 9 - 0.1 ? 'has bleed' : p.e > 0.1 ? `${E.uq(p.e / IN)} bleed` : 'no bleed'))];
-      d = `${f.info.length} page${f.info.length > 1 ? 's' : ''} · ${sizes.join(', ')} · ${bl.join(', ')}`;
+      d = `${f.info.length} page${f.info.length > 1 ? 's' : ''} · ${sizes.join(', ')} · ${bl.join(', ')}${f.colour ? ' · ' + f.colour : ''}`;
     } else d = `image · ${f.bmp.width} x ${f.bmp.height} px`;
     if (f.orig) d += ' · edited';
     return `<li><b title="${esc(f.name)}">${esc(f.name)}</b><button class="x" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button><small>${esc(d)}</small></li>`;
@@ -2839,7 +2840,7 @@ $('orgOrig').addEventListener('click', async () => {
 });
 async function replaceFile(f, bytes, restore) {   // put the edited (or original) PDF in place of the loaded file
   const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-  const nf = { name: f.kind === 'pdf' ? f.name : f.name.replace(/\.[^.]+$/, '') + '.pdf', kind: 'pdf', bytes, doc, info: doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; }) };
+  const nf = { name: f.kind === 'pdf' ? f.name : f.name.replace(/\.[^.]+$/, '') + '.pdf', kind: 'pdf', bytes, doc, info: doc.getPages().map(p => { const gm = E.geom(p); return { TW: gm.TW, TH: gm.TH, e: gm.e }; }), colour: (() => { try { return E.colourInfo(doc).text; } catch (e) { return ''; } })() };
   if (!restore) { nf.orig = f.orig || f.bytes; nf.origFile = f.origFile || f; }
   st.files[st.files.indexOf(f)] = nf;
   paintFiles(); paintEditDoc(); if (val('sizeMode') === 'custom') prefillWH(); paintSizeHint(); schedule();

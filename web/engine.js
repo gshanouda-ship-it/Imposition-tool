@@ -1162,7 +1162,93 @@ function make(PDFLib, FK) {
     return out;
   }
 
-  return { Job, geom, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
+  /* 8.2.1: colour of a PDF as it is declared: colour operators in each page and form (k/K = CMYK, rg/RG = RGB,
+     g/G = grey, cs/CS with a named space), colour spaces of the images (ICC profiles by component count), and the
+     output intent of the file. Reads what the file says; it does not convert or re-check the colours. */
+  function colourInfo(doc) {
+    const ctx = doc.context, N = s => PDFName.of(s), kinds = new Set();
+    const look = o => (o == null ? undefined : ctx.lookup(o));
+    const nameOf = o => (o && o.toString ? o.toString().replace(/^\//, '') : '');
+    const txtOf = s => {
+      const d = PDFLib.decodePDFRawStream(s), b = d instanceof Uint8Array ? d : (d.contents || (d.decode && d.decode()));
+      let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+      return t; };
+    const spaceKind = (o, res, d) => {
+      if (d > 6) return null;
+      const x = look(o);
+      if (x instanceof PDFName) {
+        const n = nameOf(x);
+        if (n === 'DeviceCMYK') return 'CMYK';
+        if (n === 'DeviceRGB' || n === 'CalRGB') return 'RGB';
+        if (n === 'DeviceGray' || n === 'CalGray') return 'Gray';
+        const r = look(res), cs = r && r.get ? look(r.get(N('ColorSpace'))) : null;
+        return cs && cs.get ? spaceKind(cs.get(N(n)), null, d + 1) : null;
+      }
+      if (x instanceof PDFArray) {
+        const a = x.asArray(), t = nameOf(look(a[0]));
+        if (t === 'ICCBased') {
+          const s = look(a[1]), n = s && s.dict ? look(s.dict.get(N('N'))) : null, c = n && n.asNumber ? n.asNumber() : 0;
+          return c === 4 ? 'CMYK' : c === 3 ? 'RGB' : c === 1 ? 'Gray' : null; }
+        if (t === 'Indexed' || t === 'I') return spaceKind(a[1], res, d + 1);
+        if (t === 'Separation' || t === 'DeviceN') return 'Spot';
+        if (t === 'Lab') return 'Lab';
+        if (t === 'CalRGB') return 'RGB';
+        if (t === 'CalGray') return 'Gray';
+      }
+      return null;
+    };
+    const scanOps = (text, res) => {
+      const tk = text.split(/\s+/);
+      let nums = 0, prev = '';
+      for (const t of tk) {
+        if (!t) continue;
+        if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) { nums++; continue; }
+        if ((t === 'k' || t === 'K') && nums >= 4) kinds.add('CMYK');
+        else if ((t === 'rg' || t === 'RG') && nums >= 3) kinds.add('RGB');
+        else if ((t === 'g' || t === 'G') && nums >= 1) kinds.add('Gray');
+        else if ((t === 'cs' || t === 'CS') && prev.startsWith('/')) { const k = spaceKind(N(prev.slice(1)), res, 0); if (k) kinds.add(k); }
+        nums = 0; prev = t;
+      }
+    };
+    const scanRes = (resO, d) => {
+      const r = look(resO);
+      if (!r || !r.get || d > 6) return;
+      const xo = look(r.get(N('XObject')));
+      if (!xo || !xo.entries) return;
+      for (const [, v] of xo.entries()) {
+        const s = look(v);
+        if (!s || !s.dict) continue;
+        const sub = nameOf(look(s.dict.get(N('Subtype'))));
+        if (sub === 'Image') {
+          if (String(look(s.dict.get(N('ImageMask')))) === 'true') continue;
+          const k = spaceKind(s.dict.get(N('ColorSpace')), r, 0); if (k) kinds.add(k);
+        } else if (sub === 'Form' && s instanceof PDFLib.PDFRawStream) {
+          const fr = s.dict.get(N('Resources')) || r;
+          scanOps(txtOf(s), fr); scanRes(fr, d + 1);
+        }
+      }
+    };
+    for (const page of doc.getPages()) {
+      const res = page.node.Resources ? page.node.Resources() : page.node.get(N('Resources'));
+      scanRes(res, 0);
+      const c = page.node.get(N('Contents')), top = look(c);
+      const refs = !top ? [] : (top instanceof PDFArray ? top.asArray() : [c]);
+      for (const r of refs) { const s = look(r); if (s instanceof PDFLib.PDFRawStream) scanOps(txtOf(s), res); }
+    }
+    let intent = '';
+    try {
+      const oi = look(doc.catalog.get(N('OutputIntents'))), first = oi && oi.asArray ? look(oi.asArray()[0]) : null;
+      const id = first && first.get ? look(first.get(N('OutputConditionIdentifier'))) : null;
+      if (id) intent = id.decodeText ? id.decodeText() : String(id).replace(/^\(|\)$/g, '');
+    } catch (e) { intent = ''; }
+    const has = k => kinds.has(k), rgb = has('RGB') || has('Lab');
+    let text = has('CMYK') && rgb ? 'Mixed: CMYK and RGB' : has('CMYK') ? 'CMYK' : rgb ? 'RGB' : has('Gray') ? 'Greyscale' : 'No colour set';
+    if (has('Spot')) text += ' + spot colour';
+    if (intent) text += ' · output intent ' + intent;
+    return { text, kinds: [...kinds], intent };
+  }
+
+  return { Job, geom, colourInfo, splitTrimPages, trimBoxesOf, trimPageCount, trimMarkBoxes, fitGrid, gridJob, modes, bookletJob, leavesJob, coverJob, ncrJob, tentPiece, tentSheetJob, labelsJob, envJob, bookletOrder, designPages, cutPlan, sheetName, inch, g, IN, STANDARD, ...units };
 }
 
 root.P3IEngine = { make, IN, STANDARD };
