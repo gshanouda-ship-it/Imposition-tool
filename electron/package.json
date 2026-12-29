@@ -16,8 +16,6 @@
       "convert.js",
       "convert.ps1",
       "pdf-tools.js",
-      "pdf-ask.html",
-      "pdf-ask-preload.js",
       "pdf-engine/pdf_engine.node",
       "app/**"
     ],

@@ -14,4 +14,9 @@ contextBridge.exposeInMainWorld('p3iDesktop', {
   setSaveDir: (dir) => { if (typeof dir === 'string' && dir.length < 1024) ipcRenderer.send('p3i-save-dir', dir); },
   pickDir: () => ipcRenderer.invoke('p3i-pick-dir'),
   writeToDir: (dir, name, bytes) => ipcRenderer.invoke('p3i-write-to-dir', dir, name, bytes),
+  pdfAvailable: () => ipcRenderer.invoke('p3i-pdf-available'),
+  pdfMerge: (inputs) => ipcRenderer.invoke('p3i-pdf-merge', inputs),
+  pdfSplit: (bytes, groups, base) => ipcRenderer.invoke('p3i-pdf-split', bytes, groups, base),
+  pdfReorder: (bytes, order, base) => ipcRenderer.invoke('p3i-pdf-reorder', bytes, order, base),
+  pdfCompress: (bytes, preset, base) => ipcRenderer.invoke('p3i-pdf-compress', bytes, preset, base),
 });

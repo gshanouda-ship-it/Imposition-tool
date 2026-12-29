@@ -630,6 +630,7 @@ const DC_MENUS = {
   view: [['Zoom in', () => dcPdfZoom(DC.pz + 0.1)], ['Zoom out', () => dcPdfZoom(DC.pz - 0.1)], ['Actual size', () => dcPdfZoom(1)], ['Fit page width', dcPdfFit]],
   comment: [['Add text', () => dcSetTool('text')], ['Highlight', () => dcSetTool('hl')], ['Rectangle', () => dcSetTool('rect')], ['Whiteout', () => dcSetTool('white')], ['Draw', () => dcSetTool('ink')], ['Add picture…', () => dcq('dcPImgIn').click()]],
   pages: [['Rotate left', () => dcRotatePage(-1)], ['Rotate right', () => dcRotatePage(1)], ['Mirror this page', () => dcMirrorPages([DC.pdf ? DC.pdf.cur : -1])], ['Mirror pages…', dcMirrorAsk], ['Insert blank page after this one', dcInsertBlank], ['Delete this page', dcDeletePage], ['First page', () => dcGoPage(0)], ['Last page', () => dcGoPage(999)]],
+  tools: [['Merge PDFs…', () => dcToolMerge()], ['Split PDF…', () => dcToolSplit()], ['Reorder pages…', () => dcToolReorder()], ['Compress PDF…', () => dcToolCompress()]],
 };
 function dcMenuClose() {
   const dd = dcq('dcDD'); if (!dd) return;
@@ -647,6 +648,106 @@ function dcMenuOpen(btn) {
   dd.hidden = false;
   document.querySelectorAll('#dcPdf .dc-mn').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
   dd.onclick = e => { const it = e.target.closest('.dc-mi'); if (!it) return; const fn = items[+it.dataset.i][1]; dcMenuClose(); fn(); };
+}
+
+// ---- PDF tools (Tools menu): merge, split, reorder and compress. The desktop app's PDF engine does the work and
+// asks where to save; the page only picks the files and the pages. ----
+async function dcNeedEngine() {
+  const d = window.p3iDesktop;
+  if (!d || typeof d.pdfAvailable !== 'function') { toast('PDF tools work in the desktop app'); return null; }
+  if (!(await d.pdfAvailable())) { toast('PDF tools are not in this build'); return null; }
+  return d;
+}
+function dcPickPdfs(multi) {
+  return new Promise(res => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = '.pdf,application/pdf'; i.multiple = !!multi;
+    i.onchange = () => res([...i.files]);
+    i.addEventListener('cancel', () => res([]));
+    i.click();
+  });
+}
+async function dcBytes(f) { return new Uint8Array(await f.arrayBuffer()); }
+async function dcPageTotal(bytes) {
+  try { return (await PDFLib.PDFDocument.load(bytes.slice(0), { ignoreEncryption: true })).getPageCount(); }
+  catch (e) { return 0; }
+}
+// "1-3, 5, 7-8" -> 0-based page groups. oneGroupPerItem: each comma item is its own group (split);
+// otherwise one flat list in the order typed (reorder).
+function dcParsePages(text, total, oneGroupPerItem) {
+  const items = String(text || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!items.length) return { error: 'Type at least one page number.' };
+  const groups = [];
+  for (const item of items) {
+    const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(item);
+    if (!m) return { error: `"${item}" is not a page or a page range such as 2 or 4-6.` };
+    const a = +m[1], b = m[2] !== undefined ? +m[2] : a;
+    if (a < 1 || b < a || b > total) return { error: `"${item}" is outside pages 1 to ${total}.` };
+    const pages = [];
+    for (let p = a; p <= b; p++) pages.push(p - 1);
+    if (oneGroupPerItem) groups.push(pages);
+    else groups.push(...pages.map(p => [p]));
+  }
+  if (oneGroupPerItem) return { groups };
+  return { groups: [groups.flat()] };
+}
+// A small input box in the PDF editor (same style as Mirror pages). Resolves with the text, or null.
+function dcAskText(label, placeholder) {
+  return new Promise(res => {
+    const box = document.createElement('div');
+    box.className = 'dc-ask';
+    box.innerHTML = '<label class="dcAskL"></label><input type="text" autocomplete="off"><button type="button" class="dc-mi go">OK</button><button type="button" class="dc-mi">Cancel</button>';
+    box.querySelector('.dcAskL').textContent = label;
+    const input = box.querySelector('input');
+    input.placeholder = placeholder || '';
+    const done = v => { box.remove(); res(v); };
+    box.querySelector('.go').addEventListener('click', () => done(input.value));
+    box.querySelectorAll('button')[1].addEventListener('click', () => done(null));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') done(input.value); if (e.key === 'Escape') done(null); });
+    dcq('dcPdf').appendChild(box);
+    setTimeout(() => input.focus(), 20);
+  });
+}
+function dcToolFail(r) { if (r && r.error) { toast(r.error); return true; } return false; }
+async function dcToolMerge() {
+  const eng = await dcNeedEngine(); if (!eng) return;
+  const files = await dcPickPdfs(true);
+  if (files.length < 2) { if (files.length) toast('Choose at least two PDF files'); return; }
+  const inputs = []; for (const f of files) inputs.push(await dcBytes(f));
+  const r = await eng.pdfMerge(inputs);
+  if (!dcToolFail(r) && r.saved) toast('Merged PDF saved');
+}
+async function dcToolSplit() {
+  const eng = await dcNeedEngine(); if (!eng) return;
+  const [f] = await dcPickPdfs(false); if (!f) return;
+  const bytes = await dcBytes(f), total = await dcPageTotal(bytes);
+  if (!total) { toast('This file could not be read'); return; }
+  const text = await dcAskText(`Pages to save, one file for each item (1 to ${total}). Example: 1-3, 4, 5-7`, '1-3, 4');
+  if (text === null) return;
+  const { groups, error } = dcParsePages(text, total, true);
+  if (error) { toast(error); return; }
+  const r = await eng.pdfSplit(bytes, groups, dcBaseName(f.name));
+  if (!dcToolFail(r) && r.saved) toast(`${groups.length} split file${groups.length === 1 ? '' : 's'} saved`);
+}
+async function dcToolReorder() {
+  const eng = await dcNeedEngine(); if (!eng) return;
+  const [f] = await dcPickPdfs(false); if (!f) return;
+  const bytes = await dcBytes(f), total = await dcPageTotal(bytes);
+  if (!total) { toast('This file could not be read'); return; }
+  const text = await dcAskText(`New page order, pages 1 to ${total}, in the order you want them. Example: 3, 1, 2`, '3, 1, 2');
+  if (text === null) return;
+  const { groups, error } = dcParsePages(text, total, false);
+  if (error) { toast(error); return; }
+  const r = await eng.pdfReorder(bytes, groups[0], dcBaseName(f.name));
+  if (!dcToolFail(r) && r.saved) toast('Reordered PDF saved');
+}
+async function dcToolCompress() {
+  const eng = await dcNeedEngine(); if (!eng) return;
+  const [f] = await dcPickPdfs(false); if (!f) return;
+  const pick = await window.p3iAsk({ type: 'question', title: 'Compress PDF', message: 'Choose a size preset.', detail: 'Standard keeps images sharp for printing. Mobile makes a much smaller file for screens and phones.', buttons: ['Standard', 'Mobile', 'Cancel'], defaultId: 0, cancelId: 2 });
+  if (pick === 2) return;
+  const r = await eng.pdfCompress(await dcBytes(f), pick === 1 ? 'mobile' : 'standard', dcBaseName(f.name));
+  if (!dcToolFail(r) && r.saved) toast('Compressed PDF saved');
 }
 
 // ---- Word: find, replace, links, line spacing, print ----
