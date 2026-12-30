@@ -239,8 +239,8 @@ const TOPICS = [
         'Check the preview and save.'],
       tips: ['Choose the sheet in your spreadsheet and save it as CSV if the tool asks for one.'] },
     { id: 'license', ico: '⚿', title: 'License', lead: 'The tool runs on a 30-day trial from the first time it opens. To keep using it after the trial, install the license file you were sent. A license file is a .json file, and it works without an internet connection.',
-      steps: ['Choose Help > Machine ID for activation…, click Copy ID, and send the ID to the seller.', 'Save the license file you were sent to a folder on this PC.', 'Choose Help > Install license file…, then pick that file.', 'A message confirms the name the license is issued to. The tool then opens as usual.', 'To check the status at any time, choose Help > License status….'],
-      tips: ['A license is made for one computer. Its Machine ID is shown in Help > Machine ID for activation. A license for another computer is refused.', 'When the trial is nearly over, a message shows the days left. If the trial ends without a license, the tool asks for the license file when it opens, and Exit closes it.', 'A license file that has been edited, or that is for another product, is rejected with a reason. Ask for a new file rather than editing the old one.', 'Some licenses end on a set date. The status shows that date. Ask for a renewed file before it ends.'] },
+      steps: ['Ask the seller for a license file for your shop.', 'Save the license file you were sent to a folder on this PC.', 'Choose Help > Install license file…, then pick that file.', 'A message confirms the name the license is issued to. The tool then opens as usual.', 'To check the status at any time, choose Help > License status….'],
+      tips: ['One license covers the whole shop. Install the same license file on every computer in the shop; no Machine ID is needed.', 'When the trial is nearly over, a message shows the days left. If the trial ends without a license, the tool asks for the license file when it opens, and Exit closes it.', 'A license file that has been edited, or that is for another product, is rejected with a reason. Ask for a new file rather than editing the old one.', 'Some licenses end on a set date. The status shows that date. Ask for a renewed file before it ends.'] },
 
     { id: 'updates', ico: '⟳', title: 'Updates', lead: 'Imposition Tool checks for a new version each time it opens. If one is found, it downloads and installs, and the app restarts with the new version. To check now, choose Help > Check for Updates. If you are already up to date, a message says so. If you have unsaved work when an update is ready, the app warns you first. Save your work, then choose Restart to install, or choose Later to install the next time you quit. When an update is ready, a pop-up lists what is new from your version up to the new one. Choose Install and restart, or Later to keep working. The update installs only after the app has closed, so you can save first.',
       steps: ['Open the app as usual. No installer is needed for updates.', 'If a new version is found, it installs and the app restarts.', 'To check at any time, choose Help > Check for Updates.'], tips: ['The Update ready window lists what is new. If there are many notes, scroll inside the window with the bar at its side; the buttons stay at the bottom.'] },
@@ -340,6 +340,13 @@ const TOPICS = [
         'Choose the unit to convert from and the unit to convert to. The default is inches to centimetres.',
         'Type a number in either box. The formula line shows the multiplier, and More info opens a Google search for the same conversion.'],
       tips: ['Length is available now: millimetres, centimetres, metres, kilometres, inches, feet, yards, miles, points and picas.', 'Press Escape or click outside the window to close it.'] },
+    { id: 'colour', ico: '◎', title: 'Colour reader', lead: 'The colour reader icon (a target) in the header, next to the Converter, uses the computer camera to read the colour of a print. It shows the HEX, RGB and approximate CMYK values.',
+      steps: [
+        'Click the colour reader icon in the header. Allow the camera if Windows asks.',
+        'Hold the print colour inside the square on the picture.',
+        'For a more accurate reading, put a sheet of white paper under the same light, press Set white, then hold the colour again.',
+        'Press Freeze to hold a reading, and Resume to go on.'],
+      tips: ['The CMYK values are a first guess, not a printer profile. Camera colour depends on the light, so check important colours against a printed proof.', 'Press Clear white when the light changes, then set white again.', 'If the picture does not show, check that a camera is connected and that Windows lets desktop apps use it (Settings > Privacy & security > Camera).', 'Press Escape or click outside the window to close it.'] },
   ]},
   { group: 'Preferences', items: [
     { id: 'prefs', ico: '⚙', title: 'Where to set Preferences', lead: 'Preferences change how the tool looks and behaves. They are set in one place: the Preferences window.',
@@ -440,8 +447,7 @@ const TOPICS = [
         ['View', 'Reload, zoom in, zoom out, reset zoom, and full screen.'],
         ['Help > About', 'Shows this help window, with the version and the list of features.'],
         ['Help > License status…', 'Shows whether the tool is licensed, or how many trial days are left.'],
-        ['Help > Install license file…', 'Loads the license file you were sent.'],
-        ['Help > Machine ID for activation…', 'Shows this computer’s Machine ID, with a button to copy it.']] },
+        ['Help > Install license file…', 'Loads the license file you were sent.']] },
     { id: 'keys', ico: '⌨', title: 'Keyboard shortcuts', lead: 'Shortcuts work in the preview when no text box has the focus.',
       steps: [], tips: [],
       keys: [
@@ -471,10 +477,11 @@ const TOPICS = [
         'Contour: makes the cut lines for a Roland VersaWorks printer (CutContour and PerfCutContour), by tracing a picture or PDF, or drawing a rectangle or circle.',
         'Image Studio: prepares any picture or PDF page for print. It resizes, sharpens and upscales it, changes its colours, removes a background, and builds pages from layers of pictures and drawn shapes. It exports PNG, JPEG, WebP or a print-ready PDF.',
         'Box Maker: designs die-cut boxes, trays, drink caddies, sleeves, envelopes and mug caddies from the size you enter. It shows the box folded in 3D, takes artwork on each face, and exports the flat die-line as PDF, SVG, DXF or PNG, with cut and fold lines, and can put two boxes on one sheet.'],
-      tips: ['Turn a module off in Preferences > Modules if you do not use it. The modules stay in the program; they only leave the start screen and menu.', 'The additional tools (Converter, Presets, Direct Print, Preferences) are in the header and the menus, and are described under Settings and printers and Preferences.'] },
+      tips: ['Turn a module off in Preferences > Modules if you do not use it. The modules stay in the program; they only leave the start screen and menu.', 'The additional tools (Converter, Colour reader, Presets, Direct Print, Preferences) are in the header and the menus, and are described under Settings and printers and Preferences.'] },
     { id: 'mod-extra', ico: '＋', title: 'Additional tools', lead: 'These tools work with any module.',
       steps: [
         'Converter (ruler icon in the header): converts measurements between inches, centimetres and millimetres. Type in either box and the other box updates.',
+        'Colour reader (target icon in the header): uses the camera to read a print colour and show its HEX, RGB and approximate CMYK values. Set white first for a better reading.',
         'Presets (in the header): saves the setup of a job under a name, so you can use it again.',
         'Direct Print: sends the finished PDF to the hot folder of each printer you add in Preferences, with one button per printer.',
         'Preferences (File > Preferences, Ctrl+,): chooses the appearance, the module tabs, the section rail, trim marks, cutter numbers, documents and the window, and the modules that are on.',

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog, nativeTheme, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, nativeTheme } = require('electron');
 // 7.0.8: draw without the graphics card (avoids white screens when the GPU driver resets)
 app.disableHardwareAcceleration();
 // keep the saved templates and settings from earlier versions (their data folder kept its old name)
@@ -154,8 +154,8 @@ function create() {
 
   // let the tool list and embed the fonts installed on this computer (Data merge fields)
   const ses = win.webContents.session;
-  ses.setPermissionRequestHandler((wc, permission, cb) => cb(['local-fonts', 'clipboard-sanitized-write'].includes(permission)));
-  ses.setPermissionCheckHandler((wc, permission) => ['local-fonts', 'clipboard-sanitized-write'].includes(permission));
+  ses.setPermissionRequestHandler((wc, permission, cb) => cb(['local-fonts', 'clipboard-sanitized-write', 'media'].includes(permission)));
+  ses.setPermissionCheckHandler((wc, permission) => ['local-fonts', 'clipboard-sanitized-write', 'media'].includes(permission));
 
   // "Save imposed PDF" opens a normal Windows Save As dialog
   // the dialog opens in the folder the artwork came from (or Documents)
@@ -190,20 +190,13 @@ function openHelp() {
 // License (8.1.8). A signed license file unlocks the program; without one, a 30-day trial runs from the first start.
 const licenseFile = () => path.join(app.getPath('userData'), 'license.json');
 const trialFile = () => path.join(app.getPath('userData'), 'trial.json');
-let machineIdCache = '';
-function thisMachineId() { if (!machineIdCache) machineIdCache = lic.machineId(path.join(app.getPath('userData'), 'machine-fallback.txt')); return machineIdCache; }
-function licenseState() { return lic.status({ licenseFile: licenseFile(), trialFile: trialFile(), machineId: thisMachineId() }); }
-async function showMachineId() {
-  const id = thisMachineId();
-  const r = await themedMsg({ type: 'info', title: 'Activation', message: 'Machine ID: ' + id, detail: 'Send this ID to get a license for this computer. A license made for this ID works only on this computer.', buttons: ['Copy ID', 'Close'], defaultId: 0, cancelId: 1 });
-  if (r === 0) clipboard.writeText(id);
-}
+function licenseState() { return lic.status({ licenseFile: licenseFile(), trialFile: trialFile() }); }
 async function installLicense() {
   const r = await dialog.showOpenDialog(win && !win.isDestroyed() ? win : null, { title: 'Choose the license file', filters: [{ name: 'License file', extensions: ['json'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return false;
   let text = '';
   try { text = fs.readFileSync(r.filePaths[0], 'utf8'); } catch (e) { text = ''; }
-  const v = lic.verify(text, { machineId: thisMachineId() });
+  const v = lic.verify(text);
   if (!v.ok) { await themedMsg({ type: 'error', title: 'License', message: 'This license file cannot be used.', detail: v.reason, buttons: ['OK'] }); return false; }
   try {
     fs.mkdirSync(app.getPath('userData'), { recursive: true });
@@ -239,7 +232,7 @@ function showLicenseStatus() {
 const menu = Menu.buildFromTemplate([
   { label: 'File', submenu: [{ label: 'New window', accelerator: 'Ctrl+N', click: create }, { label: 'Print…', accelerator: 'Ctrl+P', click: printFromMenu }, { type: 'separator' }, { label: 'Preferences…', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
   { label: 'View', submenu: [{ role: 'reload' }, { type: 'separator' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
-  { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }, { type: 'separator' }, { label: 'License status…', click: showLicenseStatus }, { label: 'Install license file…', click: installLicense }, { label: 'Machine ID for activation…', click: showMachineId }] },
+  { label: 'Help', submenu: [{ label: 'About', click: openHelp }, { label: 'Check for Updates…', click: checkForUpdatesNow }, { type: 'separator' }, { label: 'License status…', click: showLicenseStatus }, { label: 'Install license file…', click: installLicense }] },
 ]);
 
 // Updates: the app checks GitHub for a newer version each time it opens. If one is found, it downloads,

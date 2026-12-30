@@ -425,6 +425,17 @@ select.pick{width:100%;min-height:40px;padding:6px 10px;font-weight:600;border:1
 .mrow label.mcen{flex-direction:row!important;align-items:center;gap:8px;align-self:end;min-height:38px;font-size:13px;color:var(--ink)}.mrow label.mcen input{width:18px!important;height:18px;min-height:0!important;flex:0 0 auto;accent-color:var(--mag);margin:0}
 .tplcur{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font:inherit;font-size:12.5px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;align-self:center}
 .tplcur::before{content:"Preset: ";opacity:.7}.tplcur:hover{border-color:var(--mag)}
+/* 8.2.5 draft: Colour reader pop-up, next to the Converter */
+.tplcard.crcard{width:min(480px,96vw)}
+.crview{position:relative;background:#000;border-radius:10px;overflow:hidden;height:min(300px,38vh)}
+.crview video{width:100%;height:100%;object-fit:cover;display:block}
+.crframe{position:absolute;left:50%;top:50%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+.crread{display:flex;gap:14px;align-items:center}
+.crsw{width:84px;height:84px;border-radius:12px;border:1px solid var(--line);flex:none}
+.crvals{display:flex;flex-direction:column;gap:6px;min-width:0}
+.crvals div{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.crvals b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.crbtns{display:flex;gap:8px;flex-wrap:wrap}
 /* 7.15.8: Converter (length) pop-up next to Presets */
 .cvcard{width:min(460px,96vw)}
 .cvbody{padding:14px 18px 16px;display:flex;flex-direction:column;gap:12px}
@@ -1092,7 +1103,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 <header>
   <div class="logo"><svg class="lgmark" viewBox="-16 -16 164 172" role="img" aria-label="Imposition Tool logo"><path d="M-12 -2H-4M-2 -12V-4M-12 128H-4M-2 138V130" stroke="currentColor" stroke-width="4" fill="none"/><path d="M0 0H70V126H0Z" fill="currentColor"/><rect x="8" y="8" width="54" height="52" rx="3" fill="#00aeef"/><rect x="8" y="66" width="54" height="52" rx="3" fill="#ffd400"/><path d="M70 0L132 14V140L70 126Z" fill="currentColor" opacity=".75"/><path d="M77 9L125 20V70L77 59Z" fill="#ec008c"/><path d="M77 67L125 78V128L77 117Z" fill="#6b6b6b"/><ellipse cx="101" cy="93" rx="17" ry="18" fill="none" stroke="#ec008c" stroke-width="4" stroke-dasharray="7 4"/><path d="M70 -12V138" stroke="#00aeef" stroke-width="3.5" stroke-dasharray="7 4" fill="none"/></svg>Imposition Tool</div>
   <div class="sp"></div>
-  <button class="hicon" id="cvOpen" type="button" aria-label="Converter" title="Converter: convert measurements such as inches, centimetres and millimetres"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14v6H2z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 6v2.5M8 6v3.5M11 6v2.5M14 6v2.5" stroke="currentColor" stroke-width="1.2"/></svg></button><button class="hicon" id="tplB" type="button" aria-label="Presets" title="Presets: use, save and manage your presets"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.2"/><rect x="10" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="10" width="6" height="6" rx="1.2"/><rect x="10" y="10" width="6" height="6" rx="1.2"/></svg></button><button class="tplcur hide" id="tplCur" type="button"></button>
+  <button class="hicon" id="cvOpen" type="button" aria-label="Converter" title="Converter: convert measurements such as inches, centimetres and millimetres"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14v6H2z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 6v2.5M8 6v3.5M11 6v2.5M14 6v2.5" stroke="currentColor" stroke-width="1.2"/></svg></button><button class="hicon" id="crOpen" type="button" aria-label="Colour reader" title="Colour reader: point the camera at a print colour to read its colour code"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg></button><button class="hicon" id="tplB" type="button" aria-label="Presets" title="Presets: use, save and manage your presets"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.2"/><rect x="10" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="10" width="6" height="6" rx="1.2"/><rect x="10" y="10" width="6" height="6" rx="1.2"/></svg></button><button class="tplcur hide" id="tplCur" type="button"></button>
   <button class="btn" id="savePreset" type="button" disabled>Save as preset</button>
   <button class="btn cutb" id="cutB" type="button" aria-pressed="false" title="Add CutContour / PerfCutContour cut lines for Roland VersaWorks">✂ Contour</button>
   <button class="btn cutonly" id="cSaveLines" type="button" disabled title="The same PDF with the cut lines only, no artwork">Cut lines only</button>
@@ -1809,6 +1820,18 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
     </div>
   </div>
 </div>
+<div class="modal hide" id="crM" role="dialog" aria-modal="true" aria-labelledby="crT">
+  <div class="tplcard crcard">
+    <div class="orghead"><div><h2 id="crT">Colour reader</h2><p class="mm">Hold a print colour inside the square. Put a sheet of white paper under the same light and press Set white first.</p></div><div class="sp"></div><button class="ib tplx" id="crX" type="button" aria-label="Close" title="Close">✕</button></div>
+    <div class="cvbody">
+      <div class="crview"><video id="crVideo" playsinline muted></video><div class="crframe" aria-hidden="true"></div></div>
+      <div class="crread"><div class="crsw" id="crSw" aria-hidden="true"></div>
+        <div class="crvals"><div><span>HEX</span><b id="crHex">–</b></div><div><span>RGB</span><b id="crRgb">–</b></div><div><span>CMYK (approximate)</span><b id="crCmyk">–</b></div></div></div>
+      <div class="crbtns"><button class="btn" id="crWhite" type="button">Set white</button><button class="btn" id="crClear" type="button">Clear white</button><button class="btn" id="crFreeze" type="button">Freeze</button></div>
+      <p class="cvfoot" id="crNote"></p>
+    </div>
+  </div>
+</div>
 <div class="numghost hide" id="numGhost"></div>
 <div class="toast hide" id="toast" role="status"></div>
 <div class="modal hide" id="prepM" role="dialog" aria-modal="true" aria-labelledby="prepT">
@@ -2030,6 +2053,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Colour reader (8.2.5):</b> a target icon in the header, next to the Converter, opens the camera. Hold a print colour in the square to read its HEX, RGB and approximate CMYK. Set white first, with white paper under the same light, for a closer reading.</li>
+        <li><b>One licence for the shop (8.2.5):</b> a licence file now covers the whole shop and works on every computer in it. Help &gt; Machine ID for activation has been removed.</li>
         <li><b>Spot colour highlight (8.2.4):</b> a new Spot colours button in the preview highlights the artwork that uses a spot colour, in yellow. The printed sheet is not changed.</li>
         <li><b>Spot colours (8.2.3):</b> a PDF with spot colours in its patterns, shadings or inherited resources is now detected in Layout. The colour profile is shown as a filled label, like the selected buttons.</li>
         <li><b>PDF colour profile in the module colour (8.2.2):</b> when a PDF is added to Layout, its file line shows whether it is CMYK, RGB, greyscale or mixed, the names of any spot colours (highlighted), and any output intent in the file.</li>
