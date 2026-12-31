@@ -692,6 +692,7 @@ function make(PDFLib, FK) {
           if (o.bindText) items.push(o.bindText);
           if (o.foldText) items.push(o.foldText);
           if (o.note) items.push(o.note);
+          if (o.spotNames && o.spotNames.length) items.push(...o.spotNames.map(t => 'Spot colour: ' + t));
           if (o.finQty > 0) items.push(`Finished: ${o.finQty} pcs  |  ${G.count} per sheet  |  Print ${Math.ceil(o.finQty / G.count)} copies`);
           infoBar(job, page, items, xs, G.cw, y0);
         }
@@ -910,6 +911,7 @@ function make(PDFLib, FK) {
       const items = ['COVER', `Back | spine ${uq(S/IN)} | front`, `Finished page: ${inch(PW)} x ${inch(PH)}`, `Spread: ${inch(spreadW)} x ${inch(PH)}`,
         `Sheet: ${inch(SW)} x ${inch(SH)}`, `Bleed: ${inch(b)}`, 'Dashed marks = spine folds', 'Print: 100%, single-sided'];
       if (o.note) items.push(o.note);
+      if (o.spotNames && o.spotNames.length) items.push(...o.spotNames.map(t => 'Spot colour: ' + t));
       infoBar(job, page, items, [x0, xf], PW, y0);
     }
     return { SW, SH, spreadW, S, x0, y0 };

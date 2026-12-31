@@ -554,6 +554,15 @@ $('layoutSeg').addEventListener('change', e => {
   else if (['step', 'nup', 'cutstack', 'tickets'].includes(v)) setTimeout(askSidesStep, 0);   // single or double-sided, then paper
   else if (v === 'place') setTimeout(askPaperStep, 0);   // place cards have no sides control: paper only
 });
+// Spot colour names in the loaded PDFs, in file order, shown as the file info does (e.g. PANTONE 185 C (about red)). For the info bar.
+function spotNamesOf(files) {
+  const out = [];
+  files.forEach(f => (f.colour && f.colour.spots || []).forEach(s => {
+    const t = s.name + (s.approx ? ' (about ' + s.approx + ')' : '');
+    if (s.name && !out.includes(t)) out.push(t);
+  }));
+  return out;
+}
 function pdfColour(doc) {   // 8.2.3: colour profile of a PDF: base colour, spot colour names, output intent
   try { return E.colourInfo(doc); } catch (e) { return { text: 'colour not read', base: 'colour not read', spots: [], intent: '' }; }
 }
@@ -729,7 +738,7 @@ async function build() {
       minMargin: val('minMargin'), allowRotate: val('allowRotate') && !+val('artRot'), cols: Math.max(0, Math.round(val('cols'))), rows: Math.max(0, Math.round(val('rows'))),
       maxCount: Math.max(0, Math.round(val('maxCount'))), trimMarks: val('trimMarks'), infoBar: val('infoBar'), cutter: val('cutter') && (!book || isLeaves() || !fit),
       cutterOffset: val('cutterOffset'), rotateBack: val('rotateBack'), rotateBackFit: val('rotateBack'), regMarks: val('regMarks'),
-      sizeName: (val('sizeName') || '').trim() || 'Finish size', note: noteText(), finQty: ['ncr', 'tickets', 'mail', 'booklet'].includes(st.layout) ? 0 : Math.max(0, Math.round(val('finQty'))), bookletMode: val('bookMode'), binding: val('binding'),
+      sizeName: (val('sizeName') || '').trim() || 'Finish size', note: noteText(), spotNames: spotNamesOf(st.files), finQty: ['ncr', 'tickets', 'mail', 'booklet'].includes(st.layout) ? 0 : Math.max(0, Math.round(val('finQty'))), bookletMode: val('bookMode'), binding: val('binding'),
       padOff: !val('padOn'), padWhere: val('padWhere'), padColor: null,
       bindEdge: bindInfo() ? val('bindEdge') : null, foldMarks: val('foldMarks') && !(st.layout === 'booklet' && val('binding') === 'coil'), foldTurn: val('fold') === 'french' ? 'w' : val('foldAxis'),
       bindText: bindInfo() ? `${val('binding') === 'coil' ? 'Coil bound' : 'Perfect bound'}: ${EDGE_NAME[val('bindEdge')]} edge` : '',
@@ -1039,7 +1048,7 @@ async function build() {
           }
           const c01 = (rgb || [255, 255, 255]).map(v => v / 255), lum = 0.3 * c01[0] + 0.59 * c01[1] + 0.11 * c01[2];
           const ci = await E.coverJob(cj, fp, bp, { paper: st.paper, PW, PH, b: Bc, S, spineColor: c01, spinePiece, spineText: val('spineSrc') === 'auto' ? val('spineText').trim() : '',
-            spineTextColor: lum < 0.55 ? [1, 1, 1] : [0, 0, 0], trimMarks: val('trimMarks'), infoBar: val('infoBar'), note: noteText() });
+            spineTextColor: lum < 0.55 ? [1, 1, 1] : [0, 0, 0], trimMarks: val('trimMarks'), infoBar: val('infoBar'), note: noteText(), spotNames: spotNamesOf(st.files) });
           st.cover = { bytes: await cj.save(), name: `${base}_cover_spine-${E.uq(S / IN)}in.pdf`, info: ci };
         } catch (e) { st.coverErr = e.message || String(e); }
       }
