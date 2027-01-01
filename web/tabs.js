@@ -10,7 +10,8 @@ const TB_STD = { Arial: 'Helvetica', Calibri: 'Helvetica', Candara: 'Helvetica',
 const TB_SIZE_MAX = 25;   // the largest size that fits the 0.5 in band on one line
 const TB_MAX_PAGES = 60;
 const TB_MAX_LINES = 5;   // the most lines that fit across the band at the smallest size
-const TB_LEAD = 1.2;      // line spacing, as a multiple of the text size
+const TB_LEAD = 1.1;      // line spacing, as a multiple of the text size
+const TB_CAP = 0.72;      // the height of capital letters, as a multiple of the text size
 const TB_ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];   // 1 = actual size (96 dpi)
 const TB_ICON_PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const TB_ICON_MINUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
@@ -25,25 +26,41 @@ function tbSysFont(family) {
   return SYS.list.find(f => f.family === family && f.style === 'Regular') || SYS.list.find(f => f.family === family) || null;
 }
 const tbCss = () => '"' + TB.font + '"';
-// Lays the text out for one tab: its lines stack across the 0.5 in band (line 1 on the left, read from the bottom of the page)
-// and each line must fit the tab length. The largest size that fits is used; it shrinks (to 5 pt) until the text fits.
-// Text that still does not fit is cut: extra lines are dropped and long lines end with "...", and the tab is listed in the warning.
-function tbLayout(text, measure, ptMax, tabLen) {
-  const lines = text ? text.split('\n') : [];
-  const avail = tabLen - 12, band = TB_BAND - 6;
-  const ok = (ls, s) => ls.length * s * TB_LEAD <= band + 1e-9 && ls.every(l => measure(l, s) <= avail);
-  let s = Math.min(ptMax, band / TB_LEAD);
-  while (s > 5 && !ok(lines, s)) s -= 0.5;
-  if (ok(lines, s)) return { size: s, lines, cut: false };
-  let ls = lines.slice();
-  while (ls.length > 1 && ls.length * s * TB_LEAD > band + 1e-9) ls.pop();
-  ls = ls.map(l => {
-    if (measure(l, s) <= avail) return l;
-    let t = l;
-    while (t.length > 1 && measure(t + '...', s) > avail) t = t.slice(0, -1);
-    return t.trimEnd() + '...';
-  });
-  return { size: s, lines: ls, cut: true };
+// Lays the text out for one tab at the size chosen: each line of text is wrapped at the tab length, and the lines stack
+// across the 0.5 in band (line 1 on the left). The size is never changed. Lines that do not fit the band are cut with "..."
+// and the tab is listed in the warning.
+function tbLayout(text, measure, size, tabLen) {
+  const avail = tabLen - 12, s = size;
+  const wrap = para => {
+    const out = [];
+    let cur = '';
+    para.split(' ').forEach(w => {
+      const cand = cur ? cur + ' ' + w : w;
+      if (measure(cand, s) <= avail) { cur = cand; return; }
+      if (cur) out.push(cur);
+      let rest = w;
+      while (measure(rest, s) > avail && rest.length > 1) {
+        let n = rest.length - 1;
+        while (n > 1 && measure(rest.slice(0, n), s) > avail) n--;
+        out.push(rest.slice(0, n)); rest = rest.slice(n);
+      }
+      cur = rest;
+    });
+    out.push(cur);
+    return out;
+  };
+  let lines = [];
+  (text ? text.split('\n') : []).forEach(p => { lines = lines.concat(p.trim() ? wrap(p) : ['']); });
+  const inner = TB_BAND - 4;   // the width across the band the lines may use, in points
+  const maxN = Math.max(1, Math.floor((inner - s * TB_CAP) / (s * TB_LEAD)) + 1);
+  const fits = lines.length <= maxN;
+  if (fits) return { size: s, lines, cut: false };
+  lines = lines.slice(0, maxN);
+  const last = lines.length - 1;
+  let t = lines[last];
+  while (t.length > 1 && measure(t + '...', s) > avail) t = t.slice(0, -1);
+  lines[last] = t.trimEnd() + '...';
+  return { size: s, lines, cut: true };
 }
 // the preview of one page at sc pixels per point; the tab band is drawn with its own text lines
 function tbDraw(ctx, k, sc) {
@@ -158,16 +175,15 @@ function tbPaint(opts) {
   $('tbViewSeg').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TB.view ? 'true' : 'false'));
   tbZoomSync();
   tbMark();
-  const cutTabs = [], smaller = [];
+  const cutTabs = [];
   const c = document.createElement('canvas').getContext('2d');
   for (let i = 0; i < TB.n; i++) {
     const t = tbClean(TB.labels[i]); if (!t) continue;
     const lay = tbLayout(t, (x, s) => { c.font = '100px ' + tbCss(); return c.measureText(x).width * s / 100; }, TB.pt, TB_PAGE_H / TB.P);
-    if (lay.cut) cutTabs.push(i + 1); else if (lay.size < Math.min(TB.pt, TB_SIZE_MAX)) smaller.push((i + 1) + ' (' + lay.size + ' pt)');
+    if (lay.cut) cutTabs.push(i + 1);
   }
   const msgs = [];
-  if (cutTabs.length) msgs.push('Text is cut on tab ' + cutTabs.join(', ') + ' because it is too long for the tab. Shorten it to show it in full.');
-  if (smaller.length) msgs.push('Smaller to fit: tab ' + smaller.join(', ') + '.');
+  if (cutTabs.length) msgs.push('Text does not fit on tab ' + cutTabs.join(', ') + ' at this size, so it is cut. Shorten it, or lower the text size, to show it in full.');
   const w = $('tbWarn'); w.textContent = msgs.join(' '); w.classList.toggle('hide', !msgs.length);
 }
 // the zoom menu shows the current zoom, or "fit"; a zoom that is not on the list gets its own entry
