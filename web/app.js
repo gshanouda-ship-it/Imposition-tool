@@ -3239,6 +3239,9 @@ const LABELS = [
     ['5366', 'Avery 5366 / 8366 / 5266 · File folder ⅔ × 3 7/16", 30', 8.5, 11, 3.4375, 2 / 3, 2, 15, 0.5, 0.53125, 4, 2 / 3],
     ['5371', 'Avery 5371 / 8371 / 8871 · Business cards 2 × 3½", 10', 8.5, 11, 3.5, 2, 2, 5, 0.5, 0.75, 3.5, 2],
     ['5395', 'Avery 5395 / 8395 · Name badges 2⅓ × 3⅜", 8', 8.5, 11, 3.375, 7 / 3, 2, 4, 0.59375, 0.6875, 3.75, 2.5],
+    // circular labels: the label is its bounding square; the 13th value marks the round shape for the outline guide
+    ['5293', 'Avery 5293 · Circles 1⅝" diameter, 24', 8.5, 11, 1.625, 1.625, 4, 6, 0.549, 0.416, 1.625 + 0.389, 1.625 + 0.03, true],
+    ['22807', 'Avery 22807 · Circles 2" diameter, 12', 8.5, 11, 2, 2, 3, 4, 0.6, 0.625, 2 + 0.625, 2 + 0.6, true],
   ]],
   ['A4', [
     ['L7160', 'Avery L7160 / J8160 · 63.5 × 38.1 mm, 21', ...A4, 2.5, 1.5, 3, 7, 0.5965, 0.2854, 2.6, 1.5],
@@ -3268,9 +3271,9 @@ function mailSpec() {
   if (MAIL.type === 'labels') {
     let L = null; for (const [, list] of LABELS) for (const l of list) if (l[0] === MAIL.labels) L = l;
     if (!L) L = ['Custom', 'Custom label', val('lcPW'), val('lcPH'), val('lcW'), val('lcH'), Math.max(1, Math.round(val('lcC'))), Math.max(1, Math.round(val('lcR'))), val('lcT'), val('lcS'), val('lcHP'), val('lcVP')];
-    const [id, name, pw, ph, w, h, cols, rows, top, side, hp, vp] = L;
+    const [id, name, pw, ph, w, h, cols, rows, top, side, hp, vp, round] = L;
     return { type: 'labels', id: id === 'Custom' ? 'custom' : 'avery-' + id, name, W: w * IN, H: h * IN, sheet: [pw, ph],
-      T: { pw: pw * IN, ph: ph * IN, w: w * IN, h: h * IN, cols, rows, top: top * IN, side: side * IN, hp: hp * IN, vp: vp * IN } };
+      T: { pw: pw * IN, ph: ph * IN, w: w * IN, h: h * IN, cols, rows, top: top * IN, side: side * IN, hp: hp * IN, vp: vp * IN, round: !!round } };
   }
   let E2 = null; for (const [, list] of ENVS) for (const e of list) if (e[0] === MAIL.env) E2 = e;
   if (!E2) E2 = ['custom', 'Custom envelope', Math.max(val('ecW'), val('ecH')), Math.min(val('ecW'), val('ecH'))];

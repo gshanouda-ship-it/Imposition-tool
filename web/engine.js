@@ -1035,6 +1035,9 @@ function make(PDFLib, FK) {
     let pos = start, page = null, info = null;
     const outline = (pg) => { for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
       const x = T.side + c * T.hp, y = T.ph - (T.top + r * T.vp) - T.h;
+      if (T.round) {   // circular labels: the guide is the circle inside the label's square
+        const R = T.w / 2, path = `M ${R} 0 A ${R} ${R} 0 1 0 ${-R} 0 A ${R} ${R} 0 1 0 ${R} 0`;
+        pg.drawSvgPath(path, { x: x + R, y: y + R, borderColor: REG, borderWidth: 0.3, borderDashArray: [2, 2] }); continue; }
       pg.drawRectangle({ x, y, width: T.w, height: T.h, borderColor: REG, borderWidth: 0.3, borderDashArray: [2, 2] }); } };
     for (let i = 0; i < list.length; i++) {
       if (!page || pos >= per) { page = job.newSheet(T.pw, T.ph); info = { side: 'SINGLE', slots: [], v: [], h: [] }; pages.push(info); if (o.outline) outline(page); if (pages.length > 1) pos = 0; }
