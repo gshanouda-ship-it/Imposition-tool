@@ -828,6 +828,7 @@ async function build() {
       o.foldText = `${FOLDS[val('fold')].name} · FOLDER: ` + fm.steps.map(([t, v]) => `${t.replace(/ stop$/, '').replace(/,$/, '')} ${E.uq(v / IN)}`).join(' · '); }
     // ---- mailings: the label or envelope is the artwork the address block is placed on ----
     const mailSp = st.layout === 'mail' ? mailSpec() : null;
+    leSrc = pick.length ? src[pick[0]] : null;
     let fitCache = null;   // the artwork is prepared once per job; each label then gets its own form
     const mailBase = async (j, k = 0) => {
       const W = mailSp.W, H = mailSp.H; let p;
@@ -837,9 +838,9 @@ async function build() {
         p = fitCache.p;
         // this label's size and offset, cut off at the label edge (a circle for round labels)
         if (mailSp.type === 'labels' && p.ref) {
-          const A = cellArt(k), sc = Math.max(0.1, A.s / 100), tx = W / 2 * (1 - sc) + A.ax * IN, ty = H / 2 * (1 - sc) - A.ay * IN;
+          const A = cellArt(k), sw = A.sw ?? 1, sh = A.sh ?? 1, tx = W / 2 * (1 - sw) + A.ax * IN, ty = H / 2 * (1 - sh) - A.ay * IN;
           const clipOps = mailSp.T.round ? circleClip(W / 2, H / 2, Math.min(W, H) / 2) : [PDFLib.rectangle(0, 0, W, H), PDFLib.clip(), PDFLib.endPath()];
-          p = { ...p, ref: j.form([PDFLib.pushGraphicsState(), ...clipOps, PDFLib.concatTransformationMatrix(sc, 0, 0, sc, tx, ty), PDFLib.drawObject('P'), PDFLib.popGraphicsState()], [0, 0, W, H], { P: p.ref }) }; } }
+          p = { ...p, ref: j.form([PDFLib.pushGraphicsState(), ...clipOps, PDFLib.concatTransformationMatrix(sw, 0, 0, sh, tx, ty), PDFLib.drawObject('P'), PDFLib.popGraphicsState()], [0, 0, W, H], { P: p.ref }) }; } }
       else p = j.blankPiece(W, H, 0);
       if (mailSp.type !== 'env') return p;
       // return address: an optional logo (PNG, JPG or PDF) and optional text, top left
@@ -2025,7 +2026,7 @@ function markCur(p) {
 /* ---------- data merge ---------- */
 const ART = Object.assign({ drag: 'art', guide: true, sel: 0, cells: {} }, store.get('p3i.mart') || {});
 delete ART.s; delete ART.ax; delete ART.ay;   // older builds kept one placement for all labels; that is replaced by per-label ones
-const cellArt = k => ART.cells[k] || { s: 100, ax: 0, ay: 0 };
+const cellArt = k => ART.cells[k] || { ax: 0, ay: 0, sw: 1, sh: 1 };
 const setCellArt = (k, p) => { ART.cells[k] = { ...cellArt(k), ...p }; };
 const cellFree = k => (MG.free.cells || {})[k] || null;
 const setCellFree = (k, p) => { MG.free.cells = MG.free.cells || {}; MG.free.cells[k] = { ...(MG.free.cells[k] || { x: MG.free.x ?? null, y: MG.free.y ?? null }), ...p }; };
@@ -3253,59 +3254,105 @@ function saveArt() { store.set('p3i.mart', ART); }
 function freeAt(k) { return cellFree(k) || { x: MG.free.x ?? null, y: MG.free.y ?? null }; }   // a label's own text position (blank = centred)
 function paintArt() {
   const A = cellArt(ART.sel), sel = ART.sel + 1;
-  $('artScale').value = A.s; $('artX').value = A.ax; $('artY').value = A.ay; $('dragWhat').value = ART.drag; $('guideOn').checked = !!ART.guide;
-  $('artSum').textContent = `Label ${sel}: ${A.s === 100 && !A.ax && !A.ay ? 'Default' : 'Moved'}`;
+  $('artX').value = A.ax; $('artY').value = A.ay; $('dragWhat').value = ART.drag; $('guideOn').checked = !!ART.guide;
+  $('artSum').textContent = `Label ${sel}: ${(A.sw ?? 1) !== 1 || (A.sh ?? 1) !== 1 ? 'Resized' : ''}${!A.ax && !A.ay ? '' : ' Moved'}`.trim() || 'Label ' + sel + ': Default';
   const sel2 = $('labelSel'); if (sel2) sel2.textContent = `Selected: label ${sel}. Click a label on the preview to choose another.`;
 }
-for (const k of ['artScale', 'artX', 'artY']) $(k).addEventListener('input', () => {
-  const v = +$(k).value || 0, A = cellArt(ART.sel);
-  if (k === 'artScale') setCellArt(ART.sel, { s: Math.min(300, Math.max(10, v)) }); else if (k === 'artX') setCellArt(ART.sel, { ax: v }); else setCellArt(ART.sel, { ay: v });
+for (const k of ['artX', 'artY']) $(k).addEventListener('input', () => {
+  const v = +$(k).value || 0;
+  if (k === 'artX') setCellArt(ART.sel, { ax: v }); else setCellArt(ART.sel, { ay: v });
   saveArt(); paintArt(); schedule(); });
 $('dragWhat').addEventListener('change', () => { ART.drag = $('dragWhat').value; saveArt(); });
-$('artReset').addEventListener('click', () => { setCellArt(ART.sel, { s: 100, ax: 0, ay: 0 }); saveArt(); paintArt(); queueGuides(); schedule(); });
+$('artReset').addEventListener('click', () => { setCellArt(ART.sel, { ax: 0, ay: 0, sw: 1, sh: 1 }); saveArt(); paintArt(); queueGuides(); schedule(); });
 $('artAll').addEventListener('click', () => { const A = cellArt(ART.sel), F = freeAt(ART.sel);
   const n = labelCount(); for (let i = 0; i < n; i++) { ART.cells[i] = { ...A }; setCellFree(i, { x: F.x, y: F.y }); }
-  saveArt(); saveFree(); paintArt(); paintFree(); schedule(); });
+  saveArt(); saveFree(); paintArt(); paintFree(); if (!le) schedule(); });
 function labelCount() { const sp = mailSpec(); return sp && sp.T ? sp.T.cols * sp.T.rows : 1; }
-// Single-label editor: double-click a label on the preview to work on that label alone (or on all labels together)
-let le = null;   // { k: label index, page, together }
+// Single-label editor: double-click a label on the preview to move and resize its artwork and text on their own.
+// The editor draws the artwork itself, so it does not rebuild the sheet while you work; the sheet is rebuilt once, on Done.
+let le = null;   // { k: label index, page, together, dirty, keep }
+let leSrc = null, leImg = null, leImgFor = null;   // the artwork of the current build, and its picture for the editor
 const leTargets = () => le.together ? Array.from({ length: labelCount() }, (_, i) => i) : [le.k];
-function leCanvas() { return le && (scrollMode ? document.querySelector(`#slist .sitem[data-p="${le.page}"] canvas`) : $('cv')); }
-function openLabelEd(k, page) { le = { k, page, together: false }; $('leAll').checked = false; $('leWhat').value = $('dragWhat').value; $('labelEd').classList.remove('hide'); paintLabelEd(); }
-function closeLabelEd() { le = null; $('labelEd').classList.add('hide'); }
+async function leLoad() {
+  const s0 = leSrc; if (!s0 || leImgFor === s0) return; leImgFor = s0; leImg = null;
+  try {
+    let c;
+    if (s0.f.kind === 'pdf') {
+      const d = await pdfjsLib.getDocument({ data: s0.f.bytes.slice(0), isEvalSupported: false }).promise;
+      const p = await d.getPage(s0.i + 1), v0 = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: 700 / Math.max(v0.width, v0.height) });
+      c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+      await p.render({ canvasContext: cx, viewport: vp }).promise; d.destroy();
+    } else c = s0.f.bmp;
+    leImg = { c, w: c.width, h: c.height };
+  } catch (err) { leImg = null; }
+  paintLabelEd();
+}
+function openLabelEd(k, page) { le = { k, page, together: false, dirty: false, keep: false }; $('leAll').checked = false; $('leKeep').checked = false; $('leWhat').value = $('dragWhat').value; $('labelEd').classList.remove('hide'); paintLabelEd(); leLoad(); }
+function closeLabelEd() {
+  const dirty = le && le.dirty; le = null; $('labelEd').classList.add('hide');
+  if (dirty) schedule();   // the sheet is rebuilt once, with every change made in the editor
+}
+// the artwork box of one label, in label inches: its centre, and its width and height
+function leBox(T, A) {
+  const W = T.w / IN, a = leImg ? leImg.w / leImg.h : 1, dw0 = a >= 1 ? W : W * a, dh0 = a >= 1 ? W / a : W;
+  return { cx: W / 2 + A.ax, cy: W / 2 + A.ay, w: dw0 * (A.sw ?? 1), h: dh0 * (A.sh ?? 1) };
+}
 function paintLabelEd() {
   if (!le) return; const geo = labelGeo(); const cell = geo && geo.cells.find(x => x.i === le.k);
   if (!cell) { closeLabelEd(); return; }
-  const T = geo.T, c = $('leCv'), g = c.getContext('2d'), N = c.width, cv = leCanvas(), A = cellArt(le.k);
-  $('leTitle').textContent = `Label ${le.k + 1}`; $('leScale').value = A.s; $('leWhat').value = $('dragWhat').value === 'free' ? 'free' : 'art';
+  const T = geo.T, c = $('leCv'), g = c.getContext('2d'), N = c.width, A = cellArt(le.k), pxIn = N / (T.w / IN), W = T.w / IN;
+  $('leTitle').textContent = `Label ${le.k + 1}`; $('leWhat').value = $('dragWhat').value === 'free' ? 'free' : 'art';
   g.clearRect(0, 0, N, N); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
   const shape = () => { g.beginPath(); if (T.round) g.arc(N / 2, N / 2, N / 2, 0, Math.PI * 2); else g.rect(0, 0, N, N); };
-  if (cv) { const sc = cv.width / T.pw; g.save(); shape(); g.clip(); g.drawImage(cv, cell.x * sc, cell.y * sc, cell.w * sc, cell.h * sc, 0, 0, N, N); g.restore(); }
+  const B = leBox(T, A), bx = (B.cx - B.w / 2) * pxIn, by = (B.cy - B.h / 2) * pxIn, bw = B.w * pxIn, bh = B.h * pxIn;
+  // the artwork, cut at the label edge (the circle on round labels)
+  if (leImg) { g.save(); shape(); g.clip(); g.drawImage(leImg.c, bx, by, bw, bh); g.restore(); }
+  // the free text, where it will print
+  if (MG.free.on && MG.free.text.trim()) { const F = freeAt(le.k), fs = (+MG.free.size || 11) / 72 * pxIn, lines = MG.free.text.trim().split('\n');
+    g.font = `${fs}px Arial, Helvetica, sans-serif`; g.fillStyle = '#000'; g.textBaseline = 'top';
+    const lh = fs * 1.15, auto = F.x == null || F.x === '' || F.y == null || F.y === '';
+    const widest = Math.max(...lines.map(t => g.measureText(t).width));
+    const x0 = auto ? N / 2 - widest / 2 : F.x * pxIn, y0 = auto ? N / 2 - lines.length * lh / 2 : F.y * pxIn;
+    lines.forEach((t, i) => g.fillText(t, x0, y0 + i * lh)); }
   g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#D85A30'; g.lineWidth = 2; shape(); g.stroke(); g.restore();
-  g.fillStyle = '#D85A30'; g.fillRect(N - 18, N - 18, 14, 14);   // the resize corner
+  if (leImg && $('leWhat').value === 'art') {   // the artwork frame with its four corner handles
+    g.save(); g.setLineDash([4, 3]); g.strokeStyle = '#1b6fd6'; g.lineWidth = 1.5; g.strokeRect(bx, by, bw, bh); g.restore();
+    g.fillStyle = '#1b6fd6'; for (const [x, y] of [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]]) g.fillRect(x - 6, y - 6, 12, 12);
+  }
 }
 const lePt = e => { const r = $('leCv').getBoundingClientRect(), N = $('leCv').width; return [(e.clientX - r.left) / r.width * N, (e.clientY - r.top) / r.height * N]; };
 let leDrag = null;
 $('leCv').addEventListener('pointerdown', e => {
-  if (!le) return; const geo = labelGeo(); if (!geo) return; const T = geo.T, N = $('leCv').width, [px, py] = lePt(e), pxIn = N / (T.w / IN);
+  if (!le) return; const geo = labelGeo(); if (!geo) return; const N = $('leCv').width, [px, py] = lePt(e), pxIn = N / (geo.T.w / IN);
   e.preventDefault(); $('leCv').setPointerCapture(e.pointerId);
-  if (px > N - 26 && py > N - 26) { const A = cellArt(le.k); leDrag = { mode: 'scale', s0: A.s, d0: Math.hypot(px - N / 2, py - N / 2) || 1, N }; return; }
   const what = $('leWhat').value, A = cellArt(le.k), F = freeAt(le.k);
-  leDrag = { mode: what, x0: px, y0: py, pxIn, ax: A.ax, ay: A.ay, fx: F.x == null ? T.w / IN / 2 : F.x, fy: F.y == null ? T.h / IN / 2 : F.y, N };
+  if (what === 'art' && leImg) {
+    const B = leBox(geo.T, A), bx = (B.cx - B.w / 2) * pxIn, by = (B.cy - B.h / 2) * pxIn, bw = B.w * pxIn, bh = B.h * pxIn;
+    const corner = [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]].some(([x, y]) => Math.abs(px - x) <= 12 && Math.abs(py - y) <= 12);
+    if (corner) { leDrag = { mode: 'size', cx: N / 2 + A.ax * pxIn, cy: N / 2 + A.ay * pxIn, pxIn, w0: B.w, h0: B.h, sw0: A.sw ?? 1, sh0: A.sh ?? 1, N }; return; }
+  }
+  leDrag = { mode: what, x0: px, y0: py, pxIn, ax: A.ax, ay: A.ay, fx: F.x == null ? geo.T.w / IN / 2 : F.x, fy: F.y == null ? geo.T.h / IN / 2 : F.y };
 });
 $('leCv').addEventListener('pointermove', e => {
   if (!leDrag || !le) return; const [px, py] = lePt(e), d = leDrag;
-  if (d.mode === 'scale') { const s = Math.round(Math.min(300, Math.max(10, d.s0 * Math.hypot(px - d.N / 2, py - d.N / 2) / d.d0))); leTargets().forEach(i => setCellArt(i, { s })); }
+  if (d.mode === 'size') {   // the frame keeps its centre; its corners follow the pointer
+    const hw = Math.max(1, Math.abs(px - d.cx)) / d.pxIn * 2, hh = Math.max(1, Math.abs(py - d.cy)) / d.pxIn * 2;
+    let sw = hw / d.w0 * d.sw0, sh = hh / d.h0 * d.sh0;
+    if (le.keep) { const k = sw / d.sw0; sw = d.sw0 * k; sh = d.sh0 * k; }
+    sw = Math.round(Math.min(5, Math.max(0.1, sw)) * 100) / 100; sh = Math.round(Math.min(5, Math.max(0.1, sh)) * 100) / 100;
+    leTargets().forEach(i => setCellArt(i, { sw, sh }));
+  }
   else if (d.mode === 'art') { const ax = Math.round((d.ax + (px - d.x0) / d.pxIn) * 100) / 100, ay = Math.round((d.ay + (py - d.y0) / d.pxIn) * 100) / 100; leTargets().forEach(i => setCellArt(i, { ax, ay })); }
   else { const x = Math.max(0, Math.round((d.fx + (px - d.x0) / d.pxIn) * 100) / 100), y = Math.max(0, Math.round((d.fy + (py - d.y0) / d.pxIn) * 100) / 100); leTargets().forEach(i => setCellFree(i, { x, y })); }
-  saveArt(); saveFree(); paintArt(); paintFree(); schedule(); paintLabelEd();
+  le.dirty = true; saveArt(); saveFree(); paintArt(); paintFree(); paintLabelEd();
 });
-const leUp = () => { if (!leDrag) return; leDrag = null; saveArt(); saveFree(); paintArt(); paintFree(); schedule(); };
+const leUp = () => { if (!leDrag) return; leDrag = null; saveArt(); saveFree(); };
 $('leCv').addEventListener('pointerup', leUp); $('leCv').addEventListener('pointercancel', leUp);
 $('leWhat').addEventListener('change', () => { $('dragWhat').value = $('leWhat').value; ART.drag = $('leWhat').value; saveArt(); });
-$('leScale').addEventListener('input', () => { const s = Math.min(300, Math.max(10, +$('leScale').value || 100)); leTargets().forEach(i => setCellArt(i, { s })); saveArt(); paintArt(); schedule(); paintLabelEd(); });
+$('leKeep').addEventListener('change', () => { if (le) le.keep = $('leKeep').checked; });
 $('leAll').addEventListener('change', () => { if (le) le.together = $('leAll').checked; });
-$('leApply').addEventListener('click', () => { ART.sel = le.k; $('artAll').click(); paintLabelEd(); });
+$('leApply').addEventListener('click', () => { ART.sel = le.k; $('artAll').click(); le.dirty = true; paintLabelEd(); });
 $('leDone').addEventListener('click', closeLabelEd);
 $('labelEd').addEventListener('click', e => { if (e.target === $('labelEd')) closeLabelEd(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && le) closeLabelEd(); });
