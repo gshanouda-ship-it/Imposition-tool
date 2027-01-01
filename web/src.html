@@ -425,6 +425,12 @@ select.pick{width:100%;min-height:40px;padding:6px 10px;font-weight:600;border:1
 .mrow label.mcen{flex-direction:row!important;align-items:center;gap:8px;align-self:end;min-height:38px;font-size:13px;color:var(--ink)}.mrow label.mcen input{width:18px!important;height:18px;min-height:0!important;flex:0 0 auto;accent-color:var(--mag);margin:0}
 .tplcur{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font:inherit;font-size:12.5px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;align-self:center}
 .tplcur::before{content:"Preset: ";opacity:.7}.tplcur:hover{border-color:var(--mag)}
+/* 8.2.6 draft: loading progress for a file being read and opened */
+.lprog{margin-top:10px;display:grid;gap:5px}
+.lprog i{display:block;height:6px;border-radius:4px;background:var(--mag);width:0;transition:width .15s}
+.lprog i.pulse{width:100%!important;opacity:.45;animation:lpulse 1s ease-in-out infinite}
+@keyframes lpulse{50%{opacity:1}}
+.lprog small{font-size:12px;color:var(--mute);font-weight:600}
 /* 8.2.5 draft: Colour reader pop-up, next to the Converter */
 .tplcard.crcard{width:min(480px,96vw)}
 .crview{position:relative;background:#000;border-radius:10px;overflow:hidden;height:min(300px,38vh)}
@@ -588,6 +594,23 @@ body:not([data-mode=box]) #boxRoot{display:none!important}
 #boxRoot .bx-custom{margin-top:6px}
 #boxRoot .bx-chk{grid-column:span 2;display:flex;align-items:center;gap:8px;min-height:30px}
 #boxRoot .bx-chk input{width:16px;height:16px}
+/* ---- Tab creation (8.2.7): the Layout look, in rust (#7d8f6e) ---- */
+body[data-mode=tabs]{display:flex;flex-direction:column;height:100vh;overflow:hidden;--bg:light-dark(#f5f6f9,#131823);--panel:light-dark(#ffffff,#1c2331);--ink:light-dark(#2b3446,#e6eaf2);--mute:light-dark(#6b7385,#a3acbd);--line:light-dark(#e0e4ec,#333b4c);--soft:light-dark(#eef1f6,#252d3d);--head:#7d8f6e;--hd:#7d8f6e;--hdink:#fff;--mag:#7d8f6e;--magd:#5d6e4f;--onmag:#fff;--magtxt:light-dark(#7d8f6e,#c9d8b8);--hdline:#5d6e4f;--hdpri:#fff;--hdprink:#7d8f6e}
+body[data-mode=tabs] > :not(header):not(#tabRoot):not(#toast):not(script){display:none!important}
+body[data-mode=tabs] > header{display:none!important}
+body:not([data-mode=tabs]) #tabRoot{display:none!important}
+body[data-mode=tabs] header{background:#7d8f6e;border-bottom-color:#5d6e4f}
+#tabRoot{display:flex;flex-direction:column;flex:1;min-height:0}
+#tabRoot [hidden]{display:none!important}
+#tabRoot>main{flex:1;min-height:0;height:auto!important;grid-template-columns:minmax(0,1fr) minmax(0,400px) 84px!important}
+#tabRoot>main>.stage{grid-column:1;grid-row:1}
+#tabRoot>main>.ticket{grid-column:2;grid-row:1}
+#tabRoot>main>.mrail{grid-column:3!important;grid-row:1}
+#tabRoot .view{display:flex;align-items:center;justify-content:center}
+#tabRoot .view canvas{width:324px;height:396px;max-width:none;flex:none}
+#tabRoot .tbl{display:grid;gap:8px;margin-top:10px}
+#tabRoot .tbnote{margin:10px 0 0;color:var(--mute);font-size:12.5px}
+#tabRoot .tbmute{margin:0;color:var(--mute);font-size:12.5px}
 /* pop-up titles are drag handles (7.18.4) */
 .setcard header,.closecard h2,.nxt h2,.mcard h2,.remcard h2,.orghead,.extcard header,.tplcard header,.pdlg h2{cursor:move;user-select:none}
 /* Box Maker follows the look and theme like the other modules (7.17.1) */
@@ -1185,6 +1208,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
     <div class="fbar hide" id="fbar"><b id="fName">Folded</b><button class="ib" id="fPlay" aria-label="Play the folding" title="Play">▶</button><select id="fMode" aria-label="How the folding plays" title="How the folding plays"><option value="in">Fold closed</option><option value="out">Unfold open</option><option value="both">Fold, then unfold</option><option value="loop">Repeat folding</option></select><select id="fSpeed" aria-label="Playback speed" title="Playback speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select><input type="range" id="fT" min="0" max="100" value="100" aria-label="How far folded"><button class="ib wide" id="fFlat">Flat</button><button class="ib wide" id="fDone">Folded</button><button class="ib wide" id="fTurn" title="Turn the piece over">Turn over</button><button class="ib wide" id="fSave" title="Download the folding playback as one HTML file to send to the client">⬇ Download playback</button><span class="mm" id="fInfo"></span></div>
     <div class="mbar hide" id="mbar"><div class="mtop"><span id="mbarLab">Drag the fields into place</span><div class="seg" id="mSide"><button data-s="0" aria-pressed="true">Front</button><button data-s="1" aria-pressed="false">Back</button></div><button class="btn pri" id="mDone">Done</button></div><div class="mcols" id="mcols"></div></div>
     <span class="busy hide" id="busy">Building…</span>
+    <span class="busy hide" id="loadBadge" aria-live="polite"></span>
     <span class="zhint hide" id="zhint">Ctrl + scroll to zoom · drag to move</span>
   </div>
   <div id="errBox" class="err hide"></div>
@@ -1196,7 +1220,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 <aside class="ticket" aria-label="Job ticket">
   <section class="sec" id="secArt">
     <h2>Artwork</h2>
-    <div class="drop" id="drop" tabindex="0" role="button" data-req><b>Drop artwork here</b><span>or click to choose · PDF, pictures, Word, Excel, PowerPoint…</span></div>
+    <div class="drop" id="drop" tabindex="0" role="button" data-req><b>Drop artwork here</b><span>or click to choose · PDF, pictures, Word, Excel, PowerPoint…</span><div class="lprog hide" id="dropProg" aria-live="polite"><i id="dropBar"></i><small id="dropTxt"></small></div></div>
     <input type="file" id="fileIn" multiple class="hide">
     <ul class="files" id="files"></ul>
     <div class="grid2">
@@ -2053,13 +2077,15 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Switches and number boxes (7.18.5):</b> check boxes are on/off switches in every tool and in Settings, and the sliders under the form fields in Image Studio and the photo tools are now number boxes, so the bars are gone.</li>
         <li><b>Toolbar buttons (7.19.1):</b> the pressed buttons above the canvas (page numbers, cut lines, details, page display) fill with the module colour, the same as Single-sided, in every module.</li>
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
+        <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
+        <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
         <li><b>Spot colours on the info bar (8.2.6):</b> the saved or printed sheet's info bar lists each spot colour in the artwork, such as PANTONE 185 C, the same name the file info shows.</li>
         <li><b>Colour reader (8.2.5):</b> a target icon in the header, next to the Converter, opens the camera. Hold a print colour in the square to read its HEX, RGB and approximate CMYK. Set white first, with white paper under the same light, for a closer reading.</li>
         <li><b>One licence for the shop (8.2.5):</b> a licence file now covers the whole shop and works on every computer in it. Help &gt; Machine ID for activation has been removed.</li>
         <li><b>Spot colour highlight (8.2.4):</b> a new Spot colours button in the preview highlights the artwork that uses a spot colour, in yellow. The printed sheet is not changed.</li>
         <li><b>Spot colours (8.2.3):</b> a PDF with spot colours in its patterns, shadings or inherited resources is now detected in Layout. The colour profile is shown as a filled label, like the selected buttons.</li>
         <li><b>PDF colour profile in the module colour (8.2.2):</b> when a PDF is added to Layout, its file line shows whether it is CMYK, RGB, greyscale or mixed, the names of any spot colours (highlighted), and any output intent in the file.</li>
-        <li><b>Document / PDF removed (8.2.0):</b> the Document / PDF tab is no longer in the tool. Word and PDF editing are taken out. Layout, Data Merge, Mailings, Contour, Image Studio and Box Maker are unchanged.</li>
+<li><b>Document / PDF removed (8.2.0):</b> the Document / PDF tab is no longer in the tool. Word and PDF editing are taken out. Layout, Data Merge, Mailings, Contour, Image Studio and Box Maker are unchanged.</li>
         <li><b>Activation by computer (8.1.9):</b> Help &gt; Machine ID for activation shows this computer's Machine ID. A license made for that ID works only on this computer.</li>
         <li><b>Licensing (8.1.8):</b> the tool has a 30-day trial from first use. After that, Help &gt; Install license file loads the license file you were sent. The check works offline. Help &gt; License status shows the state of the license.</li>
         <li><b>Signed release and neutral name (8.1.7):</b> the program and installer are set up for Windows code signing, so the publisher shows as George Shanouda once the signing certificate is in place. The package and installer no longer carry a company name other than the author's.</li>
@@ -2260,6 +2286,52 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
   void enh; void pulls;
 })();
 </script>
+<div id="tabRoot">
+  <header>
+    <div class="logo"><span>Tab creation</span></div>
+    <div class="sp"></div>
+  </header>
+  <main>
+    <section class="stage">
+      <div class="bar">
+        <div class="grp" role="group" aria-label="Page">
+          <button class="zi ic" id="tbPrev" type="button" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="tbPage" aria-live="polite" style="padding:0 8px;font-weight:600">Page 1 of 5</span>
+          <button class="zi ic" id="tbNext" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="sp"></div>
+      </div>
+      <div class="view" id="tbView"><canvas id="tbCanvas" width="324" height="396" role="img" aria-label="Preview of one page: a blank 8.5 by 11 inch area with the tab on the right-hand band"></canvas></div>
+    </section>
+    <aside class="ticket" id="tbTicket">
+      <section class="sec" id="secTabs">
+        <h2>Tabs</h2>
+        <div class="seg" role="group" aria-label="Number of tabs">
+          <button type="button" data-n="5" aria-pressed="true">5 tabs</button>
+          <button type="button" data-n="8" aria-pressed="false">8 tabs</button>
+          <button type="button" data-n="10" aria-pressed="false">10 tabs</button>
+        </div>
+        <p class="tbnote">Each page is 9 × 11 in: 8.5 in blank, then a 0.5 in tab band on the right.</p>
+      </section>
+      <section class="sec" id="secText">
+        <h2>Text</h2>
+        <div class="grid2">
+          <label class="f"><span>Font</span><select id="tbFont"></select></label>
+          <label class="f"><span>Text size (pt)</span><input id="tbPt" type="number" min="6" max="25" step="1" value="14"></label>
+        </div>
+        <p class="tbmute">Size 6 to 25 pt; 25 pt is the largest that fits the 0.5 in band. Text is made smaller only when it will not fit its tab.</p>
+        <div id="tbLabels" class="tbl"></div>
+        <div id="tbWarn" class="err hide" role="status"></div>
+      </section>
+      <section class="sec" id="secExport">
+        <h2>Export</h2>
+        <button class="btn pri" id="tbExport2" type="button">Save as PDF</button>
+        <p class="tbmute">Text shrinks to fit each tab. Print the saved file as one job.</p>
+      </section>
+    </aside>
+    <nav class="mrail" id="tbRail" aria-label="Sections"></nav>
+  </main>
+</div>
 <div id="boxRoot">
   <header class="bx-top">
     <div class="bx-logo"><span class="bx-mk" aria-hidden="true">B</span><span>Box Maker</span></div>

@@ -4,7 +4,7 @@ const IN = 72;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // which tab this copy of the tool is: layout, merge or mail (opened from the start menu); 'all' when opened on its own
-const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['layout', 'merge', 'mail', 'contour', 'image', 'box'].includes(m) ? m : 'all'; })();
+const MODE = (() => { const m = new URLSearchParams(location.search).get('mode'); return ['layout', 'merge', 'mail', 'contour', 'image', 'box', 'tabs'].includes(m) ? m : 'all'; })();
 const cutMode = () => document.body.classList.contains('cutmode');   // the Contour screen is showing
 // a preview that is redrawn before the last one finished is cancelled on purpose: not an error
 addEventListener('unhandledrejection', e => { if (e.reason && e.reason.name === 'RenderingCancelledException') e.preventDefault(); });
@@ -566,10 +566,34 @@ function spotNamesOf(files) {
 function pdfColour(doc) {   // 8.2.3: colour profile of a PDF: base colour, spot colour names, output intent
   try { return E.colourInfo(doc); } catch (e) { return { text: 'colour not read', base: 'colour not read', spots: [], intent: '' }; }
 }
+// Loading feedback: a progress bar in the drop area and a badge on the preview while a file is read and opened.
+function readFileBytes(f, onProgress) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    r.onload = () => ok(new Uint8Array(r.result));
+    r.onerror = () => no(r.error || new Error('read failed'));
+    r.readAsArrayBuffer(f);
+  });
+}
+function loadShow(name, frac, stage) {
+  const pct = frac == null ? null : Math.round(frac * 100);
+  const text = `${stage} ${name}${pct == null ? '…' : ' · ' + pct + '%'}`;
+  $('loadBadge').textContent = text; $('loadBadge').classList.remove('hide');
+  $('dropProg').classList.remove('hide'); $('dropTxt').textContent = text;
+  $('dropBar').style.width = pct == null ? '100%' : pct + '%';
+  $('dropBar').classList.toggle('pulse', pct == null);
+}
+function loadHide() { $('loadBadge').classList.add('hide'); $('dropProg').classList.add('hide'); $('dropBar').classList.remove('pulse'); }
+
 async function addFiles(list) {
   if (list && list.length) rememberFolder(list[0]);
   for (const f of list) {
-    const bytes = new Uint8Array(await f.arrayBuffer());
+    loadShow(f.name, 0, 'Reading');
+    let bytes;
+    try { bytes = await readFileBytes(f, frac => loadShow(f.name, frac, 'Reading')); }
+    catch (e) { toast(`Could not read ${f.name}`); continue; }
+    loadShow(f.name, null, 'Opening');
     const isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
     if (isPdf) {
       try {
@@ -592,6 +616,7 @@ async function addFiles(list) {
       catch (e) { toast(`${f.name}: ${e.message}`); }
     }
   }
+  loadHide();
   paintFiles(); paintEditDoc(); if (val('sizeMode') === 'custom') prefillWH(); paintSizeHint(); schedule();
   askLayout();
 }
