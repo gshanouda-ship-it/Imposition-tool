@@ -1,12 +1,15 @@
 // Tab creation (8.2.7): index tabs for binders and dividers.
 // Each page is 9 x 11 in: an 8.5 x 11 in blank area, then a 0.5 in tab band on the right.
 // One page per tab: 5, 8 or 10 tabs make a PDF of 5, 8 or 10 pages, each with only its own tab in its place.
-const TB = { n: 5, font: 'Arial', pt: 14, cur: 0, labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
+const TB = { P: 5, n: 5, font: 'Arial', pt: 14, cur: 0, labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
 // Windows default fonts offered first; the computer's own fonts are listed after them when the app can read them
 const TB_WIN_FONTS = ['Arial', 'Calibri', 'Cambria', 'Candara', 'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Georgia', 'Segoe UI', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana'];
 // when the computer's fonts cannot be read (for example in a browser), the closest standard PDF font is used
 const TB_STD = { Arial: 'Helvetica', Calibri: 'Helvetica', Candara: 'Helvetica', Corbel: 'Helvetica', 'Segoe UI': 'Helvetica', Tahoma: 'Helvetica', 'Trebuchet MS': 'Helvetica', Verdana: 'Helvetica', Cambria: 'TimesRoman', Constantia: 'TimesRoman', Georgia: 'TimesRoman', 'Times New Roman': 'TimesRoman', 'Courier New': 'Courier', Consolas: 'Courier' };
 const TB_SIZE_MAX = 25;   // the largest size that fits the 0.5 in band
+const TB_MAX_PAGES = 60;
+const TB_ICON_PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const TB_ICON_MINUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const TB_PAGE_W = 648, TB_PAGE_H = 792, TB_BAND = 36, TB_CONTENT = 612;   // points: 1 in = 72 pt
 const tbClean = s => String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?').trim();
 // the installed font for a family, when the computer's fonts are readable
@@ -31,7 +34,7 @@ function tbFit(text, measure, ptMax, tabLen) {
 }
 // the preview: one page at sc pixels per point
 function tbDraw(ctx, k, sc) {
-  const W = TB_PAGE_W * sc, H = TB_PAGE_H * sc, h = TB_PAGE_H / TB.n, bandX = TB_CONTENT * sc, tabH = h * sc, y0 = k * tabH;
+  const W = TB_PAGE_W * sc, H = TB_PAGE_H * sc, h = TB_PAGE_H / TB.P, bandX = TB_CONTENT * sc, tabH = h * sc, y0 = (k % TB.P) * tabH;
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = '#c9c6bb'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
   ctx.strokeStyle = '#62646a'; ctx.strokeRect(bandX + 0.5, y0 + 0.5, TB_BAND * sc - 1, tabH - 1);
@@ -58,7 +61,7 @@ function tbPaint() {
   const c = document.createElement('canvas').getContext('2d');
   for (let i = 0; i < TB.n; i++) {
     const t = tbClean(TB.labels[i]); if (!t) continue;
-    const fit = tbFit(t, (x, s) => { c.font = '100px ' + tbCss(); return c.measureText(x).width * s / 100; }, TB.pt, TB_PAGE_H / TB.n);
+    const fit = tbFit(t, (x, s) => { c.font = '100px ' + tbCss(); return c.measureText(x).width * s / 100; }, TB.pt, TB_PAGE_H / TB.P);
     if (fit.cut) cutTabs.push(i + 1); else if (fit.size < Math.min(TB.pt, TB_SIZE_MAX)) smaller.push((i + 1) + ' (' + fit.size + ' pt)');
   }
   const msgs = [];
@@ -69,13 +72,41 @@ function tbPaint() {
 function tbLabels() {
   const box = $('tbLabels'); box.innerHTML = '';
   for (let i = 0; i < TB.n; i++) {
+    const row = document.createElement('div'); row.className = 'tb-row';
     const lab = document.createElement('label'); lab.className = 'f';
-    const sp = document.createElement('span'); sp.textContent = 'Tab ' + (i + 1);
+    const sp = document.createElement('span'); sp.textContent = 'Tab ' + (i + 1) + (i < TB.P ? '' : ' (added)');
     const inp = document.createElement('input');
     inp.type = 'text'; inp.value = TB.labels[i] || ''; inp.maxLength = 60;
     inp.addEventListener('input', () => { TB.labels[i] = inp.value; tbPaint(); });
-    lab.appendChild(sp); lab.appendChild(inp); box.appendChild(lab);
+    lab.appendChild(sp); lab.appendChild(inp); row.appendChild(lab);
+    if (i >= TB.P) {
+      const rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'tb-rm'; rm.setAttribute('aria-label', 'Remove tab ' + (i + 1)); rm.title = 'Remove tab ' + (i + 1);
+      rm.innerHTML = TB_ICON_MINUS;
+      rm.addEventListener('click', () => tbRemove(i));
+      row.appendChild(rm);
+    }
+    box.appendChild(row);
   }
+  const add = document.createElement('button');
+  add.type = 'button'; add.className = 'tb-add'; add.disabled = TB.n >= TB_MAX_PAGES;
+  add.innerHTML = TB_ICON_PLUS + '<span>Add tab</span>';
+  add.addEventListener('click', tbAdd);
+  box.appendChild(add);
+}
+function tbAdd() {
+  if (TB.n >= TB_MAX_PAGES) return;
+  TB.labels[TB.n] = 'Tab ' + (TB.n + 1);
+  TB.n++;
+  tbLabels(); tbPaint();
+  const inputs = $('tbLabels').querySelectorAll('input'); if (inputs.length) inputs[inputs.length - 1].focus();
+}
+function tbRemove(k) {
+  if (k < TB.P || k >= TB.n) return;
+  TB.labels.splice(k, 1);
+  TB.n--;
+  if (TB.cur >= TB.n) TB.cur = TB.n - 1;
+  tbLabels(); tbPaint();
 }
 // the chosen Windows or computer font, embedded in the PDF; the standard font when the computer's fonts are not readable
 async function tbEmbedFont(doc) {
@@ -93,10 +124,10 @@ async function tbExport() {
   if (typeof PDFLib === 'undefined') { toast('The PDF library is not loaded.'); return; }
   const doc = await PDFLib.PDFDocument.create();
   const font = await tbEmbedFont(doc);
-  const h = TB_PAGE_H / TB.n;
+  const h = TB_PAGE_H / TB.P;
   for (let k = 0; k < TB.n; k++) {
     const page = doc.addPage([TB_PAGE_W, TB_PAGE_H]);
-    const bottom = TB_PAGE_H - (k + 1) * h;
+    const bottom = TB_PAGE_H - ((k % TB.P) + 1) * h;
     page.drawRectangle({ x: TB_CONTENT, y: bottom, width: TB_BAND, height: h, borderColor: PDFLib.rgb(0.38, 0.39, 0.42), borderWidth: 0.5 });
     const text = tbClean(TB.labels[k]);
     if (text) {
@@ -132,7 +163,7 @@ function tbInit() {
   document.title = 'Tab creation · Imposition Tool';
   const seg = document.querySelectorAll('#secTabs [data-n]');
   seg.forEach(b => b.addEventListener('click', () => {
-    TB.n = +b.dataset.n; TB.cur = 0;
+    TB.P = +b.dataset.n; TB.n = TB.P; TB.cur = 0;
     seg.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     tbLabels(); tbPaint();
   }));
@@ -156,6 +187,7 @@ function tbInit() {
   $('tbNext').addEventListener('click', () => { if (TB.cur < TB.n - 1) { TB.cur++; tbPaint(); } });
   $('tbExport2').addEventListener('click', tbExport);
   document.querySelectorAll('#tabRoot .sec > h2').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('closed')));
+  seg.forEach(x => x.setAttribute('aria-pressed', +x.dataset.n === TB.P ? 'true' : 'false'));
   tbRail(); tbLabels(); tbPaint();
 }
 if (typeof MODE !== 'undefined' && MODE === 'tabs') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tbInit); else tbInit(); }

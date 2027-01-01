@@ -609,6 +609,13 @@ body[data-mode=tabs] header{background:#7d8f6e;border-bottom-color:#5d6e4f}
 #tabRoot .view{display:flex;align-items:center;justify-content:center}
 #tabRoot .view canvas{width:324px;height:396px;max-width:none;flex:none}
 #tabRoot .tbl{display:grid;gap:8px;margin-top:10px}
+#tabRoot .tb-row{display:flex;align-items:flex-end;gap:8px}
+#tabRoot .tb-row>label.f{flex:1;min-width:0}
+#tabRoot .tb-rm{width:30px;height:30px;flex:none;margin-bottom:1px;display:flex;align-items:center;justify-content:center;border:0.5px solid var(--border-strong);border-radius:6px;background:transparent;color:var(--mute);cursor:pointer}
+#tabRoot .tb-rm:hover{background:var(--soft);color:var(--ink)}
+#tabRoot .tb-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:36px;margin-top:4px;border:0.5px dashed var(--border-strong);border-radius:8px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+#tabRoot .tb-add:hover{background:var(--soft)}
+#tabRoot .tb-add:disabled{opacity:.45;cursor:default}
 #tabRoot .tbnote{margin:10px 0 0;color:var(--mute);font-size:12.5px}
 #tabRoot .tbmute{margin:0;color:var(--mute);font-size:12.5px}
 /* pop-up titles are drag handles (7.18.4) */
@@ -2079,6 +2086,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Add and remove tabs (8.2.8):</b> Tab creation has a plus button under the list to add a tab, and a minus button next to each added tab to remove it. Added tabs repeat the pattern you chose (5, 8 or 10), so a 5-tab pattern can make 6, 7 or more pages.</li>
         <li><b>Spot colours on the info bar (8.2.6):</b> the saved or printed sheet's info bar lists each spot colour in the artwork, such as PANTONE 185 C, the same name the file info shows.</li>
         <li><b>Colour reader (8.2.5):</b> a target icon in the header, next to the Converter, opens the camera. Hold a print colour in the square to read its HEX, RGB and approximate CMYK. Set white first, with white paper under the same light, for a closer reading.</li>
         <li><b>One licence for the shop (8.2.5):</b> a licence file now covers the whole shop and works on every computer in it. Help &gt; Machine ID for activation has been removed.</li>
@@ -2311,7 +2319,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
           <button type="button" data-n="8" aria-pressed="false">8 tabs</button>
           <button type="button" data-n="10" aria-pressed="false">10 tabs</button>
         </div>
-        <p class="tbnote">Each page is 9 × 11 in: 8.5 in blank, then a 0.5 in tab band on the right.</p>
+        <p class="tbnote">Each page is 9 × 11 in: 8.5 in blank, then a 0.5 in tab band on the right. Tabs added past the pattern repeat it.</p>
       </section>
       <section class="sec" id="secText">
         <h2>Text</h2>
