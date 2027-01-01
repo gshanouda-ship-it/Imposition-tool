@@ -1,38 +1,51 @@
 // Tab creation (8.2.7): index tabs for binders and dividers.
 // Each page is 9 x 11 in: an 8.5 x 11 in blank area, then a 0.5 in tab band on the right.
 // One page per tab: 5, 8 or 10 tabs make a PDF of 5, 8 or 10 pages, each with only its own tab in its place.
-const TB = { P: 5, n: 5, font: 'Arial', pt: 14, cur: 0, labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
+// 8.2.9: several lines of text per tab, zoom and an All tabs view in the preview, click a tab to select it.
+const TB = { P: 5, n: 5, font: 'Arial', pt: 14, cur: 0, view: 'page', zoom: 'fit', labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
 // Windows default fonts offered first; the computer's own fonts are listed after them when the app can read them
 const TB_WIN_FONTS = ['Arial', 'Calibri', 'Cambria', 'Candara', 'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Georgia', 'Segoe UI', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana'];
 // when the computer's fonts cannot be read (for example in a browser), the closest standard PDF font is used
 const TB_STD = { Arial: 'Helvetica', Calibri: 'Helvetica', Candara: 'Helvetica', Corbel: 'Helvetica', 'Segoe UI': 'Helvetica', Tahoma: 'Helvetica', 'Trebuchet MS': 'Helvetica', Verdana: 'Helvetica', Cambria: 'TimesRoman', Constantia: 'TimesRoman', Georgia: 'TimesRoman', 'Times New Roman': 'TimesRoman', 'Courier New': 'Courier', Consolas: 'Courier' };
-const TB_SIZE_MAX = 25;   // the largest size that fits the 0.5 in band
+const TB_SIZE_MAX = 25;   // the largest size that fits the 0.5 in band on one line
 const TB_MAX_PAGES = 60;
+const TB_MAX_LINES = 5;   // the most lines that fit across the band at the smallest size
+const TB_LEAD = 1.2;      // line spacing, as a multiple of the text size
+const TB_ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];   // 1 = actual size (96 dpi)
 const TB_ICON_PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const TB_ICON_MINUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const TB_PAGE_W = 648, TB_PAGE_H = 792, TB_BAND = 36, TB_CONTENT = 612;   // points: 1 in = 72 pt
-const tbClean = s => String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?').trim();
+// All tabs: the full page, with every tab in one column on its band; the active tab is pulled forward to the left
+const TB_TAB_GAP = 4, TB_ACTIVE_DX = 8;
+// keeps line breaks (the user presses Enter for a new line); other odd characters become "?"
+const tbClean = s => String(s || '').replace(/\r\n?/g, '\n').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?').split('\n').map(l => l.trim()).join('\n').replace(/^\n+|\n+$/g, '');
 // the installed font for a family, when the computer's fonts are readable
 function tbSysFont(family) {
   if (typeof SYS === 'undefined' || !SYS.list) return null;
   return SYS.list.find(f => f.family === family && f.style === 'Regular') || SYS.list.find(f => f.family === family) || null;
 }
 const tbCss = () => '"' + TB.font + '"';
-// the largest size that fits the band thickness, then shrinks (to 5 pt) until the text fits the tab length;
-// text that still does not fit is cut with "..." and the tab is listed in the warning
-function tbFit(text, measure, ptMax, tabLen) {
-  const avail = tabLen - 12;
-  let s = Math.min(ptMax, (TB_BAND - 6) / 1.2);
-  while (s > 5 && measure(text, s) > avail) s -= 0.5;
-  let t = text, cut = false;
-  if (measure(t, s) > avail) {
-    cut = true;
+// Lays the text out for one tab: its lines stack across the 0.5 in band (line 1 on the left, read from the bottom of the page)
+// and each line must fit the tab length. The largest size that fits is used; it shrinks (to 5 pt) until the text fits.
+// Text that still does not fit is cut: extra lines are dropped and long lines end with "...", and the tab is listed in the warning.
+function tbLayout(text, measure, ptMax, tabLen) {
+  const lines = text ? text.split('\n') : [];
+  const avail = tabLen - 12, band = TB_BAND - 6;
+  const ok = (ls, s) => ls.length * s * TB_LEAD <= band + 1e-9 && ls.every(l => measure(l, s) <= avail);
+  let s = Math.min(ptMax, band / TB_LEAD);
+  while (s > 5 && !ok(lines, s)) s -= 0.5;
+  if (ok(lines, s)) return { size: s, lines, cut: false };
+  let ls = lines.slice();
+  while (ls.length > 1 && ls.length * s * TB_LEAD > band + 1e-9) ls.pop();
+  ls = ls.map(l => {
+    if (measure(l, s) <= avail) return l;
+    let t = l;
     while (t.length > 1 && measure(t + '...', s) > avail) t = t.slice(0, -1);
-    t = t.trimEnd() + '...';
-  }
-  return { size: s, text: t, cut };
+    return t.trimEnd() + '...';
+  });
+  return { size: s, lines: ls, cut: true };
 }
-// the preview: one page at sc pixels per point
+// the preview of one page at sc pixels per point; the tab band is drawn with its own text lines
 function tbDraw(ctx, k, sc) {
   const W = TB_PAGE_W * sc, H = TB_PAGE_H * sc, h = TB_PAGE_H / TB.P, bandX = TB_CONTENT * sc, tabH = h * sc, y0 = (k % TB.P) * tabH;
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
@@ -40,45 +53,171 @@ function tbDraw(ctx, k, sc) {
   ctx.strokeStyle = '#62646a'; ctx.strokeRect(bandX + 0.5, y0 + 0.5, TB_BAND * sc - 1, tabH - 1);
   const text = tbClean(TB.labels[k]);
   if (!text) return;
-  const fit = tbFit(text, (t, s) => { ctx.font = '100px ' + tbCss(); return ctx.measureText(t).width * s / 100; }, TB.pt, h);
-  const shown = fit.text;
-  ctx.font = (fit.size * sc) + 'px ' + tbCss();
-  const tw = ctx.measureText(shown).width;
-  ctx.save();
-  ctx.translate(bandX + TB_BAND * sc / 2, y0 + tabH);
-  ctx.rotate(-Math.PI / 2);
+  const lay = tbLayout(text, (t, s) => { ctx.font = '100px ' + tbCss(); return ctx.measureText(t).width * s / 100; }, TB.pt, h);
+  ctx.font = (lay.size * sc) + 'px ' + tbCss();
   ctx.fillStyle = '#1b1a1a'; ctx.textBaseline = 'middle';
-  ctx.fillText(shown, (tabH - tw) / 2, 0);
-  ctx.restore();
+  const lineH = lay.size * TB_LEAD * sc, nl = lay.lines.length;
+  lay.lines.forEach((line, i) => {
+    const tw = ctx.measureText(line).width;
+    ctx.save();
+    ctx.translate(bandX + TB_BAND * sc / 2, y0 + tabH);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(line, (tabH - tw) / 2, (i - (nl - 1) / 2) * lineH);
+    ctx.restore();
+  });
 }
-function tbPaint() {
-  const cv = $('tbCanvas'); if (!cv) return;
+// the preview scale in pixels per point: the chosen zoom, or a fit to the preview window
+function tbScale() {
+  const view = $('tbView');
+  if (TB.zoom !== 'fit') return TB.zoom * 96 / 72;
+  const vw = view && view.clientWidth ? view.clientWidth - 48 : 600;
+  const vh = view && view.clientHeight ? view.clientHeight - 48 : 700;
+  // the whole page (All tabs: the full column of tabs too) fits the window at Fit
+  const s = Math.min(vw / TB_PAGE_W, vh / (TB.view === 'all' ? tbStripH() : TB_PAGE_H));
+  return Math.max(0.2, s);
+}
+// the zoom shown as a percentage of actual size (1 = 100%)
+const tbMult = () => tbScale() / (96 / 72);
+// sets a canvas to the scale, sharp on high-density screens, and returns its 2d context
+function tbSize(cv, sc, wpt, hpt) {
+  const dpr = window.devicePixelRatio || 1;
+  wpt = wpt || TB_PAGE_W; hpt = hpt || TB_PAGE_H;
+  cv.style.width = (wpt * sc) + 'px'; cv.style.height = (hpt * sc) + 'px';
+  cv.width = Math.round(wpt * sc * dpr); cv.height = Math.round(hpt * sc * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+// tab height and the gap between tabs in the column, in points
+const tbTabH = () => TB_PAGE_H / TB.P;
+const tbStripH = () => TB.n * tbTabH() + Math.max(0, TB.n - 1) * TB_TAB_GAP;
+// All tabs: the full page with every tab in one column on its band; the active tab is drawn last, pulled forward to the left
+function tbDrawStrip(ctx, sc) {
+  const h = tbTabH(), H = tbStripH();
+  ctx.clearRect(0, 0, TB_PAGE_W * sc, H * sc);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, TB_PAGE_W * sc, H * sc);
+  ctx.strokeStyle = '#c9c6bb'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, TB_PAGE_W * sc - 1, H * sc - 1);
+  const draw = (k) => {
+    const y = k * (h + TB_TAB_GAP), active = k === TB.cur;
+    const x = active ? TB_CONTENT - TB_ACTIVE_DX : TB_CONTENT, w = TB_BAND + (active ? TB_ACTIVE_DX : 0);
+    ctx.fillStyle = active ? '#e4ecdb' : '#ffffff';
+    ctx.fillRect(x * sc, y * sc, w * sc, h * sc);
+    ctx.strokeStyle = active ? '#5d6e4f' : '#62646a'; ctx.lineWidth = active ? 1.6 : 0.8;
+    ctx.strokeRect(x * sc, y * sc, w * sc, h * sc);
+    const typed = tbClean(TB.labels[k]);
+    const text = typed || ('Tab ' + (k + 1));
+    const lay = tbLayout(text, (t, s) => { ctx.font = '100px ' + tbCss(); return ctx.measureText(t).width * s / 100; }, TB.pt, h);
+    ctx.font = (lay.size * sc) + 'px ' + tbCss();
+    ctx.fillStyle = typed ? '#1b1a1a' : '#9a9ca3'; ctx.textBaseline = 'middle';
+    const cx = x + w / 2, lineH = lay.size * TB_LEAD * sc, nl = lay.lines.length;
+    lay.lines.forEach((line, i) => {
+      const tw = ctx.measureText(line).width;
+      ctx.save();
+      ctx.translate(cx * sc, (y + h) * sc);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(line, (h * sc - tw) / 2, (i - (nl - 1) / 2) * lineH);
+      ctx.restore();
+    });
+  };
+  for (let k = 0; k < TB.n; k++) if (k !== TB.cur) draw(k);
+  draw(TB.cur);
+}
+// the tab under a click on the All tabs column
+function tbStripClick(e) {
+  const cv = $('tbStrip'); const r = cv.getBoundingClientRect();
+  const sc = r.height / tbStripH();
+  const ypt = (e.clientY - r.top) / sc, xpt = (e.clientX - r.left) / sc, step = tbTabH() + TB_TAB_GAP;
+  const k = Math.floor(ypt / step);
+  if (xpt < TB_CONTENT - TB_ACTIVE_DX || k < 0 || k >= TB.n || ypt - k * step > tbTabH()) return;
+  tbSelect(k, false);
+}
+// brings the selected tab to the top of the preview
+function tbScrollTo(k) {
+  const view = $('tbView'), cv = $('tbStrip'); if (!view || !cv) return;
+  const sc = tbScale();
+  const top = view.scrollTop + (cv.getBoundingClientRect().top - view.getBoundingClientRect().top) + k * (tbTabH() + TB_TAB_GAP) * sc - 12;
+  view.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+function tbPaint(opts) {
+  const view = $('tbView'); if (!view) return;
+  opts = opts || {};
   if (TB.cur >= TB.n) TB.cur = TB.n - 1;
-  tbDraw(cv.getContext('2d'), TB.cur, 0.5);
-  $('tbPage').textContent = 'Page ' + (TB.cur + 1) + ' of ' + TB.n;
+  const all = TB.view === 'all';
+  const sc = tbScale();
+  view.classList.toggle('allmode', all);
+  $('tbPageBox').classList.toggle('hide', all);
+  $('tbAll').classList.toggle('hide', !all);
+  if (!all) {
+    tbDraw(tbSize($('tbCanvas'), sc), TB.cur, sc);
+    $('tbPage').textContent = 'Page ' + (TB.cur + 1) + ' of ' + TB.n;
+  } else {
+    tbDrawStrip(tbSize($('tbStrip'), sc, TB_PAGE_W, tbStripH()), sc);
+    $('tbPage').textContent = 'Tab ' + (TB.cur + 1) + ' of ' + TB.n;
+    if (opts.scroll) tbScrollTo(TB.cur);
+  }
   $('tbPrev').disabled = TB.cur === 0; $('tbNext').disabled = TB.cur === TB.n - 1;
+  $('tbViewSeg').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TB.view ? 'true' : 'false'));
+  tbZoomSync();
+  tbMark();
   const cutTabs = [], smaller = [];
   const c = document.createElement('canvas').getContext('2d');
   for (let i = 0; i < TB.n; i++) {
     const t = tbClean(TB.labels[i]); if (!t) continue;
-    const fit = tbFit(t, (x, s) => { c.font = '100px ' + tbCss(); return c.measureText(x).width * s / 100; }, TB.pt, TB_PAGE_H / TB.P);
-    if (fit.cut) cutTabs.push(i + 1); else if (fit.size < Math.min(TB.pt, TB_SIZE_MAX)) smaller.push((i + 1) + ' (' + fit.size + ' pt)');
+    const lay = tbLayout(t, (x, s) => { c.font = '100px ' + tbCss(); return c.measureText(x).width * s / 100; }, TB.pt, TB_PAGE_H / TB.P);
+    if (lay.cut) cutTabs.push(i + 1); else if (lay.size < Math.min(TB.pt, TB_SIZE_MAX)) smaller.push((i + 1) + ' (' + lay.size + ' pt)');
   }
   const msgs = [];
   if (cutTabs.length) msgs.push('Text is cut on tab ' + cutTabs.join(', ') + ' because it is too long for the tab. Shorten it to show it in full.');
   if (smaller.length) msgs.push('Smaller to fit: tab ' + smaller.join(', ') + '.');
   const w = $('tbWarn'); w.textContent = msgs.join(' '); w.classList.toggle('hide', !msgs.length);
 }
+// the zoom menu shows the current zoom, or "fit"; a zoom that is not on the list gets its own entry
+function tbZoomSync() {
+  const sel = $('tbZSel'); if (!sel) return;
+  const z = TB.zoom;
+  let tmp = [...sel.options].find(o => o.dataset.tmp !== undefined);
+  if (z !== 'fit' && !TB_ZOOMS.includes(z)) {
+    if (!tmp) { tmp = document.createElement('option'); tmp.dataset.tmp = ''; sel.appendChild(tmp); }
+    tmp.value = String(z); tmp.textContent = Math.round(z * 100) + '%';
+  } else if (tmp) tmp.remove();
+  sel.value = z === 'fit' ? 'fit' : String(z);
+  $('tbZFit').setAttribute('aria-pressed', z === 'fit' ? 'true' : 'false');
+}
+function tbSetZoom(z) { TB.zoom = z; tbPaint(); }
+// one step in or out through the zoom levels, starting from the current zoom
+function tbZoomStep(dir) {
+  const cur = TB.zoom === 'fit' ? tbMult() : TB.zoom;
+  let next = null;
+  if (dir > 0) next = TB_ZOOMS.find(z => z > cur + 1e-3);
+  else { const below = TB_ZOOMS.filter(z => z < cur - 1e-3); next = below.length ? below[below.length - 1] : null; }
+  if (next !== null) tbSetZoom(next);
+}
+// marks the selected tab in the list of text and makes its row visible
+function tbMark(scrollRow) {
+  const rows = document.querySelectorAll('#tbLabels .tb-row');
+  rows.forEach(r => r.classList.toggle('cur', +r.dataset.k === TB.cur));
+  if (scrollRow) { const r = [...rows].find(x => +x.dataset.k === TB.cur); if (r) r.scrollIntoView({ block: 'nearest' }); }
+}
+// selects a tab: the preview shows it and its row in the list is highlighted
+function tbSelect(k, fromList) {
+  if (k < 0 || k >= TB.n) return;
+  TB.cur = k;
+  tbPaint({ scroll: true });
+  if (!fromList) tbMark(true);
+}
+// autosizes a text box to its lines
+function tbGrow(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
 function tbLabels() {
   const box = $('tbLabels'); box.innerHTML = '';
   for (let i = 0; i < TB.n; i++) {
-    const row = document.createElement('div'); row.className = 'tb-row';
+    const row = document.createElement('div'); row.className = 'tb-row'; row.dataset.k = i;
     const lab = document.createElement('label'); lab.className = 'f';
     const sp = document.createElement('span'); sp.textContent = 'Tab ' + (i + 1) + (i < TB.P ? '' : ' (added)');
-    const inp = document.createElement('input');
-    inp.type = 'text'; inp.value = TB.labels[i] || ''; inp.maxLength = 60;
-    inp.addEventListener('input', () => { TB.labels[i] = inp.value; tbPaint(); });
-    lab.appendChild(sp); lab.appendChild(inp); row.appendChild(lab);
+    const ta = document.createElement('textarea');
+    ta.rows = 1; ta.value = TB.labels[i] || ''; ta.maxLength = 60; ta.spellcheck = false;
+    ta.setAttribute('aria-label', 'Text for tab ' + (i + 1) + '. Press Enter for a new line.');
+    ta.addEventListener('focus', () => tbSelect(i, true));
+    ta.addEventListener('input', () => { TB.labels[i] = ta.value; tbGrow(ta); tbPaint(); });
+    lab.appendChild(sp); lab.appendChild(ta); row.appendChild(lab);
     if (i >= TB.P) {
       const rm = document.createElement('button');
       rm.type = 'button'; rm.className = 'tb-rm'; rm.setAttribute('aria-label', 'Remove tab ' + (i + 1)); rm.title = 'Remove tab ' + (i + 1);
@@ -87,19 +226,21 @@ function tbLabels() {
       row.appendChild(rm);
     }
     box.appendChild(row);
+    tbGrow(ta);
   }
   const add = document.createElement('button');
   add.type = 'button'; add.className = 'tb-add'; add.disabled = TB.n >= TB_MAX_PAGES;
   add.innerHTML = TB_ICON_PLUS + '<span>Add tab</span>';
   add.addEventListener('click', tbAdd);
   box.appendChild(add);
+  tbMark();
 }
 function tbAdd() {
   if (TB.n >= TB_MAX_PAGES) return;
   TB.labels[TB.n] = 'Tab ' + (TB.n + 1);
   TB.n++;
   tbLabels(); tbPaint();
-  const inputs = $('tbLabels').querySelectorAll('input'); if (inputs.length) inputs[inputs.length - 1].focus();
+  const areas = $('tbLabels').querySelectorAll('textarea'); if (areas.length) areas[areas.length - 1].focus();
 }
 function tbRemove(k) {
   if (k < TB.P || k >= TB.n) return;
@@ -131,9 +272,15 @@ async function tbExport() {
     page.drawRectangle({ x: TB_CONTENT, y: bottom, width: TB_BAND, height: h, borderColor: PDFLib.rgb(0.38, 0.39, 0.42), borderWidth: 0.5 });
     const text = tbClean(TB.labels[k]);
     if (text) {
-      const fit = tbFit(text, (t, s) => font.widthOfTextAtSize(t, s), TB.pt, h);
-      const size = fit.size, shown = fit.text, tw = font.widthOfTextAtSize(shown, size);
-      page.drawText(shown, { x: TB_CONTENT + TB_BAND / 2 + size * 0.35, y: bottom + (h - tw) / 2, size, font, color: PDFLib.rgb(0.1, 0.1, 0.1), rotate: PDFLib.degrees(90) });
+      const lay = tbLayout(text, (t, s) => font.widthOfTextAtSize(t, s), TB.pt, h);
+      const size = lay.size, nl = lay.lines.length, lineH = size * TB_LEAD;
+      lay.lines.forEach((line, i) => {
+        if (!line) return;
+        const tw = font.widthOfTextAtSize(line, size);
+        // rotated 90 degrees: the line's top points left, so its baseline sits to the right of the band's centre
+        const x = TB_CONTENT + TB_BAND / 2 + (i - (nl - 1) / 2) * lineH + size * 0.35;
+        page.drawText(line, { x, y: bottom + (h - tw) / 2, size, font, color: PDFLib.rgb(0.1, 0.1, 0.1), rotate: PDFLib.degrees(90) });
+      });
     }
   }
   const bytes = await doc.save();
@@ -183,11 +330,26 @@ function tbInit() {
   sel.addEventListener('change', () => { TB.font = sel.value; tbPaint(); });
   const pt = $('tbPt'); pt.min = 6; pt.max = TB_SIZE_MAX; pt.value = TB.pt;
   pt.addEventListener('input', () => { const v = +pt.value; if (v >= 6 && v <= TB_SIZE_MAX) { TB.pt = v; tbPaint(); } });
-  $('tbPrev').addEventListener('click', () => { if (TB.cur > 0) { TB.cur--; tbPaint(); } });
-  $('tbNext').addEventListener('click', () => { if (TB.cur < TB.n - 1) { TB.cur++; tbPaint(); } });
+  // page movement: in All tabs view the selected tab is scrolled into view
+  $('tbPrev').addEventListener('click', () => tbSelect(TB.cur - 1, false));
+  $('tbNext').addEventListener('click', () => tbSelect(TB.cur + 1, false));
+  // preview view: one page or all tabs
+  $('tbViewSeg').querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { TB.view = b.dataset.v; tbPaint({ scroll: true }); }));
+  // zoom, like the Layout preview
+  $('tbZOut').addEventListener('click', () => tbZoomStep(-1));
+  $('tbZIn').addEventListener('click', () => tbZoomStep(1));
+  $('tbZFit').addEventListener('click', () => tbSetZoom('fit'));
+  $('tbZ100').addEventListener('click', () => tbSetZoom(1));
+  $('tbZSel').addEventListener('change', () => tbSetZoom(sel2zoom($('tbZSel').value)));
+  const view = $('tbView');
+  view.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); tbZoomStep(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  window.addEventListener('resize', () => { if (MODE === 'tabs' && TB.zoom === 'fit') tbPaint(); });
+  $('tbStrip').addEventListener('click', tbStripClick);
   $('tbExport2').addEventListener('click', tbExport);
   document.querySelectorAll('#tabRoot .sec > h2').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('closed')));
   seg.forEach(x => x.setAttribute('aria-pressed', +x.dataset.n === TB.P ? 'true' : 'false'));
   tbRail(); tbLabels(); tbPaint();
 }
+// a zoom menu value ("fit" or a multiple of actual size) as a zoom setting
+function sel2zoom(v) { return v === 'fit' ? 'fit' : +v; }
 if (typeof MODE !== 'undefined' && MODE === 'tabs') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tbInit); else tbInit(); }

@@ -607,7 +607,15 @@ body[data-mode=tabs] header{background:#7d8f6e;border-bottom-color:#5d6e4f}
 #tabRoot>main>.ticket{grid-column:2;grid-row:1}
 #tabRoot>main>.mrail{grid-column:3!important;grid-row:1}
 #tabRoot .view{display:flex;align-items:center;justify-content:center}
-#tabRoot .view canvas{width:324px;height:396px;max-width:none;flex:none}
+#tabRoot #tbView{overflow:auto;padding:24px}
+#tabRoot #tbView.allmode{align-items:flex-start;justify-content:center}
+#tabRoot #tbPageBox{display:flex;align-items:center;justify-content:center;flex:none}
+#tabRoot #tbView canvas{display:block;flex:none;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.35),0 14px 40px rgba(0,0,0,.35)}
+#tabRoot #tbAll{display:flex;justify-content:center;align-items:flex-start;width:100%;padding:0}
+#tabRoot #tbStrip{cursor:pointer;background:transparent;box-shadow:none}
+#tabRoot .tb-row textarea{width:100%;min-height:38px;resize:none;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:6px 9px;font:inherit;font-size:15px;line-height:1.35}
+#tabRoot .tb-row.cur textarea{border-color:var(--mag);box-shadow:0 0 0 2px color-mix(in srgb,var(--mag) 28%,transparent);background:color-mix(in srgb,var(--mag) 10%,var(--bg))}
+#tabRoot .tb-row.cur>label.f>span{color:var(--magtxt);font-weight:700}
 #tabRoot .tbl{display:grid;gap:8px;margin-top:10px}
 #tabRoot .tb-row{display:flex;align-items:flex-end;gap:8px}
 #tabRoot .tb-row>label.f{flex:1;min-width:0}
@@ -2086,6 +2094,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Tab creation preview (8.2.9):</b> several lines of text per tab (press Enter); zoom buttons and Ctrl + scroll like the Layout preview; Page or All tabs view, with All tabs showing the full page and every tab in one column; click a tab to select it, and it is brought to the top with its text highlighted in the list.</li>
         <li><b>Add and remove tabs (8.2.8):</b> Tab creation has a plus button under the list to add a tab, and a minus button next to each added tab to remove it. Added tabs repeat the pattern you chose (5, 8 or 10), so a 5-tab pattern can make 6, 7 or more pages.</li>
         <li><b>Spot colours on the info bar (8.2.6):</b> the saved or printed sheet's info bar lists each spot colour in the artwork, such as PANTONE 185 C, the same name the file info shows.</li>
         <li><b>Colour reader (8.2.5):</b> a target icon in the header, next to the Converter, opens the camera. Hold a print colour in the square to read its HEX, RGB and approximate CMYK. Set white first, with white paper under the same light, for a closer reading.</li>
@@ -2307,9 +2316,21 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
           <span id="tbPage" aria-live="polite" style="padding:0 8px;font-weight:600">Page 1 of 5</span>
           <button class="zi ic" id="tbNext" type="button" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
+        <div class="seg sseg" id="tbViewSeg" role="group" aria-label="Preview view"><button type="button" data-v="page" aria-pressed="true" title="One page at a time">Page</button><button type="button" data-v="all" aria-pressed="false" title="All tabs, one under another">All tabs</button></div>
         <div class="sp"></div>
+        <div class="grp zoomgrp" id="tbZoomGrp" role="group" aria-label="Zoom">
+          <button class="ib zi" id="tbZOut" type="button" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/></svg></button>
+          <select id="tbZSel" aria-label="Zoom level"><option value="fit">Fit</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select>
+          <button class="ib zi" id="tbZIn" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button>
+          <span class="zdiv" aria-hidden="true"></span>
+          <button class="ib zi" id="tbZFit" type="button" aria-label="Fit page" title="Fit to the window"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><rect x="7" y="7" width="6" height="6" rx="1"/><path d="M15 15l6 6"/></svg></button>
+          <button class="ib zi" id="tbZ100" type="button" aria-label="Actual size" title="Actual size"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M7 7l6 6M7 7h3M7 7v3M13 13h-3M13 13v-3M15 15l6 6"/></svg></button>
+        </div>
       </div>
-      <div class="view" id="tbView"><canvas id="tbCanvas" width="324" height="396" role="img" aria-label="Preview of one page: a blank 8.5 by 11 inch area with the tab on the right-hand band"></canvas></div>
+      <div class="view" id="tbView" tabindex="0" aria-label="Tab preview. Click a tab to select it. Ctrl + scroll to zoom.">
+        <div id="tbPageBox"><canvas id="tbCanvas" role="img" aria-label="Preview of the selected page: a blank 8.5 by 11 inch area with the tab on the right-hand band"></canvas></div>
+        <div id="tbAll" class="hide"><canvas id="tbStrip" role="img" aria-label="All tabs: every tab in one column. Click a tab to make it active and bring it to the top."></canvas></div>
+      </div>
     </section>
     <aside class="ticket" id="tbTicket">
       <section class="sec" id="secTabs">
@@ -2327,7 +2348,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
           <label class="f"><span>Font</span><select id="tbFont"></select></label>
           <label class="f"><span>Text size (pt)</span><input id="tbPt" type="number" min="6" max="25" step="1" value="14"></label>
         </div>
-        <p class="tbmute">Size 6 to 25 pt; 25 pt is the largest that fits the 0.5 in band. Text is made smaller only when it will not fit its tab.</p>
+        <p class="tbmute">Press Enter for a new line. Text is made smaller only when it will not fit its tab (6 to 25 pt; 25 pt is the largest).</p>
         <div id="tbLabels" class="tbl"></div>
         <div id="tbWarn" class="err hide" role="status"></div>
       </section>
