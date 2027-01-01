@@ -145,9 +145,11 @@ function segs() {
   paintEdge();
   $('secMerge').classList.toggle('hide', !dataOn());
   $('secFree').classList.toggle('hide', !(MODE === 'mail' || st.layout === 'mail'));
+  $('secArtPos').classList.toggle('hide', !(MODE === 'mail' || st.layout === 'mail'));
   // Mailings start with the mailing options, the label / envelope and the address list; artwork is optional and comes after
   { const mail = st.layout === 'mail', art = $('secArt'), h = art.querySelector('h2');
     if (mail && art.previousElementSibling !== $('secMerge')) $('secMerge').after(art);
+    if (mail) art.after($('secArtPos'));
     if (!mail && $('secLayout').previousElementSibling !== art) $('secLayout').before(art);
     if (h && h.firstChild) h.firstChild.textContent = mail ? 'Artwork (optional) ' : 'Artwork';
     $('drop').querySelector('b').textContent = mail ? 'Background artwork (optional)' : 'Drop artwork here';
@@ -656,8 +658,8 @@ $('newJob')?.addEventListener('click', () => {
   const mine = k => MODE === 'all' ? k.startsWith('p3i.') && !/^p3i\.(layout|merge|mail)\./.test(k) : k.startsWith('p3i.' + MODE + '.');
   try { for (const k of Object.keys(localStorage)) if (mine(k) && !SHARED_KEYS.includes(k)) localStorage.removeItem(k); } catch (e) {}
   // 7.5.3: the mailings / data merge text blocks and loaded data always start empty for a new job
-  try { for (const k of Object.keys(localStorage)) if (/^p3i\.(mfields|mfree|(mail|merge|layout)\.(mfields|mfree)|mail\.mmode|merge\.mmode|mmode)$/.test(k)) localStorage.removeItem(k); } catch (e) {}
-  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; MG.csv = null; MG.sel = -1; MG.rec = 0;
+  try { for (const k of Object.keys(localStorage)) if (/^p3i\.(mfields|mfree|mart|(mail|merge|layout)\.(mfields|mfree)|mail\.mmode|merge\.mmode|mmode)$/.test(k)) localStorage.removeItem(k); } catch (e) {}
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; Object.assign(ART, { s: 100, ax: 0, ay: 0 }); MG.csv = null; MG.sel = -1; MG.rec = 0;
   // navigate instead of reload: a reload lets the browser put back the last typed values into the form fields
   const u = location.pathname + location.search;
   location.replace(u);
@@ -760,7 +762,7 @@ function busyProg(frac, label) {
 async function build() {
   reqCue();
   if (st.building) { st.again = true; return; }
-  const ready = st.paper && (st.layout !== 'mail' || MAIL.chosen) && (st.layout || !['all', 'layout', 'merge'].includes(MODE)) && (st.files.length || (st.layout === 'mail' && (MG.csv || mailSpec().type === 'env')));
+  const ready = st.paper && (st.layout !== 'mail' || MAIL.chosen) && (st.layout || !['all', 'layout', 'merge'].includes(MODE)) && (st.files.length || (st.layout === 'mail' && (MG.csv || mailSpec().type === 'env' || (MG.free.on && MG.free.text.trim()))));
   $('errBox').classList.add('hide');
   if (!ready) { st.out = st.design = null; showEmpty(); paintPad(0); return; }
   st.building = true; $('busy').classList.remove('hide'); st.coverErr = null; busyProg(0, 'Building');
@@ -830,7 +832,11 @@ async function build() {
       const W = mailSp.W, H = mailSp.H; let p;
       if (pick.length) { const s = src[pick[0]];
         const raw = s.f.kind === 'pdf' ? await j.preparePdfPage(await lightOrPage(s), 0, '', +val('artRot'), resizeOpt()) : await imagePiece(j, s.f, 0, val('imgSize'));
-        p = j.fitPiece(raw, W, H, 0, true, 0); }
+        p = j.fitPiece(raw, W, H, 0, true, 0);
+        // the chosen size and offset on each label (the same for every label)
+        if (mailSp.type === 'labels' && p.ref && (ART.s !== 100 || ART.ax || ART.ay)) {
+          const sc = Math.max(0.1, ART.s / 100), tx = W / 2 * (1 - sc) + ART.ax * IN, ty = H / 2 * (1 - sc) - ART.ay * IN;
+          p = { ...p, ref: j.form([PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(sc, 0, 0, sc, tx, ty), PDFLib.drawObject('P'), PDFLib.popGraphicsState()], [0, 0, W, H], { P: p.ref }) }; } }
       else p = j.blankPiece(W, H, 0);
       if (mailSp.type !== 'env') return p;
       // return address: an optional logo (PNG, JPG or PDF) and optional text, top left
@@ -1309,6 +1315,7 @@ async function showPdf(bytes, noDraw) {
   st.pdf = await pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
   st.page = Math.min(st.page, st.pdf.numPages) || 1;
   if (!noDraw) await drawPage();
+  queueGuides();
 }
 /* 8.2.4: spot colours highlighted on the preview */
 st.spotView = false;
@@ -2009,6 +2016,7 @@ function markCur(p) {
   if (best && best[1] !== st.page) markCur(best[1]); }); }); }
 
 /* ---------- data merge ---------- */
+const ART = Object.assign({ s: 100, ax: 0, ay: 0, drag: 'art', guide: true }, store.get('p3i.mart') || {});
 const MG = { free: store.get('p3i.mfree') || { on: false, text: '', size: 11, x: null, y: null }, csv: null, fields: store.get('p3i.mfields') || [], rec: 0, side: 0, sel: -1, editing: false, tmpl: null, tdoc: null, tbytes: null };
 if (store.get('p3i.mmode')) $('mergeMode').value = store.get('p3i.mmode');
 const FONTS = [['helv', 'Helvetica'], ['helvB', 'Helvetica Bold'], ['times', 'Times'], ['timesB', 'Times Bold'], ['cour', 'Courier'], ['courB', 'Courier Bold']];
@@ -3170,6 +3178,65 @@ function perfLines(TW, TH) {   // perforation positions typed in inches, kept in
   if (v.length) out.push({ axis: 'w', pos: v, kind: 'perf' }); if (h.length) out.push({ axis: 'h', pos: h, kind: 'perf' });
   return out.length ? out : null;
 }
+// Label borders on the preview, and dragging the artwork or free text inside a label
+function labelGeo() {
+  const r = st.res; if (!r || !r.mail || r.mail.type !== 'labels' || !r.mail.T) return null;
+  const T = r.mail.T, cells = [];
+  for (let rr = 0; rr < T.rows; rr++) for (let c = 0; c < T.cols; c++) cells.push({ x: T.side + c * T.hp, y: T.top + rr * T.vp, w: T.w, h: T.h, round: T.round, c, rr });
+  return { T, cells };
+}
+function paintGuides() {
+  document.querySelectorAll('.lguide').forEach(g => g.remove());
+  const geo = labelGeo(); if (!geo || !ART.guide) return;
+  const cvs = scrollMode ? [...document.querySelectorAll('#slist .sitem canvas')] : [$('cv')];
+  for (const cv of cvs) { if (!cv || cv.classList.contains('hide') || !cv.width) continue;
+    let wrap = cv.parentElement; if (!wrap.classList.contains('cwrap')) { wrap = document.createElement('div'); wrap.className = 'cwrap'; cv.before(wrap); wrap.appendChild(cv); }
+    const { T, cells } = geo, NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'lguide'); svg.setAttribute('viewBox', `0 0 ${T.pw} ${T.ph}`); svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = cells.map(k => k.round
+      ? `<circle cx="${k.x + k.w / 2}" cy="${k.y + k.h / 2}" r="${k.w / 2}" fill="none" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="4 3"/>`
+      : `<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="none" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="4 3"/>`).join('');
+    wrap.appendChild(svg);
+  }
+}
+let guideRaf = 0;
+const queueGuides = () => { cancelAnimationFrame(guideRaf); guideRaf = requestAnimationFrame(paintGuides); };
+new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches('canvas, .sitem') || n.querySelector && n.querySelector('canvas'))))) queueGuides(); })
+  .observe($('view'), { childList: true, subtree: true });
+let artDrag = null;
+function labelDragStart(e) {   // press inside a label on the preview: drag its artwork or free text
+  const geo = labelGeo(); if (!geo) return false;
+  const at = sheetAt(e); if (!at || !at.cv) return false;
+  const R = at.cv.getBoundingClientRect(), sc = R.width / geo.T.pw;
+  const px = (e.clientX - R.left) / sc, py = (e.clientY - R.top) / sc;
+  const k = geo.cells.find(k => px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h); if (!k) return false;
+  e.preventDefault();
+  const what = $('dragWhat').value;
+  artDrag = { what, sc, x0: e.clientX, y0: e.clientY, ax: ART.ax, ay: ART.ay, fx: MG.free.x == null ? geo.T.w / IN / 2 : MG.free.x, fy: MG.free.y == null ? geo.T.h / IN / 2 : MG.free.y };
+  $('view').setPointerCapture(e.pointerId); return true;
+}
+function labelDragMove(e) {
+  const d = artDrag, dx = (e.clientX - d.x0) / d.sc / IN, dy = (e.clientY - d.y0) / d.sc / IN;
+  if (d.what === 'art') { ART.ax = Math.round((d.ax + dx) * 100) / 100; ART.ay = Math.round((d.ay + dy) * 100) / 100; setVal('artX', ART.ax); setVal('artY', ART.ay); }
+  else { MG.free.x = Math.max(0, Math.round((d.fx + dx) * 100) / 100); MG.free.y = Math.max(0, Math.round((d.fy + dy) * 100) / 100); setVal('freeX', MG.free.x); setVal('freeY', MG.free.y); }
+}
+function labelDragEnd() {
+  if (!artDrag) return false;
+  artDrag = null; saveArt(); saveFree(); paintArt(); paintFree(); schedule(); return true;
+}
+function saveArt() { store.set('p3i.mart', ART); }
+function paintArt() {
+  $('artScale').value = ART.s; $('artX').value = ART.ax; $('artY').value = ART.ay; $('dragWhat').value = ART.drag; $('guideOn').checked = !!ART.guide;
+  $('artSum').textContent = ART.s === 100 && !ART.ax && !ART.ay ? 'Default' : 'Moved';
+}
+for (const k of ['artScale', 'artX', 'artY']) $(k).addEventListener('input', () => {
+  const v = +$(k).value || 0;
+  if (k === 'artScale') ART.s = Math.min(300, Math.max(10, v)); else if (k === 'artX') ART.ax = v; else ART.ay = v;
+  saveArt(); paintArt(); schedule(); });
+$('dragWhat').addEventListener('change', () => { ART.drag = $('dragWhat').value; saveArt(); });
+$('artReset').addEventListener('click', () => { Object.assign(ART, { s: 100, ax: 0, ay: 0 }); saveArt(); paintArt(); schedule(); });
+$('guideOn').addEventListener('change', () => { ART.guide = $('guideOn').checked; saveArt(); queueGuides(); });
+
 function sheetAt(e) {   // the sheet canvas under the pointer (Single view: the one sheet; Scroll view: the sheet being pointed at)
   if (viewMode === 'book') return null;
   if (scrollMode) { const it = e && e.target && e.target.closest ? e.target.closest('.sitem') : null; return it ? { cv: it.querySelector('canvas'), page: +it.dataset.p } : null; }
@@ -3217,6 +3284,7 @@ function logoDragStart(e) {
 }
 function numDragStart(e) {
   if (logoDragStart(e)) return true;
+  if (labelDragStart(e)) return true;
   const h = hitNum(e); if (!h) return false;
   e.preventDefault(); const g = $('numGhost'), B = h.B;
   g.textContent = B.txt; Object.assign(g.style, { color: val('numColor'), font: (CSSFONT[B.N.font] || CSSFONT.helvB).replace('X', (B.N.size * B.s) + 'px'), lineHeight: (B.N.size * B.s) + 'px' });
@@ -3224,6 +3292,7 @@ function numDragStart(e) {
   $('view').setPointerCapture(e.pointerId); return true;
 }
 $('view').addEventListener('pointermove', e => {
+  if (artDrag) { labelDragMove(e); return; }
   if (logoDrag) { const { L } = logoDrag, r = st.res, b = st.logoBox;
     const left = Math.min(Math.max(L.R.left, e.clientX - logoDrag.dx), L.R.left + (r.SW - b.w) * L.s), top = Math.min(Math.max(L.R.top, e.clientY - logoDrag.dy), L.R.top + (r.SH - b.h) * L.s);
     const x = Math.round((left - L.R.left) / L.s / IN * 100) / 100, y = Math.round((top - L.R.top) / L.s / IN * 100) / 100;
@@ -3235,7 +3304,7 @@ $('view').addEventListener('pointermove', e => {
     if (numDrag.which === 2) { setVal('numX2', numDrag.x); setVal('numY2', numDrag.y); } else { setVal('numX', numDrag.x); setVal('numY', numDrag.y); } return; }
   $('view').classList.toggle('overnum', !!(logoHit(e) || hitNum(e)));
 });
-const numDragEnd = () => { if (logoDrag) { logoDrag = null; const g = $('numGhost'); g.classList.add('hide'); g.style.background = ''; remember(); schedule(); return; } if (!numDrag) return; numDrag = null; $('numGhost').classList.add('hide'); remember(); schedule(); };
+const numDragEnd = () => { if (labelDragEnd()) return; if (logoDrag) { logoDrag = null; const g = $('numGhost'); g.classList.add('hide'); g.style.background = ''; remember(); schedule(); return; } if (!numDrag) return; numDrag = null; $('numGhost').classList.add('hide'); remember(); schedule(); };
 $('view').addEventListener('pointerup', numDragEnd); $('view').addEventListener('pointercancel', numDragEnd);
 
 $('tentPaper').addEventListener('change', () => { if (st.layout === 'tent') { st.paper = val('tentPaper').split('x').map(Number); paintPaper(); schedule(); } });
@@ -3825,7 +3894,7 @@ st.layout = ['all', 'layout', 'merge'].includes(MODE) ? '' : 'step'; st.sides = 
 if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
   const keepCut = last && last.cutterOffset !== undefined && last.cutterOffset !== '' ? last.cutterOffset : '0.05';
   // Data Merge and Mailings: the text blocks, loaded data and mailing choices start empty too
-  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; Object.assign(ART, { s: 100, ax: 0, ay: 0 }); MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
   if (MODE === 'mail' || MODE === 'all') { Object.assign(MAIL, { type: 'labels', labels: '5160', env: '#10', chosen: false }); MAIL_ASKED = false; store.set('p3i.mail', { ...MAIL }); }
   setVal('fold', 'none'); setVal('g1', 0.25); setVal('g2', 0.25); setVal('allowRotate', true);
   setVal('bleed', 0.125); setVal('trimMarks', true); setVal('edgeFit', false); setVal('infoBar', true); setVal('cutter', true); setVal('cutterOffset', keepCut);

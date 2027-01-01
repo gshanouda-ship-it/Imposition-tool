@@ -97,6 +97,8 @@ html body input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .view.drag{cursor:grabbing}
 .wrap{min-width:100%;min-height:100%;width:max-content;display:grid;place-items:center;padding:24px}
 .view canvas{display:block;box-shadow:0 2px 3px rgba(0,0,0,.35),0 14px 40px rgba(0,0,0,.35);background:#fff}
+.cwrap{position:relative;display:block;width:max-content;line-height:0}
+.cwrap>svg.lguide{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .empty{max-width:460px;text-align:center;color:#c9c8c4;padding:30px 10px}
 .empty h1{color:#fff;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 10px;font-weight:800;font-stretch:85%;text-wrap:balance}
 .busy,.zhint{position:sticky;float:right;top:12px;margin:-100% 14px 0 0;background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;z-index:2}
@@ -1504,6 +1506,19 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
     </div>
   </section>
 
+  <section class="sec hide" id="secArtPos">
+    <h2>Artwork and text on each label <span id="artSum">Default</span></h2>
+    <p class="mm">Drag on the preview to move the chosen item inside each label. The boxes below set it exactly.</p>
+    <label class="f" style="margin-top:10px"><span>Drag on the preview moves</span><select id="dragWhat"><option value="art">Artwork</option><option value="free">Free text</option></select></label>
+    <div class="grid2">
+      <label class="f"><span>Artwork size (%)</span><input type="number" id="artScale" min="10" max="300" step="1" value="100"></label>
+      <label class="f"><span>Artwork across (in)</span><input type="number" id="artX" step="0.01" value="0"></label>
+      <label class="f"><span>Artwork down (in)</span><input type="number" id="artY" step="0.01" value="0"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="artReset" type="button">Centre artwork</button></div>
+    <label class="chk" id="guideF"><input type="checkbox" id="guideOn" checked><span><b>Show label borders on the preview</b><small>A dashed circle or box for each label on the sheet</small></span></label>
+  </section>
+
   <section class="sec" id="spacingSec">
     <h2>Spacing</h2>
     <div class="grid2">
@@ -2113,6 +2128,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Mailings / Labels: free text preview (8.3.5):</b> typed free text shows on the preview straight away, without artwork or data merge.</li>
+        <li><b>Mailings / Labels: placement (8.3.4):</b> label borders show on the preview; drag the artwork or free text inside a label, or set the size and position exactly under Artwork and text on each label.</li>
         <li><b>Mailings / Labels: free text (8.3.3):</b> a Free text section above Data merge prints the same text on every label or envelope, with size and position.</li>
         <li><b>Mailings / Labels (8.3.2):</b> the Mailings module is named Mailings / Labels on the home screen, in Settings and on its tab, with a new icon.</li>
         <li><b>Mailings: circular labels (8.3.1):</b> Avery 5293 template, 24 round labels 1⅝ inch across on a letter sheet; the test outline is a circle. Avery 22807 template added: 12 round labels 2 inches across on a letter sheet.</li>
