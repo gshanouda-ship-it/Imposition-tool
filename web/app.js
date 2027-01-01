@@ -3208,6 +3208,7 @@ function labelGeo() {
   return { T, cells };
 }
 function paintGuides() {
+  if (le) paintLabelEd();
   document.querySelectorAll('.lguide').forEach(g => g.remove());
   const geo = labelGeo(); if (!geo || !ART.guide) return;
   const cvs = scrollMode ? [...document.querySelectorAll('#slist .sitem canvas')] : [$('cv')];
@@ -3266,6 +3267,54 @@ $('artAll').addEventListener('click', () => { const A = cellArt(ART.sel), F = fr
   const n = labelCount(); for (let i = 0; i < n; i++) { ART.cells[i] = { ...A }; setCellFree(i, { x: F.x, y: F.y }); }
   saveArt(); saveFree(); paintArt(); paintFree(); schedule(); });
 function labelCount() { const sp = mailSpec(); return sp && sp.T ? sp.T.cols * sp.T.rows : 1; }
+// Single-label editor: double-click a label on the preview to work on that label alone (or on all labels together)
+let le = null;   // { k: label index, page, together }
+const leTargets = () => le.together ? Array.from({ length: labelCount() }, (_, i) => i) : [le.k];
+function leCanvas() { return le && (scrollMode ? document.querySelector(`#slist .sitem[data-p="${le.page}"] canvas`) : $('cv')); }
+function openLabelEd(k, page) { le = { k, page, together: false }; $('leAll').checked = false; $('leWhat').value = $('dragWhat').value; $('labelEd').classList.remove('hide'); paintLabelEd(); }
+function closeLabelEd() { le = null; $('labelEd').classList.add('hide'); }
+function paintLabelEd() {
+  if (!le) return; const geo = labelGeo(); const cell = geo && geo.cells.find(x => x.i === le.k);
+  if (!cell) { closeLabelEd(); return; }
+  const T = geo.T, c = $('leCv'), g = c.getContext('2d'), N = c.width, cv = leCanvas(), A = cellArt(le.k);
+  $('leTitle').textContent = `Label ${le.k + 1}`; $('leScale').value = A.s; $('leWhat').value = $('dragWhat').value === 'free' ? 'free' : 'art';
+  g.clearRect(0, 0, N, N); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+  const shape = () => { g.beginPath(); if (T.round) g.arc(N / 2, N / 2, N / 2, 0, Math.PI * 2); else g.rect(0, 0, N, N); };
+  if (cv) { const sc = cv.width / T.pw; g.save(); shape(); g.clip(); g.drawImage(cv, cell.x * sc, cell.y * sc, cell.w * sc, cell.h * sc, 0, 0, N, N); g.restore(); }
+  g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#D85A30'; g.lineWidth = 2; shape(); g.stroke(); g.restore();
+  g.fillStyle = '#D85A30'; g.fillRect(N - 18, N - 18, 14, 14);   // the resize corner
+}
+const lePt = e => { const r = $('leCv').getBoundingClientRect(), N = $('leCv').width; return [(e.clientX - r.left) / r.width * N, (e.clientY - r.top) / r.height * N]; };
+let leDrag = null;
+$('leCv').addEventListener('pointerdown', e => {
+  if (!le) return; const geo = labelGeo(); if (!geo) return; const T = geo.T, N = $('leCv').width, [px, py] = lePt(e), pxIn = N / (T.w / IN);
+  e.preventDefault(); $('leCv').setPointerCapture(e.pointerId);
+  if (px > N - 26 && py > N - 26) { const A = cellArt(le.k); leDrag = { mode: 'scale', s0: A.s, d0: Math.hypot(px - N / 2, py - N / 2) || 1, N }; return; }
+  const what = $('leWhat').value, A = cellArt(le.k), F = freeAt(le.k);
+  leDrag = { mode: what, x0: px, y0: py, pxIn, ax: A.ax, ay: A.ay, fx: F.x == null ? T.w / IN / 2 : F.x, fy: F.y == null ? T.h / IN / 2 : F.y, N };
+});
+$('leCv').addEventListener('pointermove', e => {
+  if (!leDrag || !le) return; const [px, py] = lePt(e), d = leDrag;
+  if (d.mode === 'scale') { const s = Math.round(Math.min(300, Math.max(10, d.s0 * Math.hypot(px - d.N / 2, py - d.N / 2) / d.d0))); leTargets().forEach(i => setCellArt(i, { s })); }
+  else if (d.mode === 'art') { const ax = Math.round((d.ax + (px - d.x0) / d.pxIn) * 100) / 100, ay = Math.round((d.ay + (py - d.y0) / d.pxIn) * 100) / 100; leTargets().forEach(i => setCellArt(i, { ax, ay })); }
+  else { const x = Math.max(0, Math.round((d.fx + (px - d.x0) / d.pxIn) * 100) / 100), y = Math.max(0, Math.round((d.fy + (py - d.y0) / d.pxIn) * 100) / 100); leTargets().forEach(i => setCellFree(i, { x, y })); }
+  saveArt(); saveFree(); paintArt(); paintFree(); schedule(); paintLabelEd();
+});
+const leUp = () => { if (!leDrag) return; leDrag = null; saveArt(); saveFree(); paintArt(); paintFree(); schedule(); };
+$('leCv').addEventListener('pointerup', leUp); $('leCv').addEventListener('pointercancel', leUp);
+$('leWhat').addEventListener('change', () => { $('dragWhat').value = $('leWhat').value; ART.drag = $('leWhat').value; saveArt(); });
+$('leScale').addEventListener('input', () => { const s = Math.min(300, Math.max(10, +$('leScale').value || 100)); leTargets().forEach(i => setCellArt(i, { s })); saveArt(); paintArt(); schedule(); paintLabelEd(); });
+$('leAll').addEventListener('change', () => { if (le) le.together = $('leAll').checked; });
+$('leApply').addEventListener('click', () => { ART.sel = le.k; $('artAll').click(); paintLabelEd(); });
+$('leDone').addEventListener('click', closeLabelEd);
+$('labelEd').addEventListener('click', e => { if (e.target === $('labelEd')) closeLabelEd(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && le) closeLabelEd(); });
+$('view').addEventListener('dblclick', e => {
+  const geo = labelGeo(); if (!geo) return; const at = sheetAt(e); if (!at || !at.cv) return;
+  const R = at.cv.getBoundingClientRect(), sc = R.width / geo.T.pw, px = (e.clientX - R.left) / sc, py = (e.clientY - R.top) / sc;
+  const k = geo.cells.find(k => px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h); if (!k) return;
+  ART.sel = k.i; saveArt(); paintArt(); paintFree(); openLabelEd(k.i, at.page);
+});
 $('guideOn').addEventListener('change', () => { ART.guide = $('guideOn').checked; saveArt(); queueGuides(); });
 
 function sheetAt(e) {   // the sheet canvas under the pointer (Single view: the one sheet; Scroll view: the sheet being pointed at)

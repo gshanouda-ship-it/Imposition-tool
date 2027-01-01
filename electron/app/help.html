@@ -250,7 +250,7 @@ const TOPICS = [
       steps: [
         'Choose Labels or Envelopes in the Mailings tab.',
         'For labels, choose the Avery template, such as 5160, or a custom template, and the label you start at. Turn on test outlines to check the alignment.',
-        'Circular labels: Avery 5293 puts 24 round labels, 1⅝ inch across, on a letter sheet (4 across, 6 down). The test outline is a circle, so you can see where each label is cut. Placement: the preview draws a dashed border around each label. Under Artwork and text on each label, choose whether dragging moves the artwork or the free text, then drag inside a label; the size and position boxes set it exactly. Free text: turn it on under Free text, type the words once, and they print on every label or envelope; leave the position empty to centre them, or type inches across and down. Avery 22807 puts 12 round labels, 2 inches across, on a letter sheet (3 across, 4 down).',
+        'Circular labels: Avery 5293 puts 24 round labels, 1⅝ inch across, on a letter sheet (4 across, 6 down). The test outline is a circle, so you can see where each label is cut. Placement: the preview draws a dashed border around each label. Under Artwork and text on each label, choose whether dragging moves the artwork or the free text, then drag inside a label; the size and position boxes set it exactly. Each label has its own settings: click a label on the preview to select it (its outline turns orange), then change it. Copy to all labels applies the settings of the selected label to every label. Double-click a label on the preview to open it on its own: drag inside it to move the artwork or text, drag the orange corner to resize, and tick Change all labels together to make every label move the same way. Press Done or Escape to close. Artwork is cut at the edge of each label, and at the circle on round labels, so only the part inside the label prints. Free text: turn it on under Free text, type the words once, and they print on every label or envelope; leave the position empty to centre them, or type inches across and down. Avery 22807 puts 12 round labels, 2 inches across, on a letter sheet (3 across, 4 down).',
         'For envelopes, choose the envelope size. Add a return address as text, a logo or both, then choose where the delivery address comes from: the data file, typed by hand, or none.',
         'Save the merged PDF.'],
       tips: ['Drag the return address logo anywhere on the envelope.', 'Build the address block under Data merge.'] },
@@ -520,7 +520,7 @@ const detail = document.getElementById('detail');
 const q = document.getElementById('q');
 let current = 'home';
 
-function esc(s) { return String(s).replace(/[& Each label has its own settings: click a label on the preview to select it (its outline turns orange), then change it. Copy to all labels applies the selected label's settings to every label. Artwork is cut at the edge of each label, and at the circle on round labels, so only the part inside the label prints.<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 function matches(it, term) {
   if (!term) return true;

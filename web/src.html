@@ -1145,6 +1145,19 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
 <style id="prBtnsCss">.prbtns{display:flex;flex-direction:column;gap:8px}.prbtns[hidden]{display:none}</style>
 </head>
 <body>
+<div id="labelEd" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900;display:flex;align-items:center;justify-content:center">
+  <div style="background:#fff;color:#222;border-radius:12px;padding:16px 18px;width:min(470px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.35)">
+    <div class="row" style="justify-content:space-between;align-items:center"><b id="leTitle">Label 1</b><button class="btn pri" id="leDone" type="button">Done</button></div>
+    <canvas id="leCv" width="400" height="400" style="width:400px;height:400px;max-width:100%;display:block;margin:10px auto;touch-action:none;cursor:move"></canvas>
+    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="f"><span>Drag moves</span><select id="leWhat"><option value="art">Artwork</option><option value="free">Free text</option></select></label>
+      <label class="f"><span>Artwork size %</span><input id="leScale" type="number" min="10" max="300" step="1"></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="leAll"> Change all labels together</label>
+    <div class="row" style="margin-top:10px"><button class="btn" id="leApply" type="button">Copy to all labels</button></div>
+    <p class="hint" style="margin-top:8px">Drag inside the label to move it. Drag the orange corner to make it bigger or smaller. Changes stay inside the label, so the printed part is cut at its edge, or at the circle on round labels.</p>
+  </div>
+</div>
 <header>
   <div class="logo"><svg class="lgmark" viewBox="-16 -16 164 172" role="img" aria-label="Imposition Tool logo"><path d="M-12 -2H-4M-2 -12V-4M-12 128H-4M-2 138V130" stroke="currentColor" stroke-width="4" fill="none"/><path d="M0 0H70V126H0Z" fill="currentColor"/><rect x="8" y="8" width="54" height="52" rx="3" fill="#00aeef"/><rect x="8" y="66" width="54" height="52" rx="3" fill="#ffd400"/><path d="M70 0L132 14V140L70 126Z" fill="currentColor" opacity=".75"/><path d="M77 9L125 20V70L77 59Z" fill="#ec008c"/><path d="M77 67L125 78V128L77 117Z" fill="#6b6b6b"/><ellipse cx="101" cy="93" rx="17" ry="18" fill="none" stroke="#ec008c" stroke-width="4" stroke-dasharray="7 4"/><path d="M70 -12V138" stroke="#00aeef" stroke-width="3.5" stroke-dasharray="7 4" fill="none"/></svg>Imposition Tool</div>
   <div class="sp"></div>
@@ -2129,6 +2142,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Mailings / Labels: label editor (8.3.7):</b> double-click a label on the preview to open it on its own. Drag inside it to move the artwork or text, drag the orange corner to resize, and tick Change all labels together to apply the change to every label.</li>
         <li><b>Mailings / Labels: each label on its own (8.3.6):</b> click a label on the preview to select it, then move or resize its artwork or free text; Copy to all labels applies the selected label's settings to every label. Artwork prints cut at the label edge, and at the circle on round labels.</li>
         <li><b>Mailings / Labels: free text preview (8.3.5):</b> typed free text shows on the preview straight away, without artwork or data merge.</li>
         <li><b>Mailings / Labels: placement (8.3.4):</b> label borders show on the preview; drag the artwork or free text inside a label, or set the size and position exactly under Artwork and text on each label.</li>
