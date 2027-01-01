@@ -659,7 +659,7 @@ $('newJob')?.addEventListener('click', () => {
   try { for (const k of Object.keys(localStorage)) if (mine(k) && !SHARED_KEYS.includes(k)) localStorage.removeItem(k); } catch (e) {}
   // 7.5.3: the mailings / data merge text blocks and loaded data always start empty for a new job
   try { for (const k of Object.keys(localStorage)) if (/^p3i\.(mfields|mfree|mart|(mail|merge|layout)\.(mfields|mfree)|mail\.mmode|merge\.mmode|mmode)$/.test(k)) localStorage.removeItem(k); } catch (e) {}
-  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; Object.assign(ART, { s: 100, ax: 0, ay: 0 }); MG.csv = null; MG.sel = -1; MG.rec = 0;
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null, cells: {} }; ART.cells = {}; ART.sel = 0; MG.csv = null; MG.sel = -1; MG.rec = 0;
   // navigate instead of reload: a reload lets the browser put back the last typed values into the form fields
   const u = location.pathname + location.search;
   location.replace(u);
@@ -828,15 +828,18 @@ async function build() {
       o.foldText = `${FOLDS[val('fold')].name} · FOLDER: ` + fm.steps.map(([t, v]) => `${t.replace(/ stop$/, '').replace(/,$/, '')} ${E.uq(v / IN)}`).join(' · '); }
     // ---- mailings: the label or envelope is the artwork the address block is placed on ----
     const mailSp = st.layout === 'mail' ? mailSpec() : null;
-    const mailBase = async j => {
+    let fitCache = null;   // the artwork is prepared once per job; each label then gets its own form
+    const mailBase = async (j, k = 0) => {
       const W = mailSp.W, H = mailSp.H; let p;
       if (pick.length) { const s = src[pick[0]];
-        const raw = s.f.kind === 'pdf' ? await j.preparePdfPage(await lightOrPage(s), 0, '', +val('artRot'), resizeOpt()) : await imagePiece(j, s.f, 0, val('imgSize'));
-        p = j.fitPiece(raw, W, H, 0, true, 0);
-        // the chosen size and offset on each label (the same for every label)
-        if (mailSp.type === 'labels' && p.ref && (ART.s !== 100 || ART.ax || ART.ay)) {
-          const sc = Math.max(0.1, ART.s / 100), tx = W / 2 * (1 - sc) + ART.ax * IN, ty = H / 2 * (1 - sc) - ART.ay * IN;
-          p = { ...p, ref: j.form([PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(sc, 0, 0, sc, tx, ty), PDFLib.drawObject('P'), PDFLib.popGraphicsState()], [0, 0, W, H], { P: p.ref }) }; } }
+        if (!fitCache || fitCache.j !== j) { const raw = s.f.kind === 'pdf' ? await j.preparePdfPage(await lightOrPage(s), 0, '', +val('artRot'), resizeOpt()) : await imagePiece(j, s.f, 0, val('imgSize'));
+          fitCache = { j, p: j.fitPiece(raw, W, H, 0, true, 0) }; }
+        p = fitCache.p;
+        // this label's size and offset, cut off at the label edge (a circle for round labels)
+        if (mailSp.type === 'labels' && p.ref) {
+          const A = cellArt(k), sc = Math.max(0.1, A.s / 100), tx = W / 2 * (1 - sc) + A.ax * IN, ty = H / 2 * (1 - sc) - A.ay * IN;
+          const clipOps = mailSp.T.round ? circleClip(W / 2, H / 2, Math.min(W, H) / 2) : [PDFLib.rectangle(0, 0, W, H), PDFLib.clip(), PDFLib.endPath()];
+          p = { ...p, ref: j.form([PDFLib.pushGraphicsState(), ...clipOps, PDFLib.concatTransformationMatrix(sc, 0, 0, sc, tx, ty), PDFLib.drawObject('P'), PDFLib.popGraphicsState()], [0, 0, W, H], { P: p.ref }) }; } }
       else p = j.blankPiece(W, H, 0);
       if (mailSp.type !== 'env') return p;
       // return address: an optional logo (PNG, JPG or PDF) and optional text, top left
@@ -863,7 +866,7 @@ async function build() {
     if (MG.csv) {   // preset preview for the field editor
       const tj = new E.Job(); await tj.init(); const tp = [];
       const tcount = st.sides === 'double' && !book ? 2 : 1;
-      if (mailSp) tp.push(await mailBase(tj));
+      if (mailSp) tp.push(await mailBase(tj, 0));
       else for (const k of pick.slice(0, tcount)) { const s = src[k];
         tp.push(s.f.kind === 'pdf' ? await tj.preparePdfPage(await lightOrPage(s), B, '', +val('artRot'), resizeOpt()) : await imagePiece(tj, s.f, B, val('imgSize'))); }
       E.designPages(tj, tp); MG.tbytes = await tj.save(); MG.tmpl = tp.map(p => ({ W: p.W, H: p.H, B: p.B, TW: p.TW, TH: p.TH }));
@@ -891,14 +894,18 @@ async function build() {
     }
     let res, name; const book_ = book;
     if (mailSp) {
-      const t0 = await mailBase(job), useData = mergeOn() && MG.fields.length;
+      const cellsN = mailSp.type === 'labels' ? mailSp.T.cols * mailSp.T.rows : 1, st0 = mailSp.type === 'labels' ? Math.min(cellsN - 1, Math.max(0, Math.round(val('labStart')) - 1)) : 0;
+      const cellBase = {}, baseFor = async k => cellBase[k] || (cellBase[k] = await mailBase(job, k));
+      const useData = mergeOn() && MG.fields.length;
       let list = [];
       if (useData) { const ids = recIdx(); if (!ids.length) throw new Error('The records range selects no records.');
-        for (const r of ids) { const f = await addFree(job, await mergeSide(job, t0, 0, MG.csv.rows[r]), mailSp); f.slotLabel = `Record ${r + 1}`; list.push(f); } }
-      else { const per = mailSp.type === 'labels' ? mailSp.T.cols * mailSp.T.rows - (Math.max(1, Math.round(val('labStart'))) - 1) : 1;
-        let one = await addFree(job, t0, mailSp); const typed = mailSp.type === 'env' ? val('delAddr').trim() : '';
-        if (typed) { const d = MG.fields[0] || { x: Math.round(mailSp.W / IN * 0.42 * 100) / 100, y: Math.round(mailSp.H / IN * 0.45 * 100) / 100, size: 11 }; one = await job.mergedPiece(t0, [{ text: typed, x: d.x * IN, y: d.y * IN, size: d.size || 11, font: d.font || 'helv', color: unhex(d.color || '#000000').map(v => v / 255), align: 'l', lineH: d.lineH || 1.15, skipEmpty: true }]); }
-        const n = Math.round(val('mailCopies')) > 0 ? Math.round(val('mailCopies')) : per; list = Array.from({ length: n }, (_, i) => ({ ...one, slotLabel: mailSp.type === 'env' ? (n > 1 ? `Envelope ${i + 1}` : 'Envelope') : `Copy ${i + 1}` })); }
+        for (const r of ids) { const k = (list.length + st0) % cellsN; const f = await addFree(job, await mergeSide(job, await baseFor(k), 0, MG.csv.rows[r]), mailSp, k); f.slotLabel = `Record ${r + 1}`; list.push(f); } }
+      else { const per = mailSp.type === 'labels' ? cellsN - st0 : 1, typed = mailSp.type === 'env' ? val('delAddr').trim() : '';
+        const n = Math.round(val('mailCopies')) > 0 ? Math.round(val('mailCopies')) : per;
+        for (let i = 0; i < n; i++) { const k = (i + st0) % cellsN; let pc = await baseFor(k);
+  if (typed) { const d = MG.fields[0] || { x: Math.round(mailSp.W / IN * 0.42 * 100) / 100, y: Math.round(mailSp.H / IN * 0.45 * 100) / 100, size: 11 }; pc = await job.mergedPiece(pc, [{ text: typed, x: d.x * IN, y: d.y * IN, size: d.size || 11, font: d.font || 'helv', color: unhex(d.color || '#000000').map(v => v / 255), align: 'l', lineH: d.lineH || 1.15, skipEmpty: true }]); }
+          pc = await addFree(job, pc, mailSp, k);
+          list.push({ ...pc, slotLabel: mailSp.type === 'env' ? (n > 1 ? `Envelope ${i + 1}` : 'Envelope') : `Copy ${i + 1}` }); } }
       if (mailSp.type === 'labels') res = await E.labelsJob(job, list, mailSp.T, { start: Math.round(val('labStart')), outline: val('labOutline') });
       else res = await E.envJob(job, list, mailSp.W, mailSp.H);
       res.mail = { ...mailSp, count: list.length, data: !!useData, recs: useData ? list.length : 0 };
@@ -2016,7 +2023,12 @@ function markCur(p) {
   if (best && best[1] !== st.page) markCur(best[1]); }); }); }
 
 /* ---------- data merge ---------- */
-const ART = Object.assign({ s: 100, ax: 0, ay: 0, drag: 'art', guide: true }, store.get('p3i.mart') || {});
+const ART = Object.assign({ drag: 'art', guide: true, sel: 0, cells: {} }, store.get('p3i.mart') || {});
+delete ART.s; delete ART.ax; delete ART.ay;   // older builds kept one placement for all labels; that is replaced by per-label ones
+const cellArt = k => ART.cells[k] || { s: 100, ax: 0, ay: 0 };
+const setCellArt = (k, p) => { ART.cells[k] = { ...cellArt(k), ...p }; };
+const cellFree = k => (MG.free.cells || {})[k] || null;
+const setCellFree = (k, p) => { MG.free.cells = MG.free.cells || {}; MG.free.cells[k] = { ...(MG.free.cells[k] || { x: MG.free.x ?? null, y: MG.free.y ?? null }), ...p }; };
 const MG = { free: store.get('p3i.mfree') || { on: false, text: '', size: 11, x: null, y: null }, csv: null, fields: store.get('p3i.mfields') || [], rec: 0, side: 0, sel: -1, editing: false, tmpl: null, tdoc: null, tbytes: null };
 if (store.get('p3i.mmode')) $('mergeMode').value = store.get('p3i.mmode');
 const FONTS = [['helv', 'Helvetica'], ['helvB', 'Helvetica Bold'], ['times', 'Times'], ['timesB', 'Times Bold'], ['cour', 'Courier'], ['courB', 'Courier Bold']];
@@ -2236,20 +2248,23 @@ function saveFree() { store.set('p3i.mfree', MG.free); }
 function paintFree() {
   $('freeOn').checked = !!MG.free.on; $('freeBody').classList.toggle('hide', !MG.free.on);
   $('freeText').value = MG.free.text || ''; $('freeSize').value = MG.free.size || 11;
-  $('freeX').value = MG.free.x == null ? '' : MG.free.x; $('freeY').value = MG.free.y == null ? '' : MG.free.y;
+  const F = freeAt(ART.sel); $('freeX').value = F.x == null ? '' : F.x; $('freeY').value = F.y == null ? '' : F.y;
   $('freeSum').textContent = MG.free.on && MG.free.text.trim() ? 'On' : 'Off';
 }
-async function addFree(job, piece, sp) {   // prints the free text on top of one label or envelope
+async function addFree(job, piece, sp, k = 0) {   // prints the free text on top of one label or envelope
   const t = (MG.free.text || '').trim(); if (!MG.free.on || !t || !piece || !sp) return piece;
-  const auto = MG.free.x == null || MG.free.x === '';
-  const cx = auto ? sp.W / IN / 2 : +MG.free.x, cy = MG.free.y == null || MG.free.y === '' ? sp.H / IN / 2 : +MG.free.y;
+  const o = freeAt(k);
+  const auto = o.x == null || o.x === '';
+  const cx = auto ? sp.W / IN / 2 : +o.x, cy = o.y == null || o.y === '' ? sp.H / IN / 2 : +o.y;
   return job.mergedPiece(piece, [{ text: t, x: cx * IN, y: cy * IN, size: +MG.free.size || 11, font: 'helv', color: [0, 0, 0], align: 'l', lineH: 1.15, skipEmpty: true, center: auto }]);
 }
 $('freeOn').addEventListener('change', () => { MG.free.on = $('freeOn').checked; saveFree(); paintFree(); schedule(); });
 $('freeText').addEventListener('input', () => { MG.free.text = $('freeText').value; saveFree(); paintFree(); schedule(); });
 for (const k of ['freeSize', 'freeX', 'freeY']) $(k).addEventListener('input', () => {
-  const v = $(k).value.trim(), key = k === 'freeSize' ? 'size' : k === 'freeX' ? 'x' : 'y';
-  MG.free[key] = key === 'size' ? (+v || 11) : (v === '' ? null : Math.max(0, +v)); saveFree(); schedule(); });
+  const v = $(k).value.trim();
+  if (k === 'freeSize') MG.free.size = +v || 11;
+  else setCellFree(ART.sel, k === 'freeX' ? { x: v === '' ? null : Math.max(0, +v) } : { y: v === '' ? null : Math.max(0, +v) });
+  saveFree(); schedule(); });
 $('mergeUse').addEventListener('change', () => { if (!val('mergeUse') && MG.editing) setEditing(false); segs(); paintMerge(); schedule(); });
 $('csvDrop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('csvIn').click(); } });
 $('csvIn').addEventListener('change', e => { if (e.target.files[0]) loadCSV(e.target.files[0]); e.target.value = ''; });
@@ -3179,10 +3194,17 @@ function perfLines(TW, TH) {   // perforation positions typed in inches, kept in
   return out.length ? out : null;
 }
 // Label borders on the preview, and dragging the artwork or free text inside a label
+function circleClip(cx, cy, r) {   // a clipping path shaped as a circle (round labels)
+  const k = 0.5523 * r;
+  return [PDFLib.moveTo(cx + r, cy),
+    PDFLib.appendBezierCurve(cx + r, cy + k, cx + k, cy + r, cx, cy + r), PDFLib.appendBezierCurve(cx - k, cy + r, cx - r, cy + k, cx - r, cy),
+    PDFLib.appendBezierCurve(cx - r, cy - k, cx - k, cy - r, cx, cy - r), PDFLib.appendBezierCurve(cx + k, cy - r, cx + r, cy - k, cx + r, cy),
+    PDFLib.closePath(), PDFLib.clip(), PDFLib.endPath()];
+}
 function labelGeo() {
   const r = st.res; if (!r || !r.mail || r.mail.type !== 'labels' || !r.mail.T) return null;
   const T = r.mail.T, cells = [];
-  for (let rr = 0; rr < T.rows; rr++) for (let c = 0; c < T.cols; c++) cells.push({ x: T.side + c * T.hp, y: T.top + rr * T.vp, w: T.w, h: T.h, round: T.round, c, rr });
+  for (let rr = 0; rr < T.rows; rr++) for (let c = 0; c < T.cols; c++) cells.push({ x: T.side + c * T.hp, y: T.top + rr * T.vp, w: T.w, h: T.h, round: T.round, c, rr, i: rr * T.cols + c });
   return { T, cells };
 }
 function paintGuides() {
@@ -3193,9 +3215,10 @@ function paintGuides() {
     let wrap = cv.parentElement; if (!wrap.classList.contains('cwrap')) { wrap = document.createElement('div'); wrap.className = 'cwrap'; cv.before(wrap); wrap.appendChild(cv); }
     const { T, cells } = geo, NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'lguide'); svg.setAttribute('viewBox', `0 0 ${T.pw} ${T.ph}`); svg.setAttribute('preserveAspectRatio', 'none');
-    svg.innerHTML = cells.map(k => k.round
-      ? `<circle cx="${k.x + k.w / 2}" cy="${k.y + k.h / 2}" r="${k.w / 2}" fill="none" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="4 3"/>`
-      : `<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="none" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="4 3"/>`).join('');
+    svg.innerHTML = cells.map(k => { const on = k.i === ART.sel, col = on ? '#D85A30' : '#378ADD', sw = on ? 2.2 : 1.2, dash = on ? '' : ' stroke-dasharray="4 3"';
+      return k.round
+        ? `<circle cx="${k.x + k.w / 2}" cy="${k.y + k.h / 2}" r="${k.w / 2}" fill="none" stroke="${col}" stroke-width="${sw}"${dash}/>`
+        : `<rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" fill="none" stroke="${col}" stroke-width="${sw}"${dash}/>`; }).join('');
     wrap.appendChild(svg);
   }
 }
@@ -3211,30 +3234,38 @@ function labelDragStart(e) {   // press inside a label on the preview: drag its 
   const px = (e.clientX - R.left) / sc, py = (e.clientY - R.top) / sc;
   const k = geo.cells.find(k => px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h); if (!k) return false;
   e.preventDefault();
-  const what = $('dragWhat').value;
-  artDrag = { what, sc, x0: e.clientX, y0: e.clientY, ax: ART.ax, ay: ART.ay, fx: MG.free.x == null ? geo.T.w / IN / 2 : MG.free.x, fy: MG.free.y == null ? geo.T.h / IN / 2 : MG.free.y };
+  const what = $('dragWhat').value, A = cellArt(k.i), F = freeAt(k.i);
+  ART.sel = k.i; saveArt(); paintArt(); paintFree(); queueGuides();
+  artDrag = { what, sc, x0: e.clientX, y0: e.clientY, k: k.i, ax: A.ax, ay: A.ay, fx: F.x == null ? geo.T.w / IN / 2 : F.x, fy: F.y == null ? geo.T.h / IN / 2 : F.y };
   $('view').setPointerCapture(e.pointerId); return true;
 }
 function labelDragMove(e) {
   const d = artDrag, dx = (e.clientX - d.x0) / d.sc / IN, dy = (e.clientY - d.y0) / d.sc / IN;
-  if (d.what === 'art') { ART.ax = Math.round((d.ax + dx) * 100) / 100; ART.ay = Math.round((d.ay + dy) * 100) / 100; setVal('artX', ART.ax); setVal('artY', ART.ay); }
-  else { MG.free.x = Math.max(0, Math.round((d.fx + dx) * 100) / 100); MG.free.y = Math.max(0, Math.round((d.fy + dy) * 100) / 100); setVal('freeX', MG.free.x); setVal('freeY', MG.free.y); }
+  if (d.what === 'art') { const ax = Math.round((d.ax + dx) * 100) / 100, ay = Math.round((d.ay + dy) * 100) / 100; setCellArt(d.k, { ax, ay }); setVal('artX', ax); setVal('artY', ay); }
+  else { const x = Math.max(0, Math.round((d.fx + dx) * 100) / 100), y = Math.max(0, Math.round((d.fy + dy) * 100) / 100); setCellFree(d.k, { x, y }); setVal('freeX', x); setVal('freeY', y); }
 }
 function labelDragEnd() {
   if (!artDrag) return false;
   artDrag = null; saveArt(); saveFree(); paintArt(); paintFree(); schedule(); return true;
 }
 function saveArt() { store.set('p3i.mart', ART); }
+function freeAt(k) { return cellFree(k) || { x: MG.free.x ?? null, y: MG.free.y ?? null }; }   // a label's own text position (blank = centred)
 function paintArt() {
-  $('artScale').value = ART.s; $('artX').value = ART.ax; $('artY').value = ART.ay; $('dragWhat').value = ART.drag; $('guideOn').checked = !!ART.guide;
-  $('artSum').textContent = ART.s === 100 && !ART.ax && !ART.ay ? 'Default' : 'Moved';
+  const A = cellArt(ART.sel), sel = ART.sel + 1;
+  $('artScale').value = A.s; $('artX').value = A.ax; $('artY').value = A.ay; $('dragWhat').value = ART.drag; $('guideOn').checked = !!ART.guide;
+  $('artSum').textContent = `Label ${sel}: ${A.s === 100 && !A.ax && !A.ay ? 'Default' : 'Moved'}`;
+  const sel2 = $('labelSel'); if (sel2) sel2.textContent = `Selected: label ${sel}. Click a label on the preview to choose another.`;
 }
 for (const k of ['artScale', 'artX', 'artY']) $(k).addEventListener('input', () => {
-  const v = +$(k).value || 0;
-  if (k === 'artScale') ART.s = Math.min(300, Math.max(10, v)); else if (k === 'artX') ART.ax = v; else ART.ay = v;
+  const v = +$(k).value || 0, A = cellArt(ART.sel);
+  if (k === 'artScale') setCellArt(ART.sel, { s: Math.min(300, Math.max(10, v)) }); else if (k === 'artX') setCellArt(ART.sel, { ax: v }); else setCellArt(ART.sel, { ay: v });
   saveArt(); paintArt(); schedule(); });
 $('dragWhat').addEventListener('change', () => { ART.drag = $('dragWhat').value; saveArt(); });
-$('artReset').addEventListener('click', () => { Object.assign(ART, { s: 100, ax: 0, ay: 0 }); saveArt(); paintArt(); schedule(); });
+$('artReset').addEventListener('click', () => { setCellArt(ART.sel, { s: 100, ax: 0, ay: 0 }); saveArt(); paintArt(); queueGuides(); schedule(); });
+$('artAll').addEventListener('click', () => { const A = cellArt(ART.sel), F = freeAt(ART.sel);
+  const n = labelCount(); for (let i = 0; i < n; i++) { ART.cells[i] = { ...A }; setCellFree(i, { x: F.x, y: F.y }); }
+  saveArt(); saveFree(); paintArt(); paintFree(); schedule(); });
+function labelCount() { const sp = mailSpec(); return sp && sp.T ? sp.T.cols * sp.T.rows : 1; }
 $('guideOn').addEventListener('change', () => { ART.guide = $('guideOn').checked; saveArt(); queueGuides(); });
 
 function sheetAt(e) {   // the sheet canvas under the pointer (Single view: the one sheet; Scroll view: the sheet being pointed at)
@@ -3894,7 +3925,7 @@ st.layout = ['all', 'layout', 'merge'].includes(MODE) ? '' : 'step'; st.sides = 
 if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
   const keepCut = last && last.cutterOffset !== undefined && last.cutterOffset !== '' ? last.cutterOffset : '0.05';
   // Data Merge and Mailings: the text blocks, loaded data and mailing choices start empty too
-  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; Object.assign(ART, { s: 100, ax: 0, ay: 0 }); MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null, cells: {} }; ART.cells = {}; ART.sel = 0; MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
   if (MODE === 'mail' || MODE === 'all') { Object.assign(MAIL, { type: 'labels', labels: '5160', env: '#10', chosen: false }); MAIL_ASKED = false; store.set('p3i.mail', { ...MAIL }); }
   setVal('fold', 'none'); setVal('g1', 0.25); setVal('g2', 0.25); setVal('allowRotate', true);
   setVal('bleed', 0.125); setVal('trimMarks', true); setVal('edgeFit', false); setVal('infoBar', true); setVal('cutter', true); setVal('cutterOffset', keepCut);

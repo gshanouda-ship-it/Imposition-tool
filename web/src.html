@@ -1515,7 +1515,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
       <label class="f"><span>Artwork across (in)</span><input type="number" id="artX" step="0.01" value="0"></label>
       <label class="f"><span>Artwork down (in)</span><input type="number" id="artY" step="0.01" value="0"></label>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="artReset" type="button">Centre artwork</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="artReset" type="button">Centre artwork</button> <button class="btn" id="artAll" type="button">Copy to all labels</button></div>
+    <p class="hint" id="labelSel" style="margin-top:6px"></p>
     <label class="chk" id="guideF"><input type="checkbox" id="guideOn" checked><span><b>Show label borders on the preview</b><small>A dashed circle or box for each label on the sheet</small></span></label>
   </section>
 
@@ -2128,6 +2129,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Mailings / Labels: each label on its own (8.3.6):</b> click a label on the preview to select it, then move or resize its artwork or free text; Copy to all labels applies the selected label's settings to every label. Artwork prints cut at the label edge, and at the circle on round labels.</li>
         <li><b>Mailings / Labels: free text preview (8.3.5):</b> typed free text shows on the preview straight away, without artwork or data merge.</li>
         <li><b>Mailings / Labels: placement (8.3.4):</b> label borders show on the preview; drag the artwork or free text inside a label, or set the size and position exactly under Artwork and text on each label.</li>
         <li><b>Mailings / Labels: free text (8.3.3):</b> a Free text section above Data merge prints the same text on every label or envelope, with size and position.</li>
