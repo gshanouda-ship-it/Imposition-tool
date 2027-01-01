@@ -748,13 +748,21 @@ function askMailType() {
   });
   box.querySelector('button').focus();
 }
+// progress for the Building indicator: a share of 0 to 1 shows a bar with the percentage; null pulses for a step that cannot report progress
+function busyProg(frac, label) {
+  const b = $('busy'), t = $('busyTxt'), bar = $('busyBar'); if (!b || !t || !bar) return;
+  b.classList.remove('hide');
+  t.textContent = label + (frac == null ? '…' : ' · ' + Math.round(frac * 100) + '%');
+  bar.style.width = frac == null ? '100%' : Math.round(frac * 100) + '%';
+  bar.classList.toggle('pulse', frac == null);
+}
 async function build() {
   reqCue();
   if (st.building) { st.again = true; return; }
   const ready = st.paper && (st.layout !== 'mail' || MAIL.chosen) && (st.layout || !['all', 'layout', 'merge'].includes(MODE)) && (st.files.length || (st.layout === 'mail' && (MG.csv || mailSpec().type === 'env')));
   $('errBox').classList.add('hide');
   if (!ready) { st.out = st.design = null; showEmpty(); paintPad(0); return; }
-  st.building = true; $('busy').classList.remove('hide'); st.coverErr = null;
+  st.building = true; $('busy').classList.remove('hide'); st.coverErr = null; busyProg(0, 'Building');
   try {
     const book = st.layout === 'booklet', fit = book && val('bookMode') === 'fit';
     const B = fit ? 0 : Math.max(0, val('bleed')) * IN;
@@ -794,11 +802,13 @@ async function build() {
     if (!FULL_BUILD) st.lite = heavy.some(Boolean);
     const pieces = [];
     for (const [n, k] of pick.entries()) {
+      busyProg(0.6 * n / pick.length, 'Preparing pages');
       const s = src[k];
       pieces.push(s.f.kind === 'pdf' ? await job.preparePdfPage(heavy[n] ? await rasterPage(s.f, s.i) : s.f.doc.getPage(s.i), B, `Page ${k + 1}`, +val('artRot'), resizeOpt())
         : await imagePiece(job, s.f, B, val('imgSize')));
       pieces[pieces.length - 1].srcIndex = k + 1;
     }
+    busyProg(null, 'Laying out the sheets');
     if (st.swap) for (let i = 0; i + 1 < pieces.length; i += 2) [pieces[i], pieces[i + 1]] = [pieces[i + 1], pieces[i]];
     // perfect-bound cover: first and last pages become the cover (optionally taken out of the inside pages)
     const coverMode = book && ['perfect', 'perfectFlat'].includes(val('binding')) && val('coverOn');
@@ -1080,11 +1090,13 @@ async function build() {
     }
     paintSpine();
     res.mergeNote = mergeNote; res.badChars = job.badChars || 0; res.fontMissing = job.fontMissing ? [...job.fontMissing] : [];
+    busyProg(null, 'Saving the PDF');
     const outBytes = await job.save();
     if (FULL_BUILD) { st.fullBytes = outBytes; st.fullCover = st.cover ? st.cover.bytes : null; return; }
     st.out = outBytes; st.outName = name; st.res = res; st.pieces = pieces;
     paintMerge(true);
     st.designName = `${base}_print-ready.pdf`; st.design = null;
+    busyProg(0.9, 'Drawing the preview');
     await showPdf(st.out, true);
     st.bind = bindInfo();
     if (book_ && res.leafBook) await makeLeafPages(res); else if (book_) { await makeBookPages(res); } else { rd.r = null; rd.pages = []; }
@@ -1530,6 +1542,7 @@ async function makeBookPages(r) {
   const pages = new Array(r.n).fill(null);
   const s = Math.min(3, 1500 / r.PH);
   for (let k = 0; k < r.order.length; k++) for (const side of [0, 1]) {
+    busyProg(0.9 + 0.1 * (k * 2 + side) / (r.order.length * 2), 'Drawing the preview');
     const pair = side ? r.order[k].back : r.order[k].front;
     const pg = await st.pdf.getPage(k * 2 + side + 1);
     const vp = pg.getViewport({ scale: s });
@@ -1560,6 +1573,7 @@ async function makeLeafPages(res) {
   const L = res.leafBook, pages = new Array(L.n).fill(null);
   const s = Math.min(3, 1500 / L.PH);
   for (let pi = 0; pi < res.pages.length; pi++) {
+    busyProg(0.9 + 0.1 * pi / res.pages.length, 'Drawing the preview');
     const info = res.pages[pi]; if (!info.slots.some(sl => sl.idx !== undefined && sl.idx !== null && !pages[sl.idx])) continue;
     const pg = await st.pdf.getPage(pi + 1), vp = pg.getViewport({ scale: s });
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);

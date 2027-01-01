@@ -2,7 +2,7 @@
 // Each page is 9 x 11 in: an 8.5 x 11 in blank area, then a 0.5 in tab band on the right.
 // One page per tab: 5, 8 or 10 tabs make a PDF of 5, 8 or 10 pages, each with only its own tab in its place.
 // 8.2.9: several lines of text per tab, zoom and an All tabs view in the preview, click a tab to select it.
-const TB = { P: 5, n: 5, font: 'Arial', pt: 14, cur: 0, view: 'page', zoom: 'fit', labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
+const TB = { P: 5, n: 5, font: 'Arial', pt: 14, cur: 0, view: 'all', zoom: 'fit', labels: ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5', 'Tab 6', 'Tab 7', 'Tab 8', 'Tab 9', 'Tab 10'] };
 // Windows default fonts offered first; the computer's own fonts are listed after them when the app can read them
 const TB_WIN_FONTS = ['Arial', 'Calibri', 'Cambria', 'Candara', 'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Georgia', 'Segoe UI', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana'];
 // when the computer's fonts cannot be read (for example in a browser), the closest standard PDF font is used
@@ -285,7 +285,7 @@ async function tbExport() {
   for (let k = 0; k < TB.n; k++) {
     const page = doc.addPage([TB_PAGE_W, TB_PAGE_H]);
     const bottom = TB_PAGE_H - ((k % TB.P) + 1) * h;
-    page.drawRectangle({ x: TB_CONTENT, y: bottom, width: TB_BAND, height: h, borderColor: PDFLib.rgb(0.38, 0.39, 0.42), borderWidth: 0.5 });
+    // only the printed text is exported: no outline or other art on the tab
     const text = tbClean(TB.labels[k]);
     if (text) {
       const lay = tbLayout(text, (t, s) => font.widthOfTextAtSize(t, s), TB.pt, h);

@@ -922,6 +922,11 @@ header .btn:not(.pri):not(.cutonly):hover{text-decoration:underline}
 .iseg button:hover{opacity:.8}
 .iseg svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2}
 
+/* building progress: the Building indicator shows a bar (8.2.11) */
+#busy{display:flex;flex-direction:column;gap:5px;min-width:200px;border-radius:12px;padding:6px 12px}
+.bprog{display:block;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.bprog i{display:block;height:100%;width:0;background:var(--mag);transition:width .15s}
+.bprog i.pulse{width:100%!important;opacity:.45;animation:lpulse 1s ease-in-out infinite}
 /* 7.5.25: zoom controls are icons like the reference */
 .zi{min-width:0;min-height:0;padding:4px 6px;border:0;background:none;color:var(--magtxt);font-size:0;line-height:0;border-radius:6px}
 .zi svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1222,7 +1227,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
     <span class="pbadge hide" id="pgBadge"></span>
     <div class="fbar hide" id="fbar"><b id="fName">Folded</b><button class="ib" id="fPlay" aria-label="Play the folding" title="Play">▶</button><select id="fMode" aria-label="How the folding plays" title="How the folding plays"><option value="in">Fold closed</option><option value="out">Unfold open</option><option value="both">Fold, then unfold</option><option value="loop">Repeat folding</option></select><select id="fSpeed" aria-label="Playback speed" title="Playback speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select><input type="range" id="fT" min="0" max="100" value="100" aria-label="How far folded"><button class="ib wide" id="fFlat">Flat</button><button class="ib wide" id="fDone">Folded</button><button class="ib wide" id="fTurn" title="Turn the piece over">Turn over</button><button class="ib wide" id="fSave" title="Download the folding playback as one HTML file to send to the client">⬇ Download playback</button><span class="mm" id="fInfo"></span></div>
     <div class="mbar hide" id="mbar"><div class="mtop"><span id="mbarLab">Drag the fields into place</span><div class="seg" id="mSide"><button data-s="0" aria-pressed="true">Front</button><button data-s="1" aria-pressed="false">Back</button></div><button class="btn pri" id="mDone">Done</button></div><div class="mcols" id="mcols"></div></div>
-    <span class="busy hide" id="busy">Building…</span>
+    <span class="busy hide" id="busy"><span id="busyTxt">Building…</span><span class="bprog"><i id="busyBar"></i></span></span>
     <span class="busy hide" id="loadBadge" aria-live="polite"></span>
     <span class="zhint hide" id="zhint">Ctrl + scroll to zoom · drag to move</span>
   </div>
@@ -2094,6 +2099,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Build 8.3.0:</b> Tab creation opens in the All tabs view; the saved tab PDF prints only the text, with no outline on the tab; the Building box shows a progress bar with the step and a percentage (8.2.11 changes are included).</li>
+        <li><b>Building progress (8.2.11):</b> the Building box shows a progress bar with the step and a percentage while a booklet or any job is built; steps with no count show a moving bar.</li>
         <li><b>Tab text wraps (8.2.10):</b> the text keeps the size you choose. Long text wraps onto more lines inside its tab; the text is cut and listed in the warning only when the lines do not fit the band.</li>
         <li><b>Tab creation preview (8.2.9):</b> several lines of text per tab (press Enter); zoom buttons and Ctrl + scroll like the Layout preview; Page or All tabs view, with All tabs showing the full page and every tab in one column; click a tab to select it, and it is brought to the top with its text highlighted in the list.</li>
         <li><b>Add and remove tabs (8.2.8):</b> Tab creation has a plus button under the list to add a tab, and a minus button next to each added tab to remove it. Added tabs repeat the pattern you chose (5, 8 or 10), so a 5-tab pattern can make 6, 7 or more pages.</li>
