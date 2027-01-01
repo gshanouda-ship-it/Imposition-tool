@@ -1462,6 +1462,20 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
       <select id="orient" style="flex:1"><option value="auto">Auto: try both, keep the best</option><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div>
   </section>
 
+  <section class="sec hide" id="secFree">
+    <h2>Free text <span id="freeSum">Off</span></h2>
+    <label class="chk" id="freeOnF"><input type="checkbox" id="freeOn"><span><b>Free text</b><small>Print the same text on every label or envelope</small></span></label>
+    <div id="freeBody" class="hide">
+      <label class="f" style="margin-top:10px"><span>Text</span><textarea id="freeText" rows="3" maxlength="500" placeholder="e.g. Happy Holidays from the team" style="width:100%;min-height:64px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:6px 9px;font:inherit;color:inherit;resize:vertical"></textarea></label>
+      <div class="grid2">
+        <label class="f"><span>Size (pt)</span><input type="number" id="freeSize" min="4" max="72" step="0.5" value="11"></label>
+        <label class="f"><span>Centre across (in)</span><input type="number" id="freeX" step="0.05" min="0" placeholder="centre"></label>
+        <label class="f"><span>Centre down (in)</span><input type="number" id="freeY" step="0.05" min="0" placeholder="centre"></label>
+      </div>
+      <p class="mm" style="margin:6px 0 0">Leave the position empty to centre the text on each label or envelope.</p>
+    </div>
+  </section>
+
   <section class="sec hide" id="secMerge">
     <h2>Data merge <span id="mergeSum">Off</span></h2>
     <div class="drop" id="csvDrop" tabindex="0" role="button" data-req style="padding:10px"><b>Choose a CSV or Excel data file</b><span>CSV, Excel (.xlsx, .xls) or .ods · one record per row, column names in the first row</span></div>
@@ -2099,6 +2113,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Mailings / Labels: free text (8.3.3):</b> a Free text section above Data merge prints the same text on every label or envelope, with size and position.</li>
+        <li><b>Mailings / Labels (8.3.2):</b> the Mailings module is named Mailings / Labels on the home screen, in Settings and on its tab, with a new icon.</li>
         <li><b>Mailings: circular labels (8.3.1):</b> Avery 5293 template, 24 round labels 1⅝ inch across on a letter sheet; the test outline is a circle. Avery 22807 template added: 12 round labels 2 inches across on a letter sheet.</li>
         <li><b>Build 8.3.0:</b> Tab creation opens in the All tabs view; the saved tab PDF prints only the text, with no outline on the tab; the Building box shows a progress bar with the step and a percentage (8.2.11 changes are included).</li>
         <li><b>Building progress (8.2.11):</b> the Building box shows a progress bar with the step and a percentage while a booklet or any job is built; steps with no count show a moving bar.</li>

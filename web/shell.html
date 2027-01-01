@@ -204,7 +204,7 @@ body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
     <div class="cards">
       <button class="card" data-k="layout"><span class="big">▦</span><b>Layout</b><span>Step &amp; repeat, N-up, cut &amp; stack, booklets, NCR forms, event tickets, table tents and place cards.</span><span class="open">New Layout tab →</span></button>
       <button class="card" data-k="merge"><span class="big">⊞</span><b>Data Merge</b><span>Names, numbers or addresses from a CSV or Excel file merged onto your artwork, laid out with step &amp; repeat, N-up or cut &amp; stack.</span><span class="open">New Data Merge tab →</span></button>
-      <button class="card" data-k="mail"><span class="big">✉</span><b>Mailings</b><span>Address labels on Avery sheets and envelopes in North American sizes, from an address list or typed by hand.</span><span class="open">New Mailings tab →</span></button>
+      <button class="card" data-k="mail"><svg class="big" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="1.5"/><path d="M2 6.5 9 11.5l7-5"/><circle cx="18" cy="16" r="4"/><circle cx="18" cy="16" r="1.2"/></svg><b>Mailings / Labels</b><span>Address labels on Avery sheets and envelopes in North American sizes, from an address list or typed by hand.</span><span class="open">New Mailings / Labels tab →</span></button>
       <button class="card" data-k="contour"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><b>Contour</b><span>Cut lines for Roland VersaWorks: trace the outline of a picture or PDF, or a rectangle or circle, as CutContour or PerfCutContour.</span><span class="open">New Contour tab →</span></button>
       <button class="card" data-k="image"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg><b>Image Studio</b><span>Resize, sharpen and upscale any picture or PDF page for print, change its colours, remove the background, and download as PNG, JPEG, WebP or a print-ready PDF.</span><span class="open">New Image Studio tab →</span></button>
       <button class="card" data-k="box"><svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><b>Box Maker</b><span>Design a die-cut box or tray: enter the size, choose cup holes or grip slots, drop artwork on each face, see it in 3D, and export the flat die-line PDF with cut and fold lines on your paper size.</span></button>
@@ -215,7 +215,7 @@ body[data-look=pdf] .cmdlist{background:#fff;color:#1a1a1a}
 <div id="menu" hidden></div>
 <script>
 const IMG_ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/><path d="M19 2v3M17.5 3.5h3"/></svg>';
-const KINDS = { layout: { name: 'Layout', ico: '▦' }, merge: { name: 'Data Merge', ico: '⊞' }, mail: { name: 'Mailings', ico: '✉' }, contour: { name: 'Contour', ico: '✂' }, image: { name: 'Image Studio', ico: IMG_ICO }, box: { name: 'Box Maker', ico: '▣' }, tabs: { name: 'Tab creation', ico: '▤' } };
+const KINDS = { layout: { name: 'Layout', ico: '▦' }, merge: { name: 'Data Merge', ico: '⊞' }, mail: { name: 'Mailings / Labels', ico: '✉' }, contour: { name: 'Contour', ico: '✂' }, image: { name: 'Image Studio', ico: IMG_ICO }, box: { name: 'Box Maker', ico: '▣' }, tabs: { name: 'Tab creation', ico: '▤' } };
 const ORDER = ['layout', 'merge', 'mail', 'contour', 'image', 'box', 'tabs'], MAX = 12;
 // Modules chosen in Settings > Modules. Nothing stored means all are on.
 const MODK = 'p3i.modules', OFFK = 'p3i.modulesOff';
@@ -476,7 +476,7 @@ paint();
 <div class="modgrid" id="modOpts">
 <label class="pfchk"><input type="checkbox" data-mod="layout"> Layout</label>
 <label class="pfchk"><input type="checkbox" data-mod="merge"> Data Merge</label>
-<label class="pfchk"><input type="checkbox" data-mod="mail"> Mailings</label>
+<label class="pfchk"><input type="checkbox" data-mod="mail"> Mailings / Labels</label>
 <label class="pfchk"><input type="checkbox" data-mod="contour"> Contour</label>
 <label class="pfchk"><input type="checkbox" data-mod="image"> Image Studio</label>
 <label class="pfchk"><input type="checkbox" data-mod="box"> Box Maker</label>

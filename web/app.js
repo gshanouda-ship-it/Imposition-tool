@@ -12,7 +12,7 @@ const SHARED_KEYS = ['p3i.presets', 'p3i.sysfonts', 'p3i.fs1', 'p3i.tplHidden', 
 // the Windows app's file bridge: in a tab it lives on the start page around it
 const deskApi = () => { try { return window.p3iDesktop || (window.parent !== window && window.parent.p3iDesktop) || null; } catch (e) { return null; } };
 // a tab is named after its artwork: "card - Layout"; the start page around it shows the same name
-const TAB_KIND = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio' };
+const TAB_KIND = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings / Labels', contour: 'Contour', image: 'Image Studio' };
 let tabNameNow = null;
 function nameTab(file) {
   if (MODE === 'all') return;
@@ -144,6 +144,7 @@ function segs() {
   $('spacingSec').classList.toggle('edge', edgeOn());
   paintEdge();
   $('secMerge').classList.toggle('hide', !dataOn());
+  $('secFree').classList.toggle('hide', !(MODE === 'mail' || st.layout === 'mail'));
   // Mailings start with the mailing options, the label / envelope and the address list; artwork is optional and comes after
   { const mail = st.layout === 'mail', art = $('secArt'), h = art.querySelector('h2');
     if (mail && art.previousElementSibling !== $('secMerge')) $('secMerge').after(art);
@@ -655,8 +656,8 @@ $('newJob')?.addEventListener('click', () => {
   const mine = k => MODE === 'all' ? k.startsWith('p3i.') && !/^p3i\.(layout|merge|mail)\./.test(k) : k.startsWith('p3i.' + MODE + '.');
   try { for (const k of Object.keys(localStorage)) if (mine(k) && !SHARED_KEYS.includes(k)) localStorage.removeItem(k); } catch (e) {}
   // 7.5.3: the mailings / data merge text blocks and loaded data always start empty for a new job
-  try { for (const k of Object.keys(localStorage)) if (/^p3i\.(mfields|(mail|merge|layout)\.mfields|mail\.mmode|merge\.mmode|mmode)$/.test(k)) localStorage.removeItem(k); } catch (e) {}
-  MG.fields = []; MG.csv = null; MG.sel = -1; MG.rec = 0;
+  try { for (const k of Object.keys(localStorage)) if (/^p3i\.(mfields|mfree|(mail|merge|layout)\.(mfields|mfree)|mail\.mmode|merge\.mmode|mmode)$/.test(k)) localStorage.removeItem(k); } catch (e) {}
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; MG.csv = null; MG.sel = -1; MG.rec = 0;
   // navigate instead of reload: a reload lets the browser put back the last typed values into the form fields
   const u = location.pathname + location.search;
   location.replace(u);
@@ -887,9 +888,9 @@ async function build() {
       const t0 = await mailBase(job), useData = mergeOn() && MG.fields.length;
       let list = [];
       if (useData) { const ids = recIdx(); if (!ids.length) throw new Error('The records range selects no records.');
-        for (const r of ids) { const f = await mergeSide(job, t0, 0, MG.csv.rows[r]); f.slotLabel = `Record ${r + 1}`; list.push(f); } }
+        for (const r of ids) { const f = await addFree(job, await mergeSide(job, t0, 0, MG.csv.rows[r]), mailSp); f.slotLabel = `Record ${r + 1}`; list.push(f); } }
       else { const per = mailSp.type === 'labels' ? mailSp.T.cols * mailSp.T.rows - (Math.max(1, Math.round(val('labStart'))) - 1) : 1;
-        let one = t0; const typed = mailSp.type === 'env' ? val('delAddr').trim() : '';
+        let one = await addFree(job, t0, mailSp); const typed = mailSp.type === 'env' ? val('delAddr').trim() : '';
         if (typed) { const d = MG.fields[0] || { x: Math.round(mailSp.W / IN * 0.42 * 100) / 100, y: Math.round(mailSp.H / IN * 0.45 * 100) / 100, size: 11 }; one = await job.mergedPiece(t0, [{ text: typed, x: d.x * IN, y: d.y * IN, size: d.size || 11, font: d.font || 'helv', color: unhex(d.color || '#000000').map(v => v / 255), align: 'l', lineH: d.lineH || 1.15, skipEmpty: true }]); }
         const n = Math.round(val('mailCopies')) > 0 ? Math.round(val('mailCopies')) : per; list = Array.from({ length: n }, (_, i) => ({ ...one, slotLabel: mailSp.type === 'env' ? (n > 1 ? `Envelope ${i + 1}` : 'Envelope') : `Copy ${i + 1}` })); }
       if (mailSp.type === 'labels') res = await E.labelsJob(job, list, mailSp.T, { start: Math.round(val('labStart')), outline: val('labOutline') });
@@ -2008,7 +2009,7 @@ function markCur(p) {
   if (best && best[1] !== st.page) markCur(best[1]); }); }); }
 
 /* ---------- data merge ---------- */
-const MG = { csv: null, fields: store.get('p3i.mfields') || [], rec: 0, side: 0, sel: -1, editing: false, tmpl: null, tdoc: null, tbytes: null };
+const MG = { free: store.get('p3i.mfree') || { on: false, text: '', size: 11, x: null, y: null }, csv: null, fields: store.get('p3i.mfields') || [], rec: 0, side: 0, sel: -1, editing: false, tmpl: null, tdoc: null, tbytes: null };
 if (store.get('p3i.mmode')) $('mergeMode').value = store.get('p3i.mmode');
 const FONTS = [['helv', 'Helvetica'], ['helvB', 'Helvetica Bold'], ['times', 'Times'], ['timesB', 'Times Bold'], ['cour', 'Courier'], ['courB', 'Courier Bold']];
 const CSSFONT = { helv: "400 X Arial,Helvetica,sans-serif", helvB: "700 X Arial,Helvetica,sans-serif", times: "400 X 'Times New Roman',Times,serif", timesB: "700 X 'Times New Roman',Times,serif", cour: "400 X 'Courier New',Courier,monospace", courB: "700 X 'Courier New',Courier,monospace" };
@@ -2222,6 +2223,25 @@ $('sheetSel').addEventListener('change', () => { const s = MG.csv && MG.csv.src;
 $('saveCsv').addEventListener('click', () => { if (!MG.csv || !MG.csv.text) return;
   const sh = MG.csv.src && MG.csv.src.sheets.length > 1 ? '_' + MG.csv.src.sheets[MG.csv.src.k].name.replace(/[^\w-]+/g, '-') : '';
   saveFile(MG.csv.name.replace(/\.[^.]+$/, '') + sh + '.csv', new TextEncoder().encode('\ufeff' + MG.csv.text), 'text/csv'); });
+// Free text: the same text printed on every label or envelope (its own block, no data needed)
+function saveFree() { store.set('p3i.mfree', MG.free); }
+function paintFree() {
+  $('freeOn').checked = !!MG.free.on; $('freeBody').classList.toggle('hide', !MG.free.on);
+  $('freeText').value = MG.free.text || ''; $('freeSize').value = MG.free.size || 11;
+  $('freeX').value = MG.free.x == null ? '' : MG.free.x; $('freeY').value = MG.free.y == null ? '' : MG.free.y;
+  $('freeSum').textContent = MG.free.on && MG.free.text.trim() ? 'On' : 'Off';
+}
+async function addFree(job, piece, sp) {   // prints the free text on top of one label or envelope
+  const t = (MG.free.text || '').trim(); if (!MG.free.on || !t || !piece || !sp) return piece;
+  const auto = MG.free.x == null || MG.free.x === '';
+  const cx = auto ? sp.W / IN / 2 : +MG.free.x, cy = MG.free.y == null || MG.free.y === '' ? sp.H / IN / 2 : +MG.free.y;
+  return job.mergedPiece(piece, [{ text: t, x: cx * IN, y: cy * IN, size: +MG.free.size || 11, font: 'helv', color: [0, 0, 0], align: 'l', lineH: 1.15, skipEmpty: true, center: auto }]);
+}
+$('freeOn').addEventListener('change', () => { MG.free.on = $('freeOn').checked; saveFree(); paintFree(); schedule(); });
+$('freeText').addEventListener('input', () => { MG.free.text = $('freeText').value; saveFree(); paintFree(); schedule(); });
+for (const k of ['freeSize', 'freeX', 'freeY']) $(k).addEventListener('input', () => {
+  const v = $(k).value.trim(), key = k === 'freeSize' ? 'size' : k === 'freeX' ? 'x' : 'y';
+  MG.free[key] = key === 'size' ? (+v || 11) : (v === '' ? null : Math.max(0, +v)); saveFree(); schedule(); });
 $('mergeUse').addEventListener('change', () => { if (!val('mergeUse') && MG.editing) setEditing(false); segs(); paintMerge(); schedule(); });
 $('csvDrop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('csvIn').click(); } });
 $('csvIn').addEventListener('change', e => { if (e.target.files[0]) loadCSV(e.target.files[0]); e.target.value = ''; });
@@ -3805,7 +3825,7 @@ st.layout = ['all', 'layout', 'merge'].includes(MODE) ? '' : 'step'; st.sides = 
 if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
   const keepCut = last && last.cutterOffset !== undefined && last.cutterOffset !== '' ? last.cutterOffset : '0.05';
   // Data Merge and Mailings: the text blocks, loaded data and mailing choices start empty too
-  MG.fields = []; MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
+  MG.fields = []; MG.free = { on: false, text: '', size: 11, x: null, y: null }; MG.csv = null; MG.sel = -1; MG.rec = 0; store.set('p3i.mfields', []);
   if (MODE === 'mail' || MODE === 'all') { Object.assign(MAIL, { type: 'labels', labels: '5160', env: '#10', chosen: false }); MAIL_ASKED = false; store.set('p3i.mail', { ...MAIL }); }
   setVal('fold', 'none'); setVal('g1', 0.25); setVal('g2', 0.25); setVal('allowRotate', true);
   setVal('bleed', 0.125); setVal('trimMarks', true); setVal('edgeFit', false); setVal('infoBar', true); setVal('cutter', true); setVal('cutterOffset', keepCut);
@@ -3815,8 +3835,8 @@ if (['layout', 'merge', 'mail', 'contour', 'all'].includes(MODE)) {
 document.body.dataset.mode = MODE;
 // 7.5.3: no browser autofill or form restore on the fields (they kept the last job's text)
 document.querySelectorAll('input, textarea').forEach(el => el.setAttribute('autocomplete', 'off'));
-if (MODE !== 'all') { const tn = +new URLSearchParams(location.search).get('n') || 1, t = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings', contour: 'Contour', image: 'Image Studio' }[MODE] + (tn > 1 ? ' ' + tn : ''); document.title = `${t} · Imposition Tool`; const lg = document.querySelector('header .logo'); if (lg && lg.lastChild && lg.lastChild.nodeType === 3) lg.lastChild.textContent = t; const h = $('secLayout').querySelector('h2'); if (h && MODE === 'mail') h.firstChild.textContent = 'Mailings '; }
-paintPresets(); paintPaper(); segs(); paintRot(); showWH(); showEmpty(); paintMerge(); paintEditDoc();
+if (MODE !== 'all') { const tn = +new URLSearchParams(location.search).get('n') || 1, t = { layout: 'Layout', merge: 'Data Merge', mail: 'Mailings / Labels', contour: 'Contour', image: 'Image Studio' }[MODE] + (tn > 1 ? ' ' + tn : ''); document.title = `${t} · Imposition Tool`; const lg = document.querySelector('header .logo'); if (lg && lg.lastChild && lg.lastChild.nodeType === 3) lg.lastChild.textContent = t; const h = $('secLayout').querySelector('h2'); if (h && MODE === 'mail') h.firstChild.textContent = 'Mailings / Labels '; }
+paintPresets(); paintPaper(); segs(); paintRot(); showWH(); showEmpty(); paintMerge(); paintFree(); paintEditDoc();
 if (store.get('p3i.sysfonts')) loadSysFonts(true);
 if (MODE === 'mail') { $('layoutSeg').value = 'mail'; $('layoutSeg').dispatchEvent(new Event('change')); }   // the Mailings tab starts in Mailings
 
