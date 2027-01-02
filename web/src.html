@@ -1154,8 +1154,8 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
     </div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="leAll"> Change all labels together</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="leKeep"> Keep shape when resizing</label>
-    <div class="row" style="margin-top:10px"><button class="btn" id="leApply" type="button">Copy to all labels</button></div>
-    <p class="hint" style="margin-top:8px">Drag inside the label to move the artwork or text. Click the artwork, then drag a blue corner to resize it freely (or keep its shape with the box above). The preview of the sheet is updated when you press Done. The artwork prints cut at the label edge, or at the circle on round labels.</p>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="leFill" type="button">Fill the circle</button> <button class="btn pri" id="leApply" type="button">Copy to all labels</button></div>
+    <p class="hint" style="margin-top:8px">Drag inside the label to move the artwork or text. Click the artwork, then drag a blue corner to resize it freely (or keep its shape with the box above). Fill the circle scales the artwork so it covers the whole label. Copy to all labels applies this label to every label, and Done updates the sheet and shows it whole. The artwork prints cut at the label edge, or at the circle on round labels.</p>
   </div>
 </div>
 <header>
@@ -2141,6 +2141,7 @@ html[data-ready=yes] header{border-bottom-color:#5fae7a!important}
         <li><b>Module order (7.19.7):</b> Settings > Modules has a Sort modules option (custom order with arrows, A to Z or Z to A). The start screen and the New tab menu follow it.</li>
         <li><b>Tab creation (8.2.7):</b> a new module, Tab creation, for index tabs. Choose 5, 8 or 10 tabs; each tab is one page of a 9 × 11 in PDF (8.5 × 11 in blank area with a 0.5 in tab band on the right). Enter the text for each tab; the text shrinks to fit the tab. Save the PDF and print all pages as one job.</li>
         <li><b>Loading progress (8.2.7):</b> a large or slow file shows a progress bar in the file area and on the preview, with its name and percentage, until it is open.</li>
+        <li><b>Mailings / Labels: fill the circle (8.3.9):</b> the label editor has a Fill the circle button that scales the artwork to cover the whole label. Copy to all labels is highlighted, and Done shows the sheet zoomed to fit.</li>
         <li><b>Mailings / Labels: label editor (8.3.8):</b> click the artwork in the label editor, then drag a blue corner to resize it freely, or tick Keep shape when resizing to keep its proportions. The sheet preview is not rebuilt while you work; it updates once, when you press Done.</li>
         <li><b>Mailings / Labels: label editor (8.3.7):</b> double-click a label on the preview to open it on its own. Drag inside it to move the artwork or text, drag the orange corner to resize, and tick Change all labels together to apply the change to every label.</li>
         <li><b>Mailings / Labels: each label on its own (8.3.6):</b> click a label on the preview to select it, then move or resize its artwork or free text; Copy to all labels applies the selected label's settings to every label. Artwork prints cut at the label edge, and at the circle on round labels.</li>

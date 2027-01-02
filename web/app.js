@@ -3283,7 +3283,7 @@ async function leLoad() {
       c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
       const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
       await p.render({ canvasContext: cx, viewport: vp }).promise; d.destroy();
-    } else c = s0.f.bmp;
+    } else { const bm = s0.f.bmp, k = Math.min(1, 800 / Math.max(bm.width, bm.height)); c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); }
     leImg = { c, w: c.width, h: c.height };
   } catch (err) { leImg = null; }
   paintLabelEd();
@@ -3291,12 +3291,20 @@ async function leLoad() {
 function openLabelEd(k, page) { le = { k, page, together: false, dirty: false, keep: false }; $('leAll').checked = false; $('leKeep').checked = false; $('leWhat').value = $('dragWhat').value; $('labelEd').classList.remove('hide'); paintLabelEd(); leLoad(); }
 function closeLabelEd() {
   const dirty = le && le.dirty; le = null; $('labelEd').classList.add('hide');
-  if (dirty) schedule();   // the sheet is rebuilt once, with every change made in the editor
+  if (dirty) { setZoom('fit'); schedule(); }   // the sheet is rebuilt once, then shown whole (zoomed to fit)
 }
 // the artwork box of one label, in label inches: its centre, and its width and height
 function leBox(T, A) {
   const W = T.w / IN, a = leImg ? leImg.w / leImg.h : 1, dw0 = a >= 1 ? W : W * a, dh0 = a >= 1 ? W / a : W;
   return { cx: W / 2 + A.ax, cy: W / 2 + A.ay, w: dw0 * (A.sw ?? 1), h: dh0 * (A.sh ?? 1) };
+}
+// Fill the circle: the artwork is scaled (same proportions) until it covers the whole label, and centred
+function leFill() {
+  const geo = labelGeo(); if (!geo || !leImg) return; const W = geo.T.w / IN, a = leImg.w / leImg.h;
+  const dw0 = a >= 1 ? W : W * a, dh0 = a >= 1 ? W / a : W, k = Math.min(5, Math.max(W / dw0, W / dh0));
+  const sw = Math.round(k * 1000) / 1000;
+  leTargets().forEach(i => setCellArt(i, { sw, sh: sw, ax: 0, ay: 0 }));
+  le.dirty = true; saveArt(); paintArt(); paintLabelEd();
 }
 function paintLabelEd() {
   if (!le) return; const geo = labelGeo(); const cell = geo && geo.cells.find(x => x.i === le.k);
@@ -3352,7 +3360,11 @@ $('leCv').addEventListener('pointerup', leUp); $('leCv').addEventListener('point
 $('leWhat').addEventListener('change', () => { $('dragWhat').value = $('leWhat').value; ART.drag = $('leWhat').value; saveArt(); });
 $('leKeep').addEventListener('change', () => { if (le) le.keep = $('leKeep').checked; });
 $('leAll').addEventListener('change', () => { if (le) le.together = $('leAll').checked; });
-$('leApply').addEventListener('click', () => { ART.sel = le.k; $('artAll').click(); le.dirty = true; paintLabelEd(); });
+$('leApply').addEventListener('click', () => {
+  ART.sel = le.k; $('artAll').click(); le.dirty = true; paintLabelEd();
+  const b = $('leApply'), n = labelCount(); b.textContent = `Copied to all ${n} labels`; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy to all labels'; }, 1800);
+});
+$('leFill').addEventListener('click', leFill);
 $('leDone').addEventListener('click', closeLabelEd);
 $('labelEd').addEventListener('click', e => { if (e.target === $('labelEd')) closeLabelEd(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && le) closeLabelEd(); });
